@@ -246,7 +246,7 @@ u:main_photo|ana
 u:remove|Kaldır
 u:auth_t|Devam etmek için profil oluşturun
 u:auth_d|Kayıt olmadan gezinebilirsiniz. Yazmak, yanıtlamak, yorum yapmak ve ilan vermek için 1 dakikada profil oluşturun. Şifre yok.
-u:create_profile|Profil oluştur
+u:create_profile|Giriş yap veya kaydol
 u:later|Sonra
 u:guest_d|Serbestçe gezinin. Mesaj yazmak, yorum yapmak ve ilan vermek için profil oluşturun.
 u:chats_guest|Profil oluşturduktan sonra mesajlarınız burada görünecek.

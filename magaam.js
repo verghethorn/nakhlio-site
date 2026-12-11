@@ -307,7 +307,7 @@ function rulesModal() {
   host.appendChild(w);
 }
 const wrapView = (on, body, title) => (setTimeout(rulesModal, 60), { html: `<div class="mg">${top(title, on)}${body}</div>${nav(on)}` });
-const lock = () => ({ html: `<div class="mg">${top()}<div class="mgwrap" style="text-align:center;padding-top:40px">${mgLogo('big')}<h2 style="margin:14px 0 6px"><img class="mgwm" src="img/mgapp/wordmark-dark.png" alt="MAGAAM"></h2><p class="note">${M('tag')}</p><p class="note">${t('spaces_guest')}</p><button class="btn primary full mgbtn" data-act="startreg" style="margin-top:16px">${t('create_profile')}</button></div></div>` });
+const lock = () => ({ html: `<div class="mg">${top()}<div class="mgwrap" style="text-align:center;padding-top:40px">${mgLogo('big')}<h2 style="margin:14px 0 6px"><img class="mgwm" src="img/mgapp/wordmark-dark.png" alt="MAGAAM"></h2>${NK.S.mgLink && window.NK_HELP ? `<p class="note"><b style="color:var(--ink);font-size:16px">${L(NK_HELP.ui.inv_t)}</b></p><p class="note">${L(NK_HELP.ui.inv_d)}</p>` : `<p class="note">${M('tag')}</p><p class="note">${t('spaces_guest')}</p>`}<button class="btn primary full mgbtn" data-act="startreg" style="margin-top:16px">${t('create_profile')}</button></div></div>` });
 
 function postCard(p) {
   const liked = st().likes[p.id];
@@ -1761,14 +1761,14 @@ if (LV) {
   const bar22 = (id, other) => { const nm = esc(mname(other).split(' ')[0]);
     if (REQ22.some(c => c.id === id)) return `<div id="m22bar" class="m22bar in"><b>${M22('in_req_t').replace('{n}', nm)}</b><small>${M22('in_req_d')}</small><div class="m22ba"><button class="m8btn dark" data-act="m22acc" data-v="${id}">${M22('accept')}</button><button class="m8btn" data-act="m22del" data-v="${id}">${M22('del')}</button><button class="m8btn" data-act="m22blk" data-v="${id}" data-u="${other}">${M22('block')}</button></div><button class="m22rep" data-act="mgureport" data-v="${other}">${small('flag')}${M22('report')}</button></div>`;
     if (OUT22[id]) { const mine = (MGM[id] || []).filter(m => m.sender === meId()).length; const left = Math.max(0, 3 - mine);
-      return `<div id="m22bar" class="m22bar out ${left ? '' : 'full'}">${small('lock')}<span>${left ? M22('out_req').replace('{n}', nm).replace('{k}', left + ' ' + plural22(left)) : M22('out_wait').replace('{n}', nm)}</span></div>`; }
+      return `<div id="m22bar" class="m22bar out ${left ? '' : 'full'}" data-left="${left}">${small('lock')}<span>${left ? M22('out_req').replace('{n}', nm).replace('{k}', left + ' ' + plural22(left)) : M22('out_wait').replace('{n}', nm)}</span></div>`; }
     return ''; };
   const C22 = V.mgchat;
   V.mgchat = (p) => { const r = C22(p); if (!r || !r.html || !p || p.w || isAdmin()) return r; const b = bar22(p.id, p.u); if (!b) return r;
     const full = REQ22.some(c => c.id === p.id) || b.includes('full');
     r.html = r.html.replace('<div class="mgcomp', b + '<div class="mgcomp' + (full ? ' m22hide' : ''));
     return r; };
-  { let lastN = -1; const tick = () => { const c = cur(); if (!c || c.v !== 'mgchat' || !OUT22[c.id]) { lastN = -1; return; } const n = (MGM[c.id] || []).filter(m => m.sender === meId()).length; if (lastN >= 0 && n !== lastN) render(); lastN = n; };
+  { let lastN = -1; const tick = () => { const c = cur(); if (!c || c.v !== 'mgchat' || !OUT22[c.id]) { lastN = -1; return; } const n = (MGM[c.id] || []).filter(m => m.sender === meId()).length; const bar = document.getElementById('m22bar'); if ((lastN >= 0 && n !== lastN) || (bar && bar.dataset.left != null && +bar.dataset.left !== Math.max(0, 3 - n))) render(); lastN = n; };
     setInterval(tick, 1500); }
 
   { const A22 = window.MGACT; window.MGACT = function (a, v, el) {

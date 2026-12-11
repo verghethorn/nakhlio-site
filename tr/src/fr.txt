@@ -246,7 +246,7 @@ u:main_photo|principale
 u:remove|Retirer
 u:auth_t|Créez un profil pour continuer
 u:auth_d|Vous pouvez parcourir sans inscription. Pour écrire, répondre, commenter et publier — créez un profil en 1 minute. Sans mot de passe.
-u:create_profile|Créer un profil
+u:create_profile|Se connecter ou s’inscrire
 u:later|Plus tard
 u:guest_d|Parcourez librement. Créez un profil pour écrire, commenter et publier des annonces.
 u:chats_guest|Vos messages apparaîtront ici après la création de votre profil.

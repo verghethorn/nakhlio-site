@@ -246,7 +246,7 @@ u:main_photo|utama
 u:remove|Hapus
 u:auth_t|Buat profil untuk melanjutkan
 u:auth_d|Anda bisa melihat-lihat tanpa daftar. Untuk menulis, membalas, berkomentar, dan memasang iklan — buat profil dalam 1 menit. Tanpa kata sandi.
-u:create_profile|Buat profil
+u:create_profile|Masuk atau daftar
 u:later|Nanti
 u:guest_d|Lihat-lihat dengan bebas. Buat profil untuk menulis pesan, berkomentar, dan memasang iklan.
 u:chats_guest|Pesan Anda akan muncul di sini setelah membuat profil.

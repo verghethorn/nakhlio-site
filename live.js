@@ -9,13 +9,39 @@ const sb = window.supabase.createClient(URL_, KEY, { auth: { persistSession: tru
 const L = { sb, user: null, profile: null, ready: false, listeners: [] };
 const ok = (r) => { if (r.error) throw r.error; return r.data; };
 
+/* Staying signed in (like Instagram): the session lives in this browser until the person taps «Sign out».
+   The token is refreshed by itself. If the phone starts without network, the saved session is kept and checked again when it is back. */
+const hasSaved = () => { try { return !!localStorage.getItem('nakhlio_auth'); } catch (e) { return false; } };
+const keep = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} };
+let watching = false;
 L.init = async () => {
-  const { data } = await sb.auth.getSession();
-  L.user = data.session ? data.session.user : null;
-  if (L.user) L.profile = await L.fetchProfile(L.user.id);
+  const { data, error } = await sb.auth.getSession();
+  L.user = data && data.session ? data.session.user : null;
+  L.offline = !L.user && !!error && hasSaved();
+  if (L.user) { keep(); L.profile = await L.fetchProfile(L.user.id); }
   L.ready = true;
-  sb.auth.onAuthStateChange((ev, s) => { L.user = s ? s.user : null; if (!s) L.profile = null; });
+  if (!watching) { watching = true; sb.auth.onAuthStateChange((ev, s) => { L.user = s ? s.user : null; if (!s) L.profile = null; if (s) L.offline = false; }); }
   return L.profile;
+};
+/* the person deletes their own account: their files first (only they may remove them), then everything else in the database */
+L.deleteAccount = async () => {
+  if (!L.user) throw new Error('no_user');
+  if (L.profile && (L.profile.is_admin || L.profile.is_owner)) { const e = new Error('admin'); e.code = 'admin'; throw e; }
+  const uid = L.user.id;
+  for (const b of ['media', 'verify']) {
+    for (let i = 0; i < 50; i++) {
+      const r = await sb.storage.from(b).list(uid, { limit: 1000 }).catch(() => ({}));
+      const files = (r && r.data || []).filter(f => f && f.name && f.id);
+      if (!files.length) break;
+      const d = await sb.storage.from(b).remove(files.map(f => uid + '/' + f.name)).catch(() => ({ error: 1 }));
+      if (d.error || files.length < 1000) break;
+    }
+  }
+  const r = await sb.rpc('delete_my_account');
+  if (r.error) { const e = new Error(r.error.message || 'del_fail'); e.code = /admin/.test(r.error.message || '') ? 'admin' : 'del_fail'; throw e; }
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+  await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  L.user = null; L.profile = null;
 };
 /* Sign-in codes are sent by our own server function (through Brevo). If it is not set up yet, Supabase's built-in email is used. */
 const FN = URL_ + '/functions/v1/login-code';
