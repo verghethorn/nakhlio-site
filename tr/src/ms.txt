@@ -246,7 +246,7 @@ u:main_photo|utama
 u:remove|Buang
 u:auth_t|Cipta profil untuk meneruskan
 u:auth_d|Anda boleh melayari tanpa mendaftar. Untuk menulis, membalas, memberi komen dan memasang iklan — cipta profil dalam 1 minit. Tanpa kata laluan.
-u:create_profile|Cipta profil
+u:create_profile|Log masuk atau daftar
 u:later|Nanti
 u:guest_d|Layari dengan bebas. Cipta profil untuk menulis mesej, memberi komen dan memasang iklan.
 u:chats_guest|Mesej anda akan muncul di sini selepas anda mencipta profil.

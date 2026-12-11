@@ -1135,7 +1135,7 @@ function applyLive(pr) {
   S.hadAcc = 1;
   for (const k of Object.keys(S.chats)) if (!S.chats[k].live) delete S.chats[k];
   if (pr) { S.me = meFrom(pr); if (pr.ui_lang && pr.ui_lang !== lang && LANGS.some(l => l.code === pr.ui_lang)) { lang = pr.ui_lang; S.lang = lang; } LV.onMessage(onLiveMessage); liveSyncChats(true); }
-  else if (S.me) delete S.me;
+  else if (S.me && !(LV && LV.offline)) delete S.me;
   save();
 }
 /* ---------- notifications: soft sound, app-icon badge, push ---------- */
@@ -1684,11 +1684,13 @@ V.profile = () => isAdmin() && LV ? adminProfile() : ({ tabs: true, html: topbar
     ${LV ? `<button data-act="support"><i class="b-date c-date">${ic('headset')}</i><span class="grow">${XL('support_t')}<small>${XL('support_d')}</small></span>${ic('chev', 'flip chev')}</button>` : ''}
     <button data-act="sharesite"><i class="b-palm c-palm">${ic('share')}</i><span class="grow">${XL('share_site')}<small>${XL('share_site_d')}</small></span>${ic('chev', 'flip chev')}</button>
     <button data-act="go" data-v="saved"><i class="b-rose c-rose">${ic('heart')}</i><span class="grow">${t('saved_title')}<small class="num">${nf(S.saved.length)}</small></span>${ic('chev', 'flip chev')}</button>
+    <button data-act="go" data-v="help"><i class="b-palm c-palm">${ic('info')}</i><span class="grow">${HU('help_t')}<small>${HU('help_d')}</small></span>${ic('chev', 'flip chev')}</button>
     <button data-act="rules"><i class="b-date c-date">${ic('info')}</i><span class="grow">${t('rules')}</span>${ic('chev', 'flip chev')}</button>
     <button data-act="go" data-v="about"><i class="b-sky c-sky">${ic('home')}</i><span class="grow">${t('about')}</span>${ic('chev', 'flip chev')}</button>
   </div>
   ${isAdmin() ? '' : '<!--'}<div class="plist" style="margin-top:14px"><button data-act="go" data-v="operator"><i class="b-clay c-clay">${ic('headset')}</i><span class="grow">${t('operator_panel')}<small>${t('operator_panel_d')}</small></span>${ic('chev', 'flip chev')}</button></div>${isAdmin() ? '' : '-->'}
   <div class="plist" style="margin-top:14px">${S.me ? '' : '<!--'}<button data-act="logout"><i class="b-sky c-sky">${ic('back', 'flip')}</i><span class="grow">${t('logout')}<small dir="ltr" style="text-align:start">${esc(S.me ? [S.me.phone, S.me.email].filter(Boolean).join(' · ') : '')}</small></span></button>${isAdmin() ? `<button data-act="reset"><i class="b-rose c-rose">${ic('x')}</i><span class="grow">${t('reset')}</span></button>` : ''}${S.me ? '' : '-->'}</div>
+  ${LV && S.me && !isAdmin() ? `<div class="plist" style="margin-top:14px"><button data-act="delacc" class="delrow"><i class="b-rose c-rose">${ic('x')}</i><span class="grow">${HU('del_t')}<small>${HU('del_d')}</small></span>${ic('chev', 'flip chev')}</button></div>` : ''}
   </div>` });
 const USE_LIM = { db: 500 * 1048576, files: 1024 * 1048576 };
 const bytesTxt = (b) => b >= 1073741824 ? +(b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
@@ -1712,6 +1714,20 @@ function adminProfile() {
     <div class="plist" style="margin-top:14px">${row('admop', 'chats', '', 'headset', FXL('tab_chats'), st.support)}${row('admop', 'reports', '', 'flag', FXL('tab_reports'), st.reports)}${row('admop', 'verify', '', 'check', FXL('tab_verify'), st.verify)}${row('admop', 'users', '', 'users', FXL('tab_users'), st.users)}</div>
     <div class="plist" style="margin-top:14px"><button data-act="setpw"><i class="b-clay c-clay">${ic('shield')}</i><span class="grow">${FXL('pw_l')}</span>${ic('chev', 'flip chev')}</button><button data-act="notifset"><i class="b-sky c-sky">${ic('siren')}</i><span class="grow">${FXL('notif_t')}</span>${ic('chev', 'flip chev')}</button><button data-act="go" data-v="lang"><i class="b-palm c-palm">${ic('globe')}</i><span class="grow">${t('language')}</span>${ic('chev', 'flip chev')}</button></div>
     <div style="margin-top:14px">${admSwitch()}</div></div>` };
+}
+const HU = (k) => L(((window.NK_HELP || {}).ui || {})[k] || '');
+V.help = () => { const H = window.NK_HELP || { faq: [] }; return { tabs: true, html: topbar(HU('help_t')) + `<div class="wrap"><div class="faq">${H.faq.map(([q, a]) => `<details class="card faqi"><summary><span class="grow">${esc(L(q))}</span>${ic('chev', 'faqchev')}</summary><p>${esc(L(a))}</p></details>`).join('')}</div>${LV ? `<button class="btn soft full" data-act="support" style="margin-top:16px">${ic('headset')}${HU('help_more')}</button>` : ''}</div>` }; };
+function delAccSheet() {
+  if (!LV || !S.me) return;
+  if (isAdmin()) return toast(HU('del_admin'));
+  const w = sheet(`<h3>${HU('del_q_t')}</h3><p style="line-height:1.55;margin:6px 0 14px;color:var(--ink-2)">${HU('del_q_d')}</p><label class="delack"><input type="checkbox" id="delack"><span>${HU('del_ack')}</span></label><button class="btn danger full" id="delgo" disabled style="margin-top:16px">${HU('del_go')}</button><button class="btn soft full" style="margin-top:10px" data-close>${HU('cancel')}</button>`);
+  const b = w.querySelector('#delgo');
+  w.querySelector('#delack').addEventListener('change', (e) => { b.disabled = !e.target.checked; });
+  b.addEventListener('click', async () => {
+    b.disabled = true; b.style.opacity = .6;
+    try { await LV.deleteAccount(); } catch (e) { b.style.opacity = 1; b.disabled = false; return toast(HU(e && e.code === 'admin' ? 'del_admin' : 'del_fail')); }
+    w.remove(); delete S.me; delete S.faceidCred; delete S.hadAcc; for (const k of Object.keys(S.chats)) delete S.chats[k]; save(); stack = [{ v: 'home' }]; boot(); toast(HU('del_ok'));
+  });
 }
 V.about = () => ({ tabs: true, html: topbar(t('about')) + `<div class="wrap"><div class="card" style="text-align:center"><div style="width:72px;margin:0 auto 10px">${logo()}</div><b style="font-size:20px">Nakhlio</b><p style="margin:10px 0 0;line-height:1.6">${t('about_text')}</p></div>
   ${LV ? '' : `<div class="kv" style="margin-top:14px"><div><span>${t('license')}</span><b>FAL-1200000000 (${t('example')})</b></div></div><p class="note" style="margin-top:14px;text-align:center">${t('photo_credit')}</p>`}<button class="banner" style="margin-top:14px;width:100%;text-align:start" data-act="rules">${ic('info')}<div><b>${t('rules_title')}</b>${t('rules_text').split('<br>')[0]}</div></button></div>` });
@@ -1880,6 +1896,7 @@ root.addEventListener('click', (e) => {
     case 'gatelang': stack.push({ v: 'lang' }); gateLang(true); break;
     case 'gateback': stack.pop(); boot(); break;
     case 'rules': rulesSheet(); break;
+    case 'delacc': delAccSheet(); break;
     case 'helped': S.helped[v] = !S.helped[v]; save(); render(); break;
     case 'report': S.reported[v] = true; save(); toast(t('reported')); render(); break;
     case 'compose': composeSheet(v, id); break;
@@ -2056,7 +2073,7 @@ function render(scrollTop) {
   const keep = !scrollTop && scroller ? window.scrollY : 0;
   const dsk = document.body.classList.contains('dsk');
   const html = r.raw && r.html.trim().startsWith('<div class="gallery') || r.html.trim().startsWith('<div class="item-head') ? `<div class="detail">${r.html}</div>` : r.html;
-  const dnav = dsk ? `<header class="dnav"><div class="dnav-in"><button class="brand" data-act="tab" data-v="home" style="color:var(--palm)">${logo()}Nakhlio</button><nav>${[['home', 'home'], ['explore', 'grid'], ['chats', 'chat'], ['saved', 'heart'], ['profile', 'user']].map(([v, i]) => { const n = v === 'chats' ? (LV && window.__mgUnreadChats ? window.__mgUnreadChats() : Object.keys(S.chats).length) : v === 'profile' ? admWaitN() : 0; if (v === 'profile' && S.me && !isAdmin()) return `<button class="mepill ${stack[0].v === v ? 'on' : ''}" data-act="pmenu">${avatar('@me', 'sm')}<span>${esc(meFirst() || t('tab_profile'))}</span>${ic('chev', 'rot90')}</button>`; return `<button class="${stack[0].v === v ? 'on' : ''}" data-act="tab" data-v="${v}">${v === 'chats' && LV && window.mgLogo ? mgLogo('tabmg') : ic(i)}${v === 'chats' && LV ? 'Magaam' : t('tab_' + v)}${n ? `<span class="dot num">${nf(n)}</span>` : ''}</button>`; }).join('')}</nav><button class="lang-pill dark" data-act="go" data-v="lang">${ic('globe')}${esc((LANGS.find(l => l.code === lang) || {}).name)}</button></div></header>` : '';
+  const dnav = dsk ? `<header class="dnav"><div class="dnav-in"><button class="brand" data-act="tab" data-v="home" style="color:var(--palm)">${logo()}<span class="dl">Nakhlio</span></button><nav>${[['home', 'home'], ['explore', 'grid'], ['chats', 'chat'], ['saved', 'heart'], ['profile', 'user']].map(([v, i]) => { const n = v === 'chats' ? (LV && window.__mgUnreadChats ? window.__mgUnreadChats() : Object.keys(S.chats).length) : v === 'profile' ? admWaitN() : 0; if (v === 'profile' && S.me && !isAdmin()) return `<button class="mepill ${stack[0].v === v ? 'on' : ''}" data-act="pmenu">${avatar('@me', 'sm')}<span>${esc(meFirst() || t('tab_profile'))}</span>${ic('chev', 'rot90')}</button>`; return `<button class="${stack[0].v === v ? 'on' : ''}" data-act="tab" data-v="${v}">${v === 'chats' && LV && window.mgLogo ? mgLogo('tabmg') : ic(i)}<span class="dl">${v === 'chats' && LV ? 'Magaam' : t('tab_' + v)}</span>${n ? `<span class="dot num">${nf(n)}</span>` : ''}</button>`; }).join('')}</nav><button class="lang-pill dark" data-act="go" data-v="lang">${ic('globe')}<span class="dl">${esc((LANGS.find(l => l.code === lang) || {}).name)}</span></button></div></header>` : '';
   const ae = document.activeElement; const keepF = ae && ['usq', 'q2'].includes(ae.id) ? { id: ae.id, s: ae.selectionStart, e: ae.selectionEnd } : null;
   const navKey = stack.length + ':' + c.v + ':' + (c.id || '') + ':' + (c.uid || ''); const still = navKey === lastNavKey; lastNavKey = navKey;
   const admOn = !!(LV && isAdmin()); document.documentElement.classList.toggle('admon', admOn);
@@ -2090,6 +2107,8 @@ function render(scrollTop) {
 
 /* ---------- boot ---------- */
 const TR_LANGS = ['ur', 'id', 'ms', 'tr', 'bn', 'hi', 'fa', 'fr'];
+/* started without network: the saved session was kept; check it again as soon as the network is back */
+window.addEventListener('online', () => { if (LV && LV.offline) LV.init().then(pr => { applyLive(pr); dropData(); render(); }).catch(() => {}); });
 const trTried = {};
 function boot() {
   if (!boot.aw) { boot.aw = true; setTimeout(admWaitPoll, 1500); }

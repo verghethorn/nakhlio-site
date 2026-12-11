@@ -475,6 +475,22 @@ a{color:inherit;text-decoration:none}
 .dsk .dnav nav button.on{background:var(--palm-tint);color:var(--palm)}
 .dsk .dnav nav .dot{position:static;min-width:18px;height:18px;border-radius:9px;background:var(--date);color:#3b2600;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
 .dsk .dnav .lang-pill{margin-inline-start:auto}
+/* v99: help & answers, account deletion */
+.faq{display:flex;flex-direction:column;gap:10px}
+.faqi{padding:0;overflow:hidden}
+.faqi summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 18px;font-weight:700;font-size:15.5px;line-height:1.4;cursor:pointer}
+.faqi summary::-webkit-details-marker{display:none}
+.faqi summary .grow{flex:1;min-width:0}
+.faqi summary .faqchev{width:20px;height:20px;flex:none;color:var(--ink-3,#8a8f98);transform:rotate(90deg);transition:transform .2s}
+.faqi[open] summary .faqchev{transform:rotate(-90deg)}
+.faqi p{margin:0;padding:0 18px 18px;line-height:1.6;color:var(--ink-2)}
+.btn.danger{background:#c8372d;color:#fff}
+.btn.danger:disabled{opacity:.45}
+.delack{display:flex;align-items:flex-start;gap:10px;line-height:1.45;font-size:14.5px;cursor:pointer}
+.delack input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#c8372d}
+.delrow .grow{color:#c8372d}
+@media (max-width:1020px){.dsk .dnav-in{padding:12px 16px;gap:10px}.dsk .dnav nav{margin-inline-start:4px}.dsk .dnav nav button .dl{display:none}.dsk .dnav nav button{padding:0 12px}.dsk .dnav nav .mepill>span:not(.av){display:none}}
+@media (max-width:560px){.dsk .dnav .brand .dl,.dsk .dnav .lang-pill .dl{display:none}.dsk .dnav nav{gap:0;margin-inline-start:0;flex:1;justify-content:space-around}.dsk .dnav nav button{padding:0 9px}}
 .dsk .app{max-width:none}
 .dsk .view{padding-bottom:48px}
 .dsk .view.no-tabs{padding-bottom:120px}
@@ -754,6 +770,7 @@ body:not(.dsk) .gallery .float .ibtn,body:not(.dsk) .item-head .float .ibtn{box-
 .mgzoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}.mgzoom img{max-width:100%;max-height:100%;object-fit:contain}.mgzoom button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff}
 .vfstep{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.vfstep .grow{flex:1;min-width:0}.vfstep b{display:block}.vfstep small{display:block;color:var(--ink-2);font-size:12.5px}.vfn{width:28px;height:28px;flex:none;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;font-weight:800}.vfstep.ok .vfn{background:var(--palm);color:#fff}
 .vfbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px dashed var(--palm);background:var(--palm-tint);color:var(--ink);font:inherit}.vfbtn>svg:first-child{color:var(--palm);width:20px;height:20px;flex:none}.vfbtn span{flex:1;min-width:0}.vfbtn b{display:block;color:var(--palm)}.vfbtn small{display:block;color:var(--ink-2);font-size:12.5px}
+.vfbtn>svg.chev{width:18px;height:18px;flex:none;color:var(--ink-3,#8a8f98)}
 .vfcmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.vfcmp figure{margin:0}.vfcmp span{display:block;aspect-ratio:3/4;border-radius:10px;background:#eee center/cover}.vfcmp .doc span{aspect-ratio:3/4;background-size:contain;background-repeat:no-repeat;background-color:#111}.vfcmp figcaption{font-size:11.5px;color:var(--ink-2);margin-top:3px;text-align:center}
 .admnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.admnums div{background:var(--sand);border-radius:12px;padding:8px 4px}.admnums b{display:block;font-size:20px;color:var(--palm)}.admnums small{font-size:11px;color:var(--ink-2);line-height:1.2;display:block}
 .mgvfbtn{display:inline-flex;align-items:center;gap:6px;margin:8px auto 0;border:1px dashed var(--mg-blue);background:#EEF3FF;color:var(--mg-blue);border-radius:20px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px}
@@ -1502,15 +1519,16 @@ html.gtop .hero-sbar{height:calc(var(--sat) + 2px)}
 <div id="root"></div>
 <div class="toast-box" id="toasts"></div>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>window.NAKHLIO_V = 98;</script>
-<script defer src="i18n.js?v=98"></script>
-<script defer src="data.js?v=98"></script>
-<script defer src="community.js?v=98"></script>
-<script defer src="services.js?v=98"></script>
+<script>window.NAKHLIO_V = 99;</script>
+<script defer src="i18n.js?v=99"></script>
+<script defer src="help.js?v=99"></script>
+<script defer src="data.js?v=99"></script>
+<script defer src="community.js?v=99"></script>
+<script defer src="services.js?v=99"></script>
 <script defer src="vendor/supabase-2.118.0.js"></script>
-<script defer src="live.js?v=98"></script>
-<script defer src="app.js?v=98"></script>
-<script defer src="mgdata.js?v=98"></script>
-<script defer src="magaam.js?v=98"></script>
+<script defer src="live.js?v=99"></script>
+<script defer src="app.js?v=99"></script>
+<script defer src="mgdata.js?v=99"></script>
+<script defer src="magaam.js?v=99"></script>
 </body>
 </html>
