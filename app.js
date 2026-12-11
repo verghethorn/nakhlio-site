@@ -306,6 +306,12 @@ function trCard(x) {
     <div class="meta"><span>${ic('calendar')}${nfy(x.year)}</span><span>${spec}</span><span>${ic('pin')}${t('delivery')}</span></div>
     <div class="price num">${money(x.price)} <small>${termSuffix(x.term, 1)}</small></div></div></button>${heart(x.id)}</div>`;
 }
+// v104: static SEO guides (/ru/, /ar/, /en/), built in the private repo by tools/guides/build.py
+const GUIDE_LANG = () => (lang === 'ru' || lang === 'ar' ? lang : 'en');
+const GUIDES = {
+  t: { ar: 'أدلة المدينة المنورة', en: 'Medina guides', ru: 'Полезное о Медине', ur: 'مدینہ گائیڈ', id: 'Panduan Madinah', ms: 'Panduan Madinah', tr: 'Medine rehberleri', bn: 'মদিনা গাইড', hi: 'मदीना गाइड', fa: 'راهنمای مدینه', fr: 'Guides de Médine' },
+  d: { ar: 'السكن، من المطار إلى الحرم، الخطوات الأولى', en: 'Housing, airport to the Haram, first steps', ru: 'Жильё, дорога из аэропорта, Рауда, первые шаги', ur: 'رہائش، ایئرپورٹ سے حرم، پہلے قدم', id: 'Tempat tinggal, bandara ke Haram, langkah pertama', ms: 'Penginapan, lapangan terbang ke Haram, langkah pertama', tr: 'Konut, havalimanından Harem\'e, ilk adımlar', bn: 'বাসস্থান, বিমানবন্দর থেকে হারাম, প্রথম ধাপ', hi: 'आवास, हवाई अड्डे से हरम, पहले कदम', fa: 'مسکن، از فرودگاه تا حرم، گام‌های نخست', fr: 'Logement, aéroport–Haram, premiers pas' },
+};
 const SECTIONS = [
   { k: 'housing', ic: 'home', c: 'palm' }, { k: 'transport', ic: 'car', c: 'sky' }, { k: 'services', ic: 'headset', c: 'date' }, { k: 'ads', ic: 'tag', c: 'date' }, { k: 'parcels', ic: 'box', c: 'clay' },
   { k: 'majlis', ic: 'majlis', c: 'date' }, { k: 'men', ic: 'male', c: 'sky' }, { k: 'women', ic: 'female', c: 'rose' },
@@ -349,6 +355,7 @@ V.home = () => {
     ${featured.length ? `<div class="hscroll" id="homefresh">${featured.map(x => x.section ? lstCard(x, 1) : x.kind ? trCard(x) : houseCard(x)).join('')}</div>` : `<button class="card" data-act="lstnew" data-v="housing" style="display:flex;gap:12px;align-items:center;width:100%;text-align:start"><i class="addic">${ic('plus')}</i><span><b>${XL('none_yet')}</b><small style="display:block;color:var(--ink-2)">${XL('none_yet_d')}</small></span></button>`}
     ${nextDay ? `<button class="card" data-act="go" data-v="days" style="display:flex;gap:14px;align-items:center;width:100%;text-align:start;margin-top:18px"><span class="prayer-ico" style="background:var(--palm-tint);color:var(--palm)">${ic('calendar')}</span><span style="flex:1;min-width:0"><small style="color:var(--ink-2);font-weight:600;font-size:12px">${t('s_days')}</small><b style="display:block">${esc(L(nextDay.d.name))}</b></span><b class="num" style="color:var(--palm);text-align:end">${nf(nextDay.left)}<small style="display:block;font-size:11px;color:var(--ink-2);font-weight:600">${t('days_left')}</small></b></button>` : ''}
     ${LV ? `<button class="card supcard" data-act="support"><span class="prayer-ico" style="background:var(--date-tint);color:var(--date-2)">${ic('headset')}</span><span class="grow"><b>${XL('support_t')}</b><small>${XL('support_d')}</small></span>${ic('chev', 'flip chev')}</button>` : ''}
+    <a class="card supcard" href="/${GUIDE_LANG()}/"><span class="prayer-ico" style="background:var(--palm-tint);color:var(--palm)">${ic('info')}</span><span class="grow"><b>${L(GUIDES.t)}</b><small>${L(GUIDES.d)}</small></span>${ic('chev', 'flip chev')}</a>
     <div class="mini" style="margin-top:12px">
       <div class="card"><h5>${ic('coin')}${t('rate')}</h5><div class="rate-big num">1 ${t('sar')}</div><div class="num" style="font-weight:700;color:var(--palm)">≈ ${nf(per, per < 1 ? 3 : per < 10 ? 2 : 0)} ${cc}</div><div class="rate-small">${t('rate_note')}</div></div>
       <div class="card"><h5>${ic('siren')}${t('emergency')}</h5><div class="em">

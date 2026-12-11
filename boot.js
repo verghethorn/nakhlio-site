@@ -1,6 +1,6 @@
 /* Nakhlio — first script (no inline scripts on the page, so the Content-Security-Policy can forbid them) */
 window.MG_APP = false;
-window.NAKHLIO_V = 103;
+window.NAKHLIO_V = 104;
 /* v102: open to search engines. Each language of the home page has its own address (/?lang=xx, English = /).
    Personal addresses (chats, profiles, personal links/QR, shops, admin, demo, verification) never go into search. */
 window.NK_BOT = /googlebot|google-inspectiontool|bingbot|yandexbot|duckduckbot|baiduspider|applebot|petalbot|crawler|spider/i.test(navigator.userAgent || '');
