@@ -172,7 +172,7 @@ function back() { if (stack.length > 1) { stack.pop(); render(true); } }
 addEventListener('popstate', () => { if (stack.length > 1) { stack.pop(); render(true); } });
 function tab(v) { if (window.MG_APP && !String(v).startsWith('mg')) v = 'mg'; stack = [{ v }]; render(true); }
 
-function toast(msg) { const b = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
+function toast(msg) { if (window.__guardT && Date.now() - window.__guardT < 1500) return; /* v100: the text-guard message stays alone */ const b = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
 
 /* ---------- gates ---------- */
 function setDoc() { document.documentElement.lang = lang; document.documentElement.dir = dir(); }
@@ -1255,6 +1255,8 @@ function openDeep(url) {
   if (g === 'passport' && LV && !LV.ready && !(openDeep.w > 40)) { openDeep.w = (openDeep.w || 0) + 1; return setTimeout(() => openDeep(url), 300); }
   if (g === 'passport') { if (LV && LV.user && LV.profile) { stack = [{ v: 'profile' }]; render(true); setTimeout(() => verifySheet(false, null, false, true), 300); } else { S.vfAfter = 1; save(); setTimeout(() => boot(), 50); } return; }
   if (g === 'chats') { stack = [{ v: 'chats' }]; return render(true); }
+  if (g === 'help') { stack = [{ v: 'profile' }, { v: 'help' }]; return render(true); }
+  if (g === 'legal') { stack = [{ v: 'profile' }]; render(true); return setTimeout(legalSheet, 700); }
   if (g === 'mg') { stack = [{ v: 'mg' }]; return render(true); }
 }
 let unlocked = false;
@@ -1325,12 +1327,13 @@ function gateRegLive() {
     <div class="field"><label>${t('gender_l')} *</label><div class="seg gsel"><button type="button" class="${lreg.gender === 'm' ? 'on' : ''}" data-g="m">${t('male')}</button><button type="button" class="${lreg.gender === 'f' ? 'on' : ''}" data-g="f">${t('female')}</button></div><small class="hint">${FXL('gender_lock')}</small>${err('gender')}</div>
     <div class="field"><label for="rbyear">${FXL('byear_l')} *</label><select id="rbyear"><option value="">—</option>${years.map(y => `<option value="${y}" ${String(lreg.byear) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select><small class="hint">${FXL('byear_hint')}</small>${err('byear')}</div>
     ${lreg.pw ? '' : pwFields(err)}
+    <label class="check regagree"><input type="checkbox" id="ragree" ${lreg.agree ? 'checked' : ''}><span>${agreeHtml()}</span></label>${err('agree')}
     </div>
     <button class="btn primary full" style="margin-top:20px" data-lr="finish">${t('finish')}</button>`;
   }
   root.innerHTML = `<div class="gate light reg"><div style="display:flex;align-items:center;justify-content:space-between"><div class="brand" style="color:var(--palm)">${logo()}Nakhlio</div><button class="link" data-lr="cancel">${t('later')}</button></div>${prog}${body}</div>`;
   const scope = root.querySelector('.reg');
-  const regGrab = () => { const v = (id) => ((scope.querySelector('#' + id) || {}).value || '').trim(); lreg.name = v('rname'); lreg.login = v('rlogin').toLowerCase().replace(/^@/, ''); lreg.byear = v('rbyear'); };
+  const regGrab = () => { const v = (id) => ((scope.querySelector('#' + id) || {}).value || '').trim(); lreg.name = v('rname'); lreg.login = v('rlogin').toLowerCase().replace(/^@/, ''); lreg.byear = v('rbyear'); lreg.agree = !!(scope.querySelector('#ragree') || {}).checked; };
   if (st === 3) {
     lreg._rerender = () => gateRegLive();
     scope.querySelectorAll('.gsel button').forEach(b => b.addEventListener('click', () => { lreg.gender = b.dataset.g; scope.querySelectorAll('.gsel button').forEach(x => x.classList.toggle('on', x === b)); }));
@@ -1387,6 +1390,7 @@ function gateRegLive() {
       if (!/^[a-z][a-z0-9_.]{2,23}$/.test(lreg.login || '')) lreg.errs.login = FXL('login_bad');
       if (!lreg.gender) lreg.errs.gender = FXL('gender_err');
       if (!lreg.byear) lreg.errs.byear = FXL('byear_err');
+      if (!lreg.agree) lreg.errs.agree = HU('agree_err');
       const newPw = lreg.pw || pwCheck(scope, lreg.errs);
       if (Object.keys(lreg.errs).length) return gateRegLive();
       busy(b, true);
@@ -1686,6 +1690,7 @@ V.profile = () => isAdmin() && LV ? adminProfile() : ({ tabs: true, html: topbar
     <button data-act="go" data-v="saved"><i class="b-rose c-rose">${ic('heart')}</i><span class="grow">${t('saved_title')}<small class="num">${nf(S.saved.length)}</small></span>${ic('chev', 'flip chev')}</button>
     <button data-act="go" data-v="help"><i class="b-palm c-palm">${ic('info')}</i><span class="grow">${HU('help_t')}<small>${HU('help_d')}</small></span>${ic('chev', 'flip chev')}</button>
     <button data-act="rules"><i class="b-date c-date">${ic('info')}</i><span class="grow">${t('rules')}</span>${ic('chev', 'flip chev')}</button>
+    <button data-act="legal"><i class="b-clay c-clay">${ic('shield')}</i><span class="grow">${HU('legal_t')}<small>${HU('legal_d')}</small></span>${ic('chev', 'flip chev')}</button>
     <button data-act="go" data-v="about"><i class="b-sky c-sky">${ic('home')}</i><span class="grow">${t('about')}</span>${ic('chev', 'flip chev')}</button>
   </div>
   ${isAdmin() ? '' : '<!--'}<div class="plist" style="margin-top:14px"><button data-act="go" data-v="operator"><i class="b-clay c-clay">${ic('headset')}</i><span class="grow">${t('operator_panel')}<small>${t('operator_panel_d')}</small></span>${ic('chev', 'flip chev')}</button></div>${isAdmin() ? '' : '-->'}
@@ -1717,6 +1722,14 @@ function adminProfile() {
 }
 const HU = (k) => L(((window.NK_HELP || {}).ui || {})[k] || '');
 V.help = () => { const H = window.NK_HELP || { faq: [] }; return { tabs: true, html: topbar(HU('help_t')) + `<div class="wrap"><div class="faq">${H.faq.map(([q, a]) => `<details class="card faqi"><summary><span class="grow">${esc(L(q))}</span>${ic('chev', 'faqchev')}</summary><p>${esc(L(a))}</p></details>`).join('')}</div>${LV ? `<button class="btn soft full" data-act="support" style="margin-top:16px">${ic('headset')}${HU('help_more')}</button>` : ''}</div>` }; };
+const LEGAL = { privacy: '/privacy/', terms: '/terms/', del: '/delete-account/', support: '/support/', mail: 'info@nakhlio.com' };
+const legalUrl = (k) => LEGAL[k] + (['ru', 'ar'].includes(lang) ? '?lang=' + lang : '');
+const legalA = (k, label) => `<a href="${legalUrl(k)}" target="_blank" rel="noopener" class="legal-a">${esc(label)}</a>`;
+function agreeHtml() { return esc(HU('agree_reg')).replace('{terms}', legalA('terms', HU('terms_l'))).replace('{privacy}', legalA('privacy', HU('privacy_l'))); }
+function legalSheet() {
+  const row = (href, icn, label, ext) => `<a class="legalrow" href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}><i class="b-palm c-palm">${ic(icn)}</i><span class="grow">${esc(label)}</span>${ic('chev', 'flip chev')}</a>`;
+  sheet(`<h3>${HU('legal_t')}</h3><div class="plist" style="margin-top:10px">${row(legalUrl('privacy'), 'shield', HU('privacy_l'), 1)}${row(legalUrl('terms'), 'info', HU('terms_l'), 1)}${row(legalUrl('del'), 'x', HU('delpage_l'), 1)}${row('mailto:' + LEGAL.mail, 'chat', HU('mail_l') + ' · ' + LEGAL.mail)}</div><button class="btn soft full" style="margin-top:14px" data-close>${t('close') || 'OK'}</button>`);
+}
 function delAccSheet() {
   if (!LV || !S.me) return;
   if (isAdmin()) return toast(HU('del_admin'));
@@ -1897,6 +1910,7 @@ root.addEventListener('click', (e) => {
     case 'gateback': stack.pop(); boot(); break;
     case 'rules': rulesSheet(); break;
     case 'delacc': delAccSheet(); break;
+    case 'legal': legalSheet(); break;
     case 'helped': S.helped[v] = !S.helped[v]; save(); render(); break;
     case 'report': S.reported[v] = true; save(); toast(t('reported')); render(); break;
     case 'compose': composeSheet(v, id); break;
