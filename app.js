@@ -155,7 +155,7 @@ function nextPrayer() {
 const CUR = { ru: ['RUB', 82], ur: ['PKR', 280], id: ['IDR', 16300], ms: ['MYR', 4.3], tr: ['TRY', 41], bn: ['BDT', 122], hi: ['INR', 88], fr: ['EUR', .86], fa: ['USD', 1], en: ['USD', 1], ar: ['USD', 1] };
 
 /* ---------- environment ---------- */
-const isStandalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const isStandalone = () => !!(window.NK_NATIVE && NK_NATIVE.on) || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 const isPhone = () => (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) && Math.min(screen.width, screen.height) < 820;
 const isInApp = () => /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|Snapchat|Telegram|musical_ly/i.test(navigator.userAgent);
 const platform = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other';
@@ -172,7 +172,7 @@ function back() { if (stack.length > 1) { stack.pop(); render(true); } }
 addEventListener('popstate', () => { if (stack.length > 1) { stack.pop(); render(true); } });
 function tab(v) { if (window.MG_APP && !String(v).startsWith('mg')) v = 'mg'; stack = [{ v }]; render(true); }
 
-function toast(msg) { const b = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
+function toast(msg) { if (window.__guardT && Date.now() - window.__guardT < 1500) return; /* v100: the text-guard message stays alone */ const b = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
 
 /* ---------- gates ---------- */
 function setDoc() { document.documentElement.lang = lang; document.documentElement.dir = dir(); }
@@ -1150,19 +1150,21 @@ function chime() {
     g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(0.09, t0 + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.6); o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + 0.65); }); } catch (e) {}
 }
 function setBadge(n) { try { if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage({ badge: n > 0 ? n : 0 }); } catch (e) {} }
-const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const NAT = () => !!(window.NK_NATIVE && NK_NATIVE.on && NK_NATIVE.canPush); /* v100: inside the iOS/Android app */
+const pushOk = () => NAT() || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
 const u8 = (s) => { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 async function pushEnable() {
+  if (NAT()) return NK_NATIVE.pushEnable(LV.sb, LV.user.id, window.MG_APP ? 'magaam' : 'nakhlio');
   if (!pushOk()) throw new Error('unsupported');
   const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error('denied');
   const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VAPID) });
   const j = sub.toJSON(); await LV.sb.from('push_subs').upsert({ user_id: LV.user.id, app: window.MG_APP ? 'magaam' : 'nakhlio', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: 'endpoint' });
 }
-async function pushDisable() { try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await LV.sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); } } catch (e) { console.warn(e); } }
+async function pushDisable() { if (NAT()) return NK_NATIVE.pushDisable(LV && LV.sb).catch(e => console.warn(e)); try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await LV.sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); } } catch (e) { console.warn(e); } }
 function notifSheet() {
-  const on = !!S.notifOn && pushOk() && Notification.permission === 'granted', snd = S.sound !== false;
-  const hint = !pushOk() || !isStandalone() ? `<p class="note" style="margin:10px 0 0">${FXL('notif_install')}</p>` : pushOk() && Notification.permission === 'denied' ? `<p class="note" style="margin:10px 0 0">${FXL('notif_denied')}</p>` : '';
+  const on = !!S.notifOn && pushOk() && (NAT() || Notification.permission === 'granted'), snd = S.sound !== false;
+  const hint = NAT() ? '' : !pushOk() || !isStandalone() ? `<p class="note" style="margin:10px 0 0">${FXL('notif_install')}</p>` : pushOk() && Notification.permission === 'denied' ? `<p class="note" style="margin:10px 0 0">${FXL('notif_denied')}</p>` : '';
   const w = sheet(`<h3>${FXL('notif_t')}</h3><div class="plist" style="margin-top:6px">
     <label class="optrow"><i class="b-sky c-sky">${ic('siren')}</i><span class="grow">${FXL('notif_push')}<small>${FXL('notif_push_d')}</small></span><input type="checkbox" id="ntp" ${on ? 'checked' : ''}></label>
     <label class="optrow"><i class="b-palm c-palm">${ic('play')}</i><span class="grow">${FXL('notif_sound')}<small>${FXL('notif_sound_d')}</small></span><input type="checkbox" id="nts" ${snd ? 'checked' : ''}></label></div>${hint}
@@ -1255,6 +1257,8 @@ function openDeep(url) {
   if (g === 'passport' && LV && !LV.ready && !(openDeep.w > 40)) { openDeep.w = (openDeep.w || 0) + 1; return setTimeout(() => openDeep(url), 300); }
   if (g === 'passport') { if (LV && LV.user && LV.profile) { stack = [{ v: 'profile' }]; render(true); setTimeout(() => verifySheet(false, null, false, true), 300); } else { S.vfAfter = 1; save(); setTimeout(() => boot(), 50); } return; }
   if (g === 'chats') { stack = [{ v: 'chats' }]; return render(true); }
+  if (g === 'help') { stack = [{ v: 'profile' }, { v: 'help' }]; return render(true); }
+  if (g === 'legal') { stack = [{ v: 'profile' }]; render(true); return setTimeout(legalSheet, 700); }
   if (g === 'mg') { stack = [{ v: 'mg' }]; return render(true); }
 }
 let unlocked = false;
@@ -1325,12 +1329,13 @@ function gateRegLive() {
     <div class="field"><label>${t('gender_l')} *</label><div class="seg gsel"><button type="button" class="${lreg.gender === 'm' ? 'on' : ''}" data-g="m">${t('male')}</button><button type="button" class="${lreg.gender === 'f' ? 'on' : ''}" data-g="f">${t('female')}</button></div><small class="hint">${FXL('gender_lock')}</small>${err('gender')}</div>
     <div class="field"><label for="rbyear">${FXL('byear_l')} *</label><select id="rbyear"><option value="">—</option>${years.map(y => `<option value="${y}" ${String(lreg.byear) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select><small class="hint">${FXL('byear_hint')}</small>${err('byear')}</div>
     ${lreg.pw ? '' : pwFields(err)}
+    <label class="check regagree"><input type="checkbox" id="ragree" ${lreg.agree ? 'checked' : ''}><span>${agreeHtml()}</span></label>${err('agree')}
     </div>
     <button class="btn primary full" style="margin-top:20px" data-lr="finish">${t('finish')}</button>`;
   }
   root.innerHTML = `<div class="gate light reg"><div style="display:flex;align-items:center;justify-content:space-between"><div class="brand" style="color:var(--palm)">${logo()}Nakhlio</div><button class="link" data-lr="cancel">${t('later')}</button></div>${prog}${body}</div>`;
   const scope = root.querySelector('.reg');
-  const regGrab = () => { const v = (id) => ((scope.querySelector('#' + id) || {}).value || '').trim(); lreg.name = v('rname'); lreg.login = v('rlogin').toLowerCase().replace(/^@/, ''); lreg.byear = v('rbyear'); };
+  const regGrab = () => { const v = (id) => ((scope.querySelector('#' + id) || {}).value || '').trim(); lreg.name = v('rname'); lreg.login = v('rlogin').toLowerCase().replace(/^@/, ''); lreg.byear = v('rbyear'); lreg.agree = !!(scope.querySelector('#ragree') || {}).checked; };
   if (st === 3) {
     lreg._rerender = () => gateRegLive();
     scope.querySelectorAll('.gsel button').forEach(b => b.addEventListener('click', () => { lreg.gender = b.dataset.g; scope.querySelectorAll('.gsel button').forEach(x => x.classList.toggle('on', x === b)); }));
@@ -1387,6 +1392,7 @@ function gateRegLive() {
       if (!/^[a-z][a-z0-9_.]{2,23}$/.test(lreg.login || '')) lreg.errs.login = FXL('login_bad');
       if (!lreg.gender) lreg.errs.gender = FXL('gender_err');
       if (!lreg.byear) lreg.errs.byear = FXL('byear_err');
+      if (!lreg.agree) lreg.errs.agree = HU('agree_err');
       const newPw = lreg.pw || pwCheck(scope, lreg.errs);
       if (Object.keys(lreg.errs).length) return gateRegLive();
       busy(b, true);
@@ -1686,6 +1692,7 @@ V.profile = () => isAdmin() && LV ? adminProfile() : ({ tabs: true, html: topbar
     <button data-act="go" data-v="saved"><i class="b-rose c-rose">${ic('heart')}</i><span class="grow">${t('saved_title')}<small class="num">${nf(S.saved.length)}</small></span>${ic('chev', 'flip chev')}</button>
     <button data-act="go" data-v="help"><i class="b-palm c-palm">${ic('info')}</i><span class="grow">${HU('help_t')}<small>${HU('help_d')}</small></span>${ic('chev', 'flip chev')}</button>
     <button data-act="rules"><i class="b-date c-date">${ic('info')}</i><span class="grow">${t('rules')}</span>${ic('chev', 'flip chev')}</button>
+    <button data-act="legal"><i class="b-clay c-clay">${ic('shield')}</i><span class="grow">${HU('legal_t')}<small>${HU('legal_d')}</small></span>${ic('chev', 'flip chev')}</button>
     <button data-act="go" data-v="about"><i class="b-sky c-sky">${ic('home')}</i><span class="grow">${t('about')}</span>${ic('chev', 'flip chev')}</button>
   </div>
   ${isAdmin() ? '' : '<!--'}<div class="plist" style="margin-top:14px"><button data-act="go" data-v="operator"><i class="b-clay c-clay">${ic('headset')}</i><span class="grow">${t('operator_panel')}<small>${t('operator_panel_d')}</small></span>${ic('chev', 'flip chev')}</button></div>${isAdmin() ? '' : '-->'}
@@ -1717,6 +1724,14 @@ function adminProfile() {
 }
 const HU = (k) => L(((window.NK_HELP || {}).ui || {})[k] || '');
 V.help = () => { const H = window.NK_HELP || { faq: [] }; return { tabs: true, html: topbar(HU('help_t')) + `<div class="wrap"><div class="faq">${H.faq.map(([q, a]) => `<details class="card faqi"><summary><span class="grow">${esc(L(q))}</span>${ic('chev', 'faqchev')}</summary><p>${esc(L(a))}</p></details>`).join('')}</div>${LV ? `<button class="btn soft full" data-act="support" style="margin-top:16px">${ic('headset')}${HU('help_more')}</button>` : ''}</div>` }; };
+const LEGAL = { privacy: '/privacy/', terms: '/terms/', del: '/delete-account/', support: '/support/', mail: 'info@nakhlio.com' };
+const legalUrl = (k) => LEGAL[k] + (['ru', 'ar'].includes(lang) ? '?lang=' + lang : '');
+const legalA = (k, label) => `<a href="${legalUrl(k)}" target="_blank" rel="noopener" class="legal-a">${esc(label)}</a>`;
+function agreeHtml() { return esc(HU('agree_reg')).replace('{terms}', legalA('terms', HU('terms_l'))).replace('{privacy}', legalA('privacy', HU('privacy_l'))); }
+function legalSheet() {
+  const row = (href, icn, label, ext) => `<a class="legalrow" href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}><i class="b-palm c-palm">${ic(icn)}</i><span class="grow">${esc(label)}</span>${ic('chev', 'flip chev')}</a>`;
+  sheet(`<h3>${HU('legal_t')}</h3><div class="plist" style="margin-top:10px">${row(legalUrl('privacy'), 'shield', HU('privacy_l'), 1)}${row(legalUrl('terms'), 'info', HU('terms_l'), 1)}${row(legalUrl('del'), 'x', HU('delpage_l'), 1)}${row('mailto:' + LEGAL.mail, 'chat', HU('mail_l') + ' · ' + LEGAL.mail)}</div><button class="btn soft full" style="margin-top:14px" data-close>${t('close') || 'OK'}</button>`);
+}
 function delAccSheet() {
   if (!LV || !S.me) return;
   if (isAdmin()) return toast(HU('del_admin'));
@@ -1897,6 +1912,7 @@ root.addEventListener('click', (e) => {
     case 'gateback': stack.pop(); boot(); break;
     case 'rules': rulesSheet(); break;
     case 'delacc': delAccSheet(); break;
+    case 'legal': legalSheet(); break;
     case 'helped': S.helped[v] = !S.helped[v]; save(); render(); break;
     case 'report': S.reported[v] = true; save(); toast(t('reported')); render(); break;
     case 'compose': composeSheet(v, id); break;
@@ -2149,7 +2165,7 @@ if (LV) {
 }
 if (LV) { const t0 = LV.mgTyping; LV.asAdmin = () => isAdmin(); LV.sysLabel = () => FXL('nk_admin');
   if (t0) LV.mgTyping = function () { const h = t0.apply(this, arguments); if (h && h.send) { const s0 = h.send; h.send = function () { if (isAdmin()) return; return s0.apply(this, arguments); }; } return h; }; }
-window.NK = { lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
+window.NK = { openDeep, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
   get S() { return S; }, get lang() { return lang; }, get stack() { return stack; } };
 boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !DEMO) {

@@ -1712,7 +1712,7 @@ if (LV) {
   /* my link and QR */
   const linkSheet = () => { const link = myLink();
     const w = sheet(`<div class="m22link"><h3>${M22('link_t')}</h3><p>${M22('link_d')}</p><div class="m22qr" id="m22qr"></div><div class="m22url" dir="ltr">${esc(link.replace('https://', ''))}</div>
-      <div class="m22btns"><button class="m8btn dark" data-x="share">${small('share')}${M22('share')}</button><button class="m8btn" data-x="copy">${small('copy')}${M22('copy')}</button></div>
+      <div class="m22btns"><button class="m8btn dark" data-x="share">${small('share')}${M22('share')}</button><button class="m8btn" data-x="copy">${small('copy')}${M22('copy')}</button>${window.NK_NATIVE && NK_NATIVE.canScan ? `<button class="m8btn" data-x="scan">${small('camera')}${esc(((window.NK_HELP || {}).ui || {}).scan_qr ? NK.L(NK_HELP.ui.scan_qr) : 'Scan QR')}</button>` : ''}</div>
       <button class="m22new" data-x="new">${M22('new_link')}</button></div>`);
     const paint = (l) => { const box = w.querySelector('#m22qr'); box.innerHTML = ''; try { new window.QRCode(box, { text: l, width: 220, height: 220, colorDark: '#0E1430', colorLight: '#ffffff' }); } catch (e) { box.textContent = l; } w.querySelector('.m22url').textContent = l.replace('https://', ''); };
     paint(link);
@@ -1720,6 +1720,7 @@ if (LV) {
     w.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const l = myLink();
       if (b.dataset.x === 'share') { if (navigator.share) navigator.share({ title: 'Magaam', text: M22('share_text'), url: l }).catch(() => {}); else copy(l); }
       if (b.dataset.x === 'copy') copy(l);
+      if (b.dataset.x === 'scan') NK_NATIVE.scan().then(tx => { if (!tx) return; let u = null; try { u = new URL(tx); } catch (er) {} if (u && /(^|\.)nakhlio\.com$/i.test(u.hostname)) { w.remove(); NK_NATIVE.open(u.href); } else toast(NK.L(NK_HELP.ui.scan_bad)); }).catch(er => console.warn(er));
       if (b.dataset.x === 'new' && confirm(M22('new_link_q'))) LV.linkReset().then(() => { paint(myLink()); toast(M22('new_link_ok')); }).catch(fail22); }); };
 
   /* contacts */
