@@ -469,7 +469,7 @@ if (LV) {
   const trBadge = (key) => TRC[key] && TRC[key].tr ? `<button class="mgtrp" data-act="mgorig" data-v="${key}">${small('translate')}${ORIG[key] ? M('show_tr') : `${M('tr_from')} · ${esc(langName(TRC[key].from))}`}<em>${ORIG[key] ? '' : ' · ' + M('original')}</em></button>` : '';
   const ago = (d) => { const h = Math.max(0, Math.round((Date.now() - new Date(d)) / 36e5)); return agoTxt(h); };
   const ready = () => { if (!NK.S.me || (LV.ready && (!LV.user || !LV.profile))) return lock(); if (LV.profile && !LV.profile.mg_on) return setupView(); acceptPending(); runPending(); if (cur().v !== 'mgchat') inboxTick(); return null; };
-  const runPending = () => { const pp = NK.S.mgPending; if (!pp || !(LV.profile && LV.profile.mg_on)) return; delete NK.S.mgPending; save(); setTimeout(() => { if (pp.support) NK.openSupport(); else window.MGACT('mgwrite', pp.u, { dataset: { draft: pp.draft || '' } }); }, 0); };
+  const runPending = () => { const pp = NK.S.mgPending; if (!pp || !(LV.profile && LV.profile.mg_on)) return; delete NK.S.mgPending; save(); setTimeout(() => { if (pp.support) NK.openSupport(); else window.MGACT('mgwrite', pp.u, { dataset: { draft: pp.draft || '', ref: pp.ref || '' } }); }, 0); };
   const loading = `<p class="note" style="text-align:center;padding:30px 0">…</p>`;
   const R = () => want('mg:rel', () => LV.rel()) || { friends: new Set(), out: new Set(), inc: [], follow: new Set() };
   const mediaHtml = (p) => p.media_type === 'video' ? `<video src="${esc(p.media_url)}" playsinline muted loop autoplay controls></video>` : `<img src="${esc(p.media_url)}" alt="" loading="lazy">`;
@@ -1046,7 +1046,7 @@ if (LV) {
       case 'mgunblock': LV.block(v, false).then(() => { toast(M('unblocked_ok')); reload('mg:'); }).catch(fail); return true;
       case 'mgureport': { const tx = prompt(M('rep_why')); if (tx === null) return true; LV.report('user', v, tx.slice(0, 500), { target_author: v, place: 'Magaam' }).then(() => toast(t('reported'))).catch(fail); return true; }
       case 'mgwrite': { const draft = (el && el.dataset && el.dataset.draft) || ''; if (v === meId()) return true;
-        if (!(LV.profile && LV.profile.mg_on)) { NK.S.mgPending = { u: v, draft }; save(); go('mgchats'); return true; }
+        if (!(LV.profile && LV.profile.mg_on)) { NK.S.mgPending = { u: v, draft, ref: (el && el.dataset && el.dataset.ref) || '' }; save(); go('mgchats'); return true; }
         LV.mgChat(v).then(c => { if (draft && !DRAFT[c.id]) DRAFT[c.id] = draft; dropData('mg:inbox'); go('mgchat', { id: c.id, u: v }); }).catch(fail); return true; }
       case 'mgacc': LV.answerRequest(v, true).then(() => reload('mg:rel')).catch(fail); return true;
       case 'mgdec': LV.answerRequest(v, false).then(() => reload('mg:rel')).catch(fail); return true;
@@ -1652,6 +1652,145 @@ if (LV) {
     if (a === 'mginvite' || a === 'mgfriend' || a === 'mgfollow' || a === 'mgplusmenu' || a === 'mgcontacts') return true;
     return A21.apply(this, arguments); }; }
 
+  /* ===== Magaam 22 (v98): contacts like WhatsApp, found only by a personal link/QR. A first message from someone
+     who isn't your contact (and isn't about a listing or a shop) arrives as a request: accept, delete (silently) or block. ===== */
+  const T22 = {
+    contacts: D('Контакты', 'Contacts', 'جهات الاتصال'), reqs: D('Запросы на переписку', 'Message requests', 'طلبات المراسلة'),
+    reqs_d: D('Пишут люди не из ваших контактов', 'From people who are not in your contacts', 'من أشخاص ليسوا في جهات اتصالك'),
+    no_reqs: D('Новых запросов нет', 'No new requests', 'لا طلبات جديدة'),
+    my_link: D('Моя ссылка и QR', 'My link and QR', 'رابطي ورمز QR'), my_link_d: D('Покажите QR или отправьте ссылку, чтобы вас нашли', 'Show the QR or send the link so people can find you', 'اعرض الرمز أو أرسل الرابط ليجدوك'),
+    link_t: D('Как меня найти', 'How to find me', 'كيف تجدني'),
+    link_d: D('Покажите этот QR или отправьте ссылку. Найти вас сможет только тот, у кого она есть: человек напишет вам, а вы решите, принять ли его.', 'Show this QR or send the link. Only people who have it can find you: they write to you, and you decide whether to accept.', 'اعرض هذا الرمز أو أرسل الرابط. لا يجدك إلا من لديه الرابط: يراسلك وأنت تقرر قبوله.'),
+    share: D('Поделиться', 'Share', 'مشاركة'), copy: D('Скопировать', 'Copy', 'نسخ'), copied: D('Ссылка скопирована', 'Link copied', 'تم نسخ الرابط'),
+    new_link: D('Сделать новую ссылку', 'Make a new link', 'إنشاء رابط جديد'),
+    new_link_q: D('Старая ссылка и QR перестанут работать. Ваши контакты останутся. Продолжить?', 'The old link and QR will stop working. Your contacts stay. Continue?', 'سيتوقف الرابط القديم ورمز QR. تبقى جهات اتصالك. متابعة؟'),
+    new_link_ok: D('Готово: это ваша новая ссылка', 'Done: this is your new link', 'تم: هذا رابطك الجديد'),
+    share_text: D('Мой контакт в Magaam:', 'My Magaam contact:', 'جهة اتصالي في Magaam:'),
+    search_c: D('Поиск в контактах', 'Search contacts', 'بحث في جهات الاتصال'),
+    empty_c: D('Здесь будут ваши люди', 'Your people will be here', 'سيظهر أشخاصك هنا'),
+    empty_c_d: D('Покажите свой QR или отправьте ссылку. Когда вы примете друг друга, человек появится здесь.', 'Show your QR or send your link. Once you accept each other, the person appears here.', 'اعرض رمزك أو أرسل رابطك. عندما تقبلان بعضكما يظهر الشخص هنا.'),
+    write: D('Написать', 'Message', 'مراسلة'), open_chat: D('Открыть чат', 'Open chat', 'فتح المحادثة'),
+    remove: D('Убрать из контактов', 'Remove from contacts', 'إزالة من جهات الاتصال'), removed: D('Убран из контактов', 'Removed from contacts', 'تمت الإزالة'),
+    remove_q: D('Убрать {n} из контактов? Переписка останется.', 'Remove {n} from contacts? The chat stays.', 'إزالة {n} من جهات الاتصال؟ تبقى المحادثة.'),
+    in_req_t: D('{n} хочет переписываться с вами', '{n} wants to chat with you', '{n} يريد مراسلتك'),
+    in_req_d: D('Этого человека нет в ваших контактах. Примите запрос, чтобы ответить, или удалите его: человек об этом не узнает.', 'This person is not in your contacts. Accept to reply, or delete it: they will not be told.', 'هذا الشخص ليس في جهات اتصالك. اقبل للرد أو احذف الطلب: لن يُبلَّغ بذلك.'),
+    accept: D('Принять', 'Accept', 'قبول'), del: D('Удалить', 'Delete', 'حذف'), block: D('Заблокировать', 'Block', 'حظر'), report: D('Пожаловаться', 'Report', 'إبلاغ'),
+    accepted: D('Готово: вы в контактах друг у друга', 'Done: you are now in each other’s contacts', 'تم: أصبحتما في جهات اتصال بعضكما'),
+    deleted: D('Запрос удалён', 'Request deleted', 'تم حذف الطلب'),
+    out_req: D('Это запрос. {n} увидит его и решит, принять ли. До ответа можно отправить ещё {k}.', 'This is a request. {n} will see it and decide whether to accept. Until then you can send {k} more.', 'هذا طلب. سيراه {n} ويقرر قبوله. حتى الرد يمكنك إرسال {k} أخرى.'),
+    out_wait: D('Запрос отправлен. Ждём, когда {n} ответит.', 'Request sent. Waiting for {n} to reply.', 'تم إرسال الطلب. بانتظار رد {n}.'),
+    msgs: D(['сообщение', 'сообщения', 'сообщений'], ['message', 'messages', 'messages'], ['رسالة', 'رسائل', 'رسالة']),
+    limit: D('Пока человек не ответил, можно отправить не больше 3 сообщений', 'You can send up to 3 messages until they reply', 'يمكنك إرسال 3 رسائل كحد أقصى حتى يرد'),
+    bad_link: D('Ссылка не работает', 'This link does not work', 'هذا الرابط لا يعمل'), bad_link_d: D('Возможно, человек сделал новую. Попросите прислать ссылку ещё раз.', 'They may have made a new one. Ask them to send it again.', 'ربما أنشأ رابطاً جديداً. اطلب منه إرساله مرة أخرى.'),
+    own_link: D('Это ваша ссылка', 'This is your link', 'هذا رابطك'), own_link_d: D('Отправьте её тем, кому хотите дать свой контакт.', 'Send it to the people you want to have your contact.', 'أرسله لمن تريد أن يحصل على جهة اتصالك.'),
+    link_note: D('Первое сообщение придёт как запрос. {n} решит, принять ли его.', 'Your first message arrives as a request. {n} decides whether to accept it.', 'تصل رسالتك الأولى كطلب. يقرر {n} قبولها.'),
+    in_contacts: D('В ваших контактах', 'In your contacts', 'في جهات اتصالك'),
+  };
+  const M22 = (k) => L(T22[k]);
+  const fail22 = (e) => { console.warn(e); toast(String(e && e.message || '').includes('request_limit') ? M22('limit') : FXM('send_fail')); };
+  const plural22 = (n) => { const f = L(T22.msgs); if (NK.lang !== 'ru') return n === 1 ? f[0] : f[1]; const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? f[0] : a >= 2 && a <= 4 && (b < 12 || b > 14) ? f[1] : f[2]; };
+  let REQ22 = [], OUT22 = {};
+  const isIncoming = (c) => c && c.state === 'request' && c.requester && c.requester !== meId();
+  if (LV && !LV.__c22) { LV.__c22 = 1;
+    const IN0 = LV.mgInbox; LV.mgInbox = async function () { const rows = await IN0.apply(this, arguments); if (LV.asAdmin()) { REQ22 = []; return rows; }
+      REQ22 = rows.filter(isIncoming); OUT22 = {}; rows.forEach(c => { if (c.state === 'request' && c.requester === meId()) OUT22[c.id] = c; }); return rows.filter(c => !isIncoming(c)); };
+    const CH0 = LV.mgChat; LV.mgChat = async function (other) { if (LV.asAdmin()) return CH0.apply(this, arguments);
+      const ref = PEND21 && PEND21.u === other && PEND21.ref && PEND21.ref.id ? 'item:' + PEND21.ref.id : null;
+      const r = await LV.sb.rpc('mg_open_chat', { other, item: ref }); if (!r.error) { const c = r.data || {}; if (c.state === 'request' && c.requester === meId()) OUT22[c.id] = c; else if (c.id) delete OUT22[c.id]; return c; }
+      if (r.error.code === 'PGRST202') return CH0.apply(this, arguments); throw r.error; };
+    LV.reqAnswer = async (cid, accept) => { const r = await LV.sb.rpc('mg_request_answer', { cid, accept }); if (r.error) throw r.error; REQ22 = REQ22.filter(c => c.id !== cid); };
+    LV.linkInfo = async (code) => { const r = await LV.sb.rpc('mg_link_info', { code }); return r.error ? null : r.data; };
+    LV.linkReset = async () => { const r = await LV.sb.rpc('mg_link_reset'); if (r.error) throw r.error; if (LV.profile) LV.profile.invite_code = r.data; return r.data; };
+    LV.contactIds = async () => { const r = await LV.sb.from('mg_contacts').select('contact,created_at').eq('owner', LV.user.id); if (r.error) throw r.error; const ids = (r.data || []).map(x => x.contact); await LV.prof(ids); return ids; };
+    const SD0 = LV.mgSend; LV.mgSend = function () { return SD0.apply(this, arguments).catch(e => { if (String(e && e.message || '').includes('request_limit')) { toast(M22('limit')); dropData('mg:inbox'); setTimeout(render, 50); } throw e; }); };
+  }
+  { const U0 = window.__mgUnreadChats; window.__mgUnreadChats = () => (U0 ? U0() : 0) + (LV.user && NK.S.me ? REQ22.length : 0); }
+  const myLink = () => 'https://nakhlio.com/?c=' + ((LV.profile || {}).invite_code || '');
+  const contacts22 = () => want('mg:ct22', () => LV.contactIds());
+  const avBig = (name, url) => url ? `<span class="mgav xl" style="background-image:url(${esc(url)})"></span>` : `<span class="m22ill">${NK.avatar(name || '')}</span>`;
+
+  /* my link and QR */
+  const linkSheet = () => { const link = myLink();
+    const w = sheet(`<div class="m22link"><h3>${M22('link_t')}</h3><p>${M22('link_d')}</p><div class="m22qr" id="m22qr"></div><div class="m22url" dir="ltr">${esc(link.replace('https://', ''))}</div>
+      <div class="m22btns"><button class="m8btn dark" data-x="share">${small('share')}${M22('share')}</button><button class="m8btn" data-x="copy">${small('copy')}${M22('copy')}</button></div>
+      <button class="m22new" data-x="new">${M22('new_link')}</button></div>`);
+    const paint = (l) => { const box = w.querySelector('#m22qr'); box.innerHTML = ''; try { new window.QRCode(box, { text: l, width: 220, height: 220, colorDark: '#0E1430', colorLight: '#ffffff' }); } catch (e) { box.textContent = l; } w.querySelector('.m22url').textContent = l.replace('https://', ''); };
+    paint(link);
+    const copy = (l) => (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast(M22('copied'))).catch(() => { const ta = document.createElement('textarea'); ta.value = l; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(M22('copied')); } catch (e) {} ta.remove(); });
+    w.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const l = myLink();
+      if (b.dataset.x === 'share') { if (navigator.share) navigator.share({ title: 'Magaam', text: M22('share_text'), url: l }).catch(() => {}); else copy(l); }
+      if (b.dataset.x === 'copy') copy(l);
+      if (b.dataset.x === 'new' && confirm(M22('new_link_q'))) LV.linkReset().then(() => { paint(myLink()); toast(M22('new_link_ok')); }).catch(fail22); }); };
+
+  /* contacts */
+  V.mgcts = () => { const r = ready(); if (r) return r; const ids = contacts22(); const BL = R().blocked || new Set();
+    const list = (ids || []).filter(id => !BL.has(id) && LV.cached(id)).sort((a, b) => mname(a).localeCompare(mname(b), NK.lang));
+    const row = (id) => { const p = prof(id); return `<div class="m8row m22c" data-nm="${esc(mname(id).toLowerCase())}"><button class="m22cm" data-act="mgdm" data-v="${id}">${ringAv(id, 'md')}<span class="grow"><span class="m8r1"><b>${esc(mname(id))}${vm(id)}</b></span>${p.mg_handle ? `<span class="m8r2"><span>@${esc(p.mg_handle)}</span></span>` : ''}</span></button><button class="m22dots" data-act="m22cmenu" data-v="${id}" aria-label="${M('more_l')}">${ic('dots')}</button></div>`; };
+    const body = `<div class="m8wrap m22wrap"><button class="m22mylink" data-act="m22link"><i>${ic('grid')}</i><span class="grow"><b>${M22('my_link')}</b><small>${M22('my_link_d')}</small></span>${ic('chev', 'flip chev')}</button>
+      ${list.length > 6 ? `<div class="m8search">${ic('search')}<input type="search" placeholder="${M22('search_c')}" aria-label="${M22('search_c')}" oninput="var q=this.value.toLowerCase();document.querySelectorAll('.m22c').forEach(function(e){e.hidden=e.dataset.nm.indexOf(q)<0})"></div>` : ''}
+      ${ids === undefined ? loading : list.length ? `<div class="m22list">${list.map(row).join('')}</div>` : `<div class="m8empty m22empty">${mgLogo()}<p><b>${M22('empty_c')}</b>${M22('empty_c_d')}</p></div>`}</div>`;
+    return wrapView('mgcts', body, M22('contacts')); };
+
+  /* requests */
+  const reqRow22 = () => `<button class="m22reqrow" data-act="mggo" data-v="mgreqs"><i>${ic('chat')}</i><span class="grow"><b>${M22('reqs')}</b><small>${M22('reqs_d')}</small></span><em class="num">${REQ22.length}</em></button>`;
+  V.mgreqs = () => { const r = ready(); if (r) return r; const inb = want('mg:inbox', () => LV.mgInbox()); const BL = R().blocked || new Set(); const list = REQ22.filter(c => !BL.has(c.other));
+    const rows = list.map(c => `<button class="m8row un" data-act="mgopen" data-v="${c.id}" data-u="${c.other}">${ringAv(c.other, 'md')}<span class="grow"><span class="m8r1"><b>${esc(mname(c.other))}${vm(c.other)}</b><small class="num">${shortTime(c.last_at)}</small></span><span class="m8r2"><span>${esc(trText('lb' + c.id + (c.last_body || '').length, c.last_body || '', prof(c.other).ui_lang))}</span></span></span></button>`).join('');
+    return wrapView('mgreqs', `<div class="m8wrap m22wrap"><p class="m22hint">${M22('reqs_d')}</p>${inb === undefined ? loading : rows ? `<div class="m22list">${rows}</div>` : `<div class="m8empty m22empty"><p>${M22('no_reqs')}</p></div>`}</div>`, M22('reqs')); };
+
+  /* someone's link: nakhlio.com/?c=CODE */
+  V.mglink = (p) => { const r = ready(); if (r) return r; const code = (p && p.code) || NK.S.mgLink || ''; if (NK.S.mgLink) { p.code = NK.S.mgLink; delete NK.S.mgLink; save(); }
+    const inf = code ? want('mg:link:' + code, () => LV.linkInfo(code)) : null;
+    let body;
+    if (inf === undefined) body = loading;
+    else if (!inf || !inf.id) body = `<div class="m8empty m22empty">${mgLogo()}<p><b>${M22('bad_link')}</b>${M22('bad_link_d')}</p></div>`;
+    else if (inf.id === meId()) body = `<div class="m22card">${avBig(inf.name, inf.avatar)}<b class="m22nm">${M22('own_link')}</b><p>${M22('own_link_d')}</p><button class="m8btn dark" data-act="m22link">${ic('grid')}${M22('my_link')}</button></div>`;
+    else { const cts = contacts22() || []; const inC = cts.includes(inf.id);
+      body = `<div class="m22card">${avBig(inf.name, inf.avatar)}<b class="m22nm">${esc(inf.name)}${inf.verified ? vmark(window.VERIFIED[0]) : ''}</b>${inC ? `<p>${small('check')} ${M22('in_contacts')}</p>` : ''}
+        <button class="m8btn dark" data-act="mgdm" data-v="${inf.id}">${ic('chat')}${M22(inC ? 'open_chat' : 'write')}</button>${inC ? '' : `<p class="m22note">${esc(M22('link_note').replace('{n}', inf.name.split(' ')[0]))}</p>`}</div>`; }
+    return wrapView('mglink', `<div class="m8wrap m22wrap">${body}</div>`, ''); };
+
+  /* chats list: «Contacts» button, requests row on top, link page if one is waiting */
+  const CH22 = V.mgchats;
+  V.mgchats = (p) => { if (NK.S.mgLink && NK.S.me && LV.user && LV.profile && LV.profile.mg_on) { NK.stack.push({ v: 'mglink', code: NK.S.mgLink }); delete NK.S.mgLink; save(); return V.mglink(cur()); }
+    const r = CH22(p); if (!r || !r.html || isAdmin()) return r;
+    r.html = r.html.replace(/(<h1 class="m8big">[\s\S]*?<\/h1>)/, `$1<button class="m8btn sm" data-act="mggo" data-v="mgcts">${ic('users')}${M22('contacts')}</button>`);
+    if (REQ22.length) { const i = r.html.indexOf('<div class="m8search">'); const j = i >= 0 ? r.html.indexOf('</div>', i) + 6 : -1; if (j > 5) r.html = r.html.slice(0, j) + reqRow22() + r.html.slice(j); }
+    return r; };
+
+  /* inside a chat: the request bar (incoming) or a note (outgoing) */
+  const bar22 = (id, other) => { const nm = esc(mname(other).split(' ')[0]);
+    if (REQ22.some(c => c.id === id)) return `<div id="m22bar" class="m22bar in"><b>${M22('in_req_t').replace('{n}', nm)}</b><small>${M22('in_req_d')}</small><div class="m22ba"><button class="m8btn dark" data-act="m22acc" data-v="${id}">${M22('accept')}</button><button class="m8btn" data-act="m22del" data-v="${id}">${M22('del')}</button><button class="m8btn" data-act="m22blk" data-v="${id}" data-u="${other}">${M22('block')}</button></div><button class="m22rep" data-act="mgureport" data-v="${other}">${small('flag')}${M22('report')}</button></div>`;
+    if (OUT22[id]) { const mine = (MGM[id] || []).filter(m => m.sender === meId()).length; const left = Math.max(0, 3 - mine);
+      return `<div id="m22bar" class="m22bar out ${left ? '' : 'full'}">${small('lock')}<span>${left ? M22('out_req').replace('{n}', nm).replace('{k}', left + ' ' + plural22(left)) : M22('out_wait').replace('{n}', nm)}</span></div>`; }
+    return ''; };
+  const C22 = V.mgchat;
+  V.mgchat = (p) => { const r = C22(p); if (!r || !r.html || !p || p.w || isAdmin()) return r; const b = bar22(p.id, p.u); if (!b) return r;
+    const full = REQ22.some(c => c.id === p.id) || b.includes('full');
+    r.html = r.html.replace('<div class="mgcomp', b + '<div class="mgcomp' + (full ? ' m22hide' : ''));
+    return r; };
+  { let lastN = -1; const tick = () => { const c = cur(); if (!c || c.v !== 'mgchat' || !OUT22[c.id]) { lastN = -1; return; } const n = (MGM[c.id] || []).filter(m => m.sender === meId()).length; if (lastN >= 0 && n !== lastN) render(); lastN = n; };
+    setInterval(tick, 1500); }
+
+  { const A22 = window.MGACT; window.MGACT = function (a, v, el) {
+    if (a === 'm22link') { if (!(LV.profile || {}).invite_code) LV.fetchProfile(meId()).then(pr => { LV.profile = Object.assign(LV.profile || {}, pr); linkSheet(); }).catch(fail22); else linkSheet(); return true; }
+    if (a === 'mggo' && (v === 'mgcontacts' || v === 'mgfind')) v = 'mgcts';
+    if (a === 'm22acc') { LV.reqAnswer(v, true).then(() => { toast(M22('accepted')); dropData('mg:'); render(); }).catch(fail22); return true; }
+    if (a === 'm22del') { LV.reqAnswer(v, false).then(() => { toast(M22('deleted')); dropData('mg:'); NK.back(); }).catch(fail22); return true; }
+    if (a === 'm22blk') { const u = el && el.dataset.u; if (!u || !confirm(M('block_q').replace('{n}', mname(u)))) return true; LV.block(u, true).then(() => LV.reqAnswer(v, false)).then(() => { toast(M('blocked_ok')); dropData('mg:'); NK.back(); }).catch(fail22); return true; }
+    if (a === 'm22cmenu') { const w = sheet(`<div class="mgmsheet"><button data-x="w">${ic('chat')}${M22('write')}</button><button data-x="rm">${ic('x')}${M22('remove')}</button><button data-x="bl" class="bad">${ic('lock')}${M22('block')}</button></div>`);
+      w.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; w.remove(); const x = b.dataset.x;
+        if (x === 'w') window.MGACT('mgdm', v, el);
+        if (x === 'rm' && confirm(M22('remove_q').replace('{n}', mname(v)))) LV.removeContact(v).then(() => { toast(M22('removed')); dropData('mg:ct22'); dropData('mg:rel'); render(); }).catch(fail22);
+        if (x === 'bl') window.MGACT('mgblock', v, el); }); return true; }
+    if (a === 'mgdm' || a === 'mgwrite') { const res = A22.call(this, a, v, el); setTimeout(() => dropData('mg:ct22'), 0); return res; }
+    if (a === 'mginvite') { window.MGACT('m22link', v, el); return true; }
+    return A22.call(this, a, v, el); }; }
+  /* desktop: «Contacts» in the left menu, on every Magaam screen */
+  { const AF22 = window.MGAFTER; window.MGAFTER = (c) => { if (AF22) AF22(c);
+    const side = document.querySelector('.m11side'); if (!side || side.querySelector('.m22side') || isAdmin()) return; const chats = side.querySelector('[data-v=mgchats]'); if (!chats) return;
+    const b = document.createElement('button'); b.className = 'm22side' + (['mgcts', 'mgreqs', 'mglink'].includes(c && c.v) ? ' on' : ''); b.dataset.act = 'mggo'; b.dataset.v = 'mgcts';
+    b.innerHTML = ic('users') + '<span>' + esc(M22('contacts')) + '</span>'; chats.after(b);
+    if (['mgcts', 'mgreqs', 'mglink'].includes(c && c.v)) chats.classList.remove('on'); }; }
 }
 try { if (document.querySelector('#root .app')) render(); } catch (e) {}
 })();

@@ -2094,7 +2094,7 @@ const trTried = {};
 function boot() {
   if (!boot.aw) { boot.aw = true; setTimeout(admWaitPoll, 1500); }
   if (!boot.dl) { boot.dl = true; if (/[?&](go|chat|shop|u)=/.test(location.search)) setTimeout(() => openDeep(location.href), 0); if (!window.MG_APP) setBadge(0); }
-  if (!boot.inv) { boot.inv = true; const m = location.search.match(/[?&]i=([a-z0-9]+)/i); if (m) { S.mgInvite = m[1].toLowerCase(); save(); } }
+  if (!boot.inv) { boot.inv = true; const m = location.search.match(/[?&][ci]=([a-z0-9]{6,16})(?:&|$)/i); if (m) { S.mgLink = m[1].toLowerCase(); delete S.mgInvite; save(); stack = [{ v: 'mgchats' }]; try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
   if (LV && !LV.ready && !boot.bg) {
     // signed-in before: show the app from the saved state at once, refresh the session in the background
     if (S.me && S.me.live) { boot.bg = true; LV.init().then(pr => { applyLive(pr); dropData(); if (!pr || (S.faceidCred && !unlocked) || !document.querySelector('.app')) boot(); else render(); }).catch(e => { console.warn(e); LV.ready = true; }); }
