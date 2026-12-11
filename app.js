@@ -184,10 +184,10 @@ function gateDesktop() {
     <div class="brand">${logo('#fff').replace('#fff"', 'rgba(255,255,255,.12)"')}Nakhlio</div>
     <h1>${t('gate_phone_title')}</h1><p>${t('gate_phone_text')}</p>
     <div class="qr" id="qr"></div>
-    ${DEMO ? '<p class="small">nakhlio.app</p>' : ''}
+    ${DEMO ? '<p class="small">nakhlio.com</p>' : ''}
     <div class="push" style="margin-top:18px"><button class="btn primary" data-act="deskdemo">${t('gate_demo')}</button></div>
   </div>`;
-  try { new QRCode(document.getElementById('qr'), { text: DEMO ? 'https://nakhlio.app' : location.href.split('#')[0], width: 200, height: 200, colorDark: '#0F5C4C', colorLight: '#ffffff' }); } catch (e) {}
+  try { new QRCode(document.getElementById('qr'), { text: DEMO ? 'https://nakhlio.com/?demo=1' : location.href.split('#')[0], width: 200, height: 200, colorDark: '#0F5C4C', colorLight: '#ffffff' }); } catch (e) {}
 }
 function gateInApp() {
   root.innerHTML = `<div class="gate">${langPillGate()}
@@ -278,9 +278,9 @@ V.home = () => {
   return { tabs: true, raw: true, html: `
   <div class="hero hero3 hero5">${skyline()}<div class="hero3-pat" aria-hidden="true"></div><span class="hero-sbar" aria-hidden="true"></span>
     <button class="lang-pill hero2-lang" data-act="go" data-v="lang" aria-label="${esc((LANGS.find(l => l.code === lang) || {}).name)}">${ic('globe')}<span dir="ltr">${esc(lang.toUpperCase())}</span></button>
-    <div class="hero3-c hero4" dir="ltr" lang="en">
-      <h1 class="hero4-loc">Medina — Saudi Arabia</h1>
-      <p class="hero5-tag">Life in Medina, made easy</p></div>
+    <div class="hero3-c hero4" lang="${lang}">
+      <h1 class="hero4-loc">${esc(XL('h4_loc'))}</h1>
+      <p class="hero5-tag">${esc(XL('h5_tag'))}</p></div>
   </div>
   <div class="prayer" id="prayerCard">
     <div class="prayer-head"><span class="prayer-ico">${ic('moon')}</span><div><small>${t('next_prayer')}</small><b>${t(np.nx)} · <span class="num">${hm(np.pt[np.nx])}</span></b></div>
@@ -391,6 +391,7 @@ const LX = {
   ex_s: X3('переводчик', 'translator', 'مترجم'),
   ex_p: X3('посылка', 'parcel', 'طرد'),
   h4_loc: X3('Медина — Саудовская Аравия', 'Medina — Saudi Arabia', 'المدينة المنورة — المملكة العربية السعودية'),
+  h5_tag: X3('Жизнь в Медине — просто', 'Life in Medina, made easy', 'الحياة في المدينة المنورة أسهل'),
   err_req: X3('Заполните это поле.', 'Fill in this field.', 'املأ هذا الحقل.'),
   fresh: X3('Новые объявления', 'New listings', 'أحدث الإعلانات'),
   count_n: X3('объявл.', 'listings', 'إعلانات'), new_a: X3('Новое объявление', 'New listing', 'إعلان جديد'), post_a: X3('Подать объявление', 'Post a listing', 'أضف إعلاناً'),

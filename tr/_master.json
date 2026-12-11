@@ -122,7 +122,7 @@
 "u:translated": "Translated from Arabic",
 "u:show_original": "Show original",
 "u:show_translation": "Show translation",
-"u:operator": "Nakhlio team",
+"u:operator": "Administrator",
 "u:online": "online",
 "u:chat_intro": "Hello! I’m interested in listing No.",
 "u:privacy_note": "Your contacts are hidden. Share your number only when you decide to.",
@@ -193,7 +193,7 @@
 "u:close": "Close",
 "u:example": "example",
 "u:sar": "SAR",
-"u:sent_ok": "Message sent. The Nakhlio team will reply here.",
+"u:sent_ok": "Message sent. The Administrator will reply here.",
 "u:req_status_new": "New",
 "u:req_status_work": "In progress",
 "u:req_status_view": "Viewing booked",
@@ -1162,7 +1162,7 @@
 "c838": "Send",
 "c839": "Invite from contacts",
 "c840": "new in 7 days",
-"c841": "Magaam works only as an app on your phone. Open verghethorn.com/magaam on your phone and add it to the Home Screen.",
+"c841": "Magaam works only as an app on your phone. Open nakhlio.com on your phone and add it to the Home Screen.",
 "c842": "Only you can see your phone and e-mail. You sign in with a code sent to your e-mail.",
 "c843": "Photos in the test housing and transport listings: Unsplash.",
 "c844": "Share profile",
@@ -1516,5 +1516,6 @@
 "c1192": "Almost full — switch to the Pro plan, or new posts will stop.",
 "c1193": "messages",
 "c1194": "files",
-"c1195": "Online at once — up to 200 people, traffic — 10 GB a month (free plan)."
+"c1195": "Online at once — up to 200 people, traffic — 10 GB a month (free plan).",
+"c1196": "Life in Medina, made easy"
 }

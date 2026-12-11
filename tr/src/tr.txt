@@ -72,7 +72,7 @@ u:chats_empty|Henüz mesaj yok. Bir ilan açın ve “Mesaj yaz”a dokunun.
 u:translated|Arapçadan çevrildi
 u:show_original|Orijinali göster
 u:show_translation|Çeviriyi göster
-u:operator|Nakhlio ekibi
+u:operator|Yönetici
 u:online|çevrimiçi
 u:chat_intro|Merhaba! Şu ilanla ilgileniyorum: No.
 u:privacy_note|İletişim bilgileriniz gizlidir. Numaranızı yalnızca siz karar verince paylaşın.
@@ -134,7 +134,7 @@ u:weekend_note|Suudi Arabistan’da hafta sonu: cuma ve cumartesi
 u:close|Kapat
 u:example|örnek
 u:sar|SAR
-u:sent_ok|Mesaj gönderildi. Nakhlio ekibi burada yanıtlayacak.
+u:sent_ok|Mesaj gönderildi. Yönetici burada yanıtlayacak.
 u:req_status_new|Yeni
 u:req_status_work|İşlemde
 u:req_status_view|Görüşme ayarlandı
@@ -1091,7 +1091,7 @@ c837|Gönderiliyor…
 c838|Gönder
 c839|Rehberden davet et
 c840|son 7 günde yeni
-c841|Magaam yalnızca telefonda uygulama olarak çalışır. verghethorn.com/magaam adresini telefonunuzda açın ve Ana Ekrana ekleyin.
+c841|Magaam yalnızca telefonda uygulama olarak çalışır. nakhlio.com adresini telefonunuzda açın ve Ana Ekrana ekleyin.
 c842|Telefonunuzu ve e-postanızı yalnızca siz görürsünüz. Girişi e-postanıza gelen kodla yaparsınız.
 c843|Test konut ve ulaşım ilanlarındaki fotoğraflar: Unsplash.
 c844|Profili paylaş
@@ -1467,3 +1467,4 @@ c1192|Neredeyse dolu — Pro plana geçin, yoksa yeni paylaşımlar durur.
 c1193|mesaj
 c1194|dosya
 c1195|Aynı anda çevrimiçi — 200 kişiye kadar, trafik — ayda 10 GB (ücretsiz plan).
+c1196|Medine’de yaşam artık kolay

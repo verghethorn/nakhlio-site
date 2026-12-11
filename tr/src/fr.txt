@@ -72,7 +72,7 @@ u:chats_empty|Pas encore de messages. Ouvrez une annonce et touchez « Écrire u
 u:translated|Traduit de l’arabe
 u:show_original|Voir l’original
 u:show_translation|Voir la traduction
-u:operator|Équipe Nakhlio
+u:operator|Administrateur
 u:online|en ligne
 u:chat_intro|Bonjour ! L’annonce n° m’intéresse :
 u:privacy_note|Vos coordonnées sont masquées. Partagez votre numéro seulement si vous le décidez.
@@ -134,7 +134,7 @@ u:weekend_note|Week-end en Arabie saoudite : vendredi et samedi
 u:close|Fermer
 u:example|exemple
 u:sar|SAR
-u:sent_ok|Message envoyé. L’équipe Nakhlio répondra ici.
+u:sent_ok|Message envoyé. L’administrateur répondra ici.
 u:req_status_new|Nouvelle
 u:req_status_work|En cours
 u:req_status_view|Visite prévue
@@ -1091,7 +1091,7 @@ c837|Envoi…
 c838|Envoyer
 c839|Inviter depuis les contacts
 c840|nouveaux sur 7 jours
-c841|Magaam fonctionne uniquement comme application sur téléphone. Ouvrez verghethorn.com/magaam sur votre téléphone et ajoutez-le à l’écran d’accueil.
+c841|Magaam fonctionne uniquement comme application sur téléphone. Ouvrez nakhlio.com sur votre téléphone et ajoutez-le à l’écran d’accueil.
 c842|Vous seul voyez votre téléphone et votre e-mail. La connexion se fait avec un code envoyé par e-mail.
 c843|Photos des annonces test de logement et de transport : Unsplash.
 c844|Partager le profil
@@ -1467,3 +1467,4 @@ c1192|Presque plein — passez à l’offre Pro, sinon les publications s’arr�
 c1193|messages
 c1194|fichiers
 c1195|En ligne simultanément — jusqu’à 200 personnes, trafic — 10 Go par mois (offre gratuite).
+c1196|La vie à Médine, en toute simplicité

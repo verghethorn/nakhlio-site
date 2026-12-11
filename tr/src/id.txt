@@ -72,7 +72,7 @@ u:chats_empty|Belum ada pesan. Buka iklan lalu ketuk “Kirim pesan”.
 u:translated|Diterjemahkan dari bahasa Arab
 u:show_original|Lihat asli
 u:show_translation|Lihat terjemahan
-u:operator|Tim Nakhlio
+u:operator|Administrator
 u:online|online
 u:chat_intro|Halo! Saya tertarik dengan iklan No.
 u:privacy_note|Kontak Anda tersembunyi. Bagikan nomor Anda hanya jika Anda mau.
@@ -134,7 +134,7 @@ u:weekend_note|Akhir pekan di Arab Saudi: Jumat dan Sabtu
 u:close|Tutup
 u:example|contoh
 u:sar|SAR
-u:sent_ok|Pesan terkirim. Tim Nakhlio akan membalas di sini.
+u:sent_ok|Pesan terkirim. Administrator akan membalas di sini.
 u:req_status_new|Baru
 u:req_status_work|Diproses
 u:req_status_view|Jadwal kunjungan
@@ -1091,7 +1091,7 @@ c837|Mengirim…
 c838|Kirim
 c839|Undang dari kontak
 c840|baru dalam 7 hari
-c841|Magaam hanya berfungsi sebagai aplikasi di ponsel. Buka verghethorn.com/magaam di ponsel dan tambahkan ke Layar Utama.
+c841|Magaam hanya berfungsi sebagai aplikasi di ponsel. Buka nakhlio.com di ponsel dan tambahkan ke Layar Utama.
 c842|Hanya Anda yang melihat telepon dan email Anda. Masuk dengan kode yang dikirim ke email.
 c843|Foto di iklan uji coba hunian dan transportasi: Unsplash.
 c844|Bagikan profil
@@ -1467,3 +1467,4 @@ c1192|Hampir penuh — pindah ke paket Pro, atau posting baru akan berhenti.
 c1193|pesan
 c1194|file
 c1195|Online bersamaan — hingga 200 orang, trafik — 10 GB per bulan (paket gratis).
+c1196|Hidup di Madinah jadi mudah
