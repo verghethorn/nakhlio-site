@@ -164,7 +164,7 @@ const isPhone = () => (matchMedia('(pointer: coarse)').matches || 'ontouchstart'
 const isInApp = () => /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|Snapchat|Telegram|musical_ly/i.test(navigator.userAgent);
 const platform = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other';
 let bip = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; try { instBar(); } catch (er) {} });
 addEventListener('appinstalled', () => { S.installed = true; save(); boot(); });
 
 /* ---------- routing ---------- */
@@ -220,21 +220,49 @@ function gateInApp() {
     <button class="btn ghostw full" data-act="webok">${t('web_continue')}</button>
       ${DEMO ? `<button class="btn ghostw full" data-act="demoskip">${t('demo_continue')}</button>` : ''}</div></div>`;
 }
-function gateInstall() {
+/* v103: no full-screen install screen any more. On a phone the site opens at once, and a noticeable
+   card at the bottom offers "Add to Home screen"; closing it is remembered (S.instHide). */
+const INST = {
+  en: ['Tap Share, then “Add to Home Screen”', 'Works like an app, no store needed', 'How?'],
+  ar: ['اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية»', 'يعمل كتطبيق دون الحاجة إلى متجر', 'كيف؟'],
+  ru: ['Нажмите «Поделиться», затем «На экран “Домой”»', 'Работает как приложение, без магазина', 'Как?'],
+  ur: ['«شیئر» دبائیں، پھر «ہوم اسکرین پر شامل کریں»', 'ایپ کی طرح چلتا ہے، اسٹور کی ضرورت نہیں', 'کیسے؟'],
+  id: ['Ketuk Bagikan, lalu “Tambah ke Layar Utama”', 'Berfungsi seperti aplikasi, tanpa toko aplikasi', 'Caranya?'],
+  ms: ['Ketik Kongsi, kemudian “Tambah ke Skrin Utama”', 'Berfungsi seperti aplikasi, tanpa kedai aplikasi', 'Caranya?'],
+  tr: ['Paylaş’a, ardından “Ana Ekrana Ekle”ye dokunun', 'Uygulama gibi çalışır, mağazaya gerek yok', 'Nasıl?'],
+  bn: ['শেয়ার চাপুন, তারপর “হোম স্ক্রিনে যোগ করুন”', 'অ্যাপের মতো চলে, স্টোর লাগে না', 'কীভাবে?'],
+  hi: ['शेयर दबाएँ, फिर “होम स्क्रीन में जोड़ें”', 'ऐप की तरह चलता है, स्टोर की ज़रूरत नहीं', 'कैसे?'],
+  fa: ['«اشتراک‌گذاری» را بزنید، سپس «افزودن به صفحه اصلی»', 'مثل اپلیکیشن کار می‌کند، بدون فروشگاه', 'چطور؟'],
+  fr: ['Touchez Partager, puis « Sur l’écran d’accueil »', 'Fonctionne comme une appli, sans store', 'Comment ?'],
+};
+function installSteps() {
   const pf = platform();
-  const steps = pf === 'ios' ? [t('ios_1') + ' ' + ic('share'), t('ios_2'), t('ios_3')] : [t('and_1'), t('and_2'), t('and_3')];
-  root.innerHTML = `<div class="gate">${langPillGate()}
-    <div class="brand">${logo('rgba(255,255,255,.12)')}Nakhlio</div>
-    <h1>${t('install_title')}</h1><p>${t('install_text')}</p>
-    ${pf !== 'ios' ? `<div class="gate-choice">
-      <button class="btn primary full" data-act="install">${ic('plus')}${t('install_btn')}</button>
-      <button class="btn ghostw full" data-act="webok">${t('web_continue')}</button>
-    </div>` : ''}
-    <ol class="steps">${steps.map((s, i) => `<li><span class="n">${nf(i + 1)}</span><span>${s}</span></li>`).join('')}</ol>
-    <div class="push">
-      ${pf !== 'ios' ? `<p class="small">${t('install_menu')}</p>` : `<button class="btn ghostw full" data-act="webok">${t('web_continue')}</button>`}
-      ${DEMO ? `<button class="btn ghostw full" data-act="demoskip">${t('demo_continue')}</button>` : ''}
-    </div></div>`;
+  // Android without the browser's install window: only the menu hint ("⋮ → Install app")
+  const steps = pf === 'ios' ? [t('ios_1') + ' ' + ic('share'), t('ios_2'), t('ios_3')] : bip ? [t('and_1'), t('and_2'), t('and_3')] : [t('install_menu')];
+  const w = sheet(`<h3>${t('install_title')}</h3><p style="line-height:1.55;margin:6px 0 12px;color:var(--ink-2)">${t('install_text')}</p>
+    ${pf !== 'ios' && bip ? `<button class="btn green full" data-act2="install">${ic('plus')}${t('install_btn')}</button>` : ''}
+    <ol class="isteps">${steps.map((x, i) => `<li><span class="n">${nf(i + 1)}</span><span>${x}</span></li>`).join('')}</ol>
+    ${pf !== 'ios' && bip ? `<p class="note" style="line-height:1.5;margin:10px 0 0">${t('install_menu')}</p>` : ''}
+    <button class="btn soft full" data-close style="margin-top:14px">${t('close')}</button>`);
+  const ib = w.querySelector('[data-act2=install]'); if (ib) ib.addEventListener('click', () => { w.remove(); doInstall(); });
+}
+function doInstall() {
+  if (bip) { bip.prompt(); bip.userChoice.then(r => { if (r.outcome === 'accepted') { S.installed = true; save(); instBar(); } bip = null; }); }
+  else installSteps();
+}
+function instBar() {
+  let el = document.getElementById('instbar');
+  const show = isPhone() && !window.NK_BOT && !window.MG_APP && !isStandalone() && !isInApp() && !S.installed && !S.instHide && !(DEMO && S.demoSkip) && !!document.querySelector('.app');
+  if (!show) { if (el) el.remove(); return; }
+  const pf = platform(), m = INST[lang] || INST.en;
+  if (!el) { el = document.createElement('div'); el.id = 'instbar'; document.body.appendChild(el); }
+  el.setAttribute('dir', dir()); el.setAttribute('role', 'region'); el.setAttribute('aria-label', t('install_title'));
+  el.innerHTML = `<span class="ib-ic">${logo('rgba(255,255,255,.14)')}</span>
+    <span class="ib-tx"><b>${t('install_title')}</b><small>${esc(pf === 'ios' ? m[0] : m[1])}</small></span>
+    <button class="ib-go" data-ib="go">${pf !== 'ios' && bip ? esc(t('install_btn')) : esc(m[2])}</button>
+    <button class="ib-x" data-ib="x" aria-label="${esc(t('close'))}">${ic('x')}</button>`;
+  el.querySelector('[data-ib=go]').onclick = () => { if (pf !== 'ios' && bip) doInstall(); else installSteps(); };
+  el.querySelector('[data-ib=x]').onclick = () => { S.instHide = true; save(); el.remove(); };
 }
 function gateLang(inApp) {
   root.innerHTML = `<div class="gate light" style="${inApp ? '' : ''}">
@@ -1971,10 +1999,7 @@ root.addEventListener('click', (e) => {
     case 'demoskip': S.demoSkip = true; save(); boot(); break;
     case 'webok': S.webOk = true; save(); boot(); break;
     case 'copylink': try { navigator.clipboard.writeText(location.href).then(() => toast(t('copied'))).catch(() => toast(location.href)); } catch (er) { toast(location.href); } break;
-    case 'install':
-      if (bip) { bip.prompt(); bip.userChoice.then(r => { if (r.outcome === 'accepted') { S.installed = true; save(); } bip = null; }); }
-      else toast(t('install_menu'));
-      break;
+    case 'install': doInstall(); break;
   }
 });
 root.addEventListener('keydown', (e) => {
@@ -2177,12 +2202,12 @@ function boot() {
   if (isPhone() && !window.NK_BOT) {
     const vfLink = /[?&]go=passport/.test(location.search);
     if (!window.MG_APP && isInApp() && !isStandalone() && !S.webOk && !vfLink && !(DEMO && S.demoSkip)) return gateInApp();
-    if (!window.MG_APP && !isStandalone() && !S.webOk && !vfLink && !(DEMO && S.demoSkip) && !S.installed) return gateInstall();
   }
   // v102: a search robot, or a person who came by a language link (/?lang=xx), goes straight to the home page
   if (!S.lang) { if (window.MG_APP || (urlLang && !window.NK_BOT)) { S.lang = lang; save(); } else if (!window.NK_BOT) return gateLang(false); }
   if (stack.length && stack[stack.length - 1].v === 'lang' && !document.querySelector('.app')) stack = [{ v: 'home' }];
   render(true);
+  instBar();
   if (S.vfAfter && LV && LV.user && LV.profile) { delete S.vfAfter; save(); setTimeout(() => verifySheet(false, null, false, true), 400); }
   else if (S.vfAfter && LV && LV.ready && !LV.user && !boot.vfHint) { boot.vfHint = 1; setTimeout(() => { const w = sheet(`<h3>${small('camera')} ${FXL('vf_qr_t')}</h3><p style="line-height:1.55">${FXL('vf_qr_login')}</p><button class="btn green full" id="vfin">${FXL('vf_qr_in')}</button>`); document.body.appendChild(w); w.querySelector('#vfin').onclick = () => { w.remove(); authSheet(); }; }, 500); }
 }
