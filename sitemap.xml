@@ -185,4 +185,106 @@
   <url><loc>https://nakhlio.com/terms/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://nakhlio.com/support/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://nakhlio.com/delete-account/</loc><lastmod>2026-12-11</lastmod></url>
+  <!-- guides:start -->
+  <url>
+    <loc>https://nakhlio.com/ru/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ar/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/en/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ru/zhilyo-v-medine/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/zhilyo-v-medine/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/istijar-shaqqa-fi-almadinah/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/renting-apartment-medina/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ru/aeroport-mediny-do-harama/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/aeroport-mediny-do-harama/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/min-matar-almadinah-ila-almasjid-alnabawi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/medina-airport-to-prophets-mosque/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ru/rauda-razreshenie-nusuk/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/rauda-razreshenie-nusuk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/rawdah-permit-nusuk/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ru/ziyarat-v-medine/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ru/zhizn-v-medine/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/zhizn-v-medine/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/dalil-almuqim-aljadid-fi-almadinah/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/living-in-medina-expat-guide/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ar/istijar-shaqqa-fi-almadinah/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/zhilyo-v-medine/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/istijar-shaqqa-fi-almadinah/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/renting-apartment-medina/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ar/min-matar-almadinah-ila-almasjid-alnabawi/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/aeroport-mediny-do-harama/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/min-matar-almadinah-ila-almasjid-alnabawi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/medina-airport-to-prophets-mosque/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ar/dalil-almuqim-aljadid-fi-almadinah/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/zhizn-v-medine/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/dalil-almuqim-aljadid-fi-almadinah/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/living-in-medina-expat-guide/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/en/renting-apartment-medina/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/zhilyo-v-medine/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/istijar-shaqqa-fi-almadinah/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/renting-apartment-medina/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/en/medina-airport-to-prophets-mosque/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/aeroport-mediny-do-harama/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/min-matar-almadinah-ila-almasjid-alnabawi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/medina-airport-to-prophets-mosque/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/en/rawdah-permit-nusuk/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/rauda-razreshenie-nusuk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/rawdah-permit-nusuk/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/en/living-in-medina-expat-guide/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/zhizn-v-medine/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/dalil-almuqim-aljadid-fi-almadinah/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/living-in-medina-expat-guide/"/>
+  </url>
+  <!-- guides:end -->
 </urlset>

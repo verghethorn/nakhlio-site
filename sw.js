@@ -1,5 +1,5 @@
-const CACHE = 'nakhlio-v103';
-const V = 'v=103';
+const CACHE = 'nakhlio-v104';
+const V = 'v=104';
 const B = '/';
 const HOME = new URL('./', self.registration.scope).href;
 const CORE = [HOME, B + 'index.html', B + 'app.js?' + V, B + 'data.js?' + V, B + 'community.js?' + V, B + 'services.js?' + V, B + 'mgdata.js?' + V, B + 'magaam.js?' + V, B + 'live.js?' + V, B + 'vendor/supabase-2.118.0.js', B + 'i18n.js?' + V, B + 'help.js?' + V, B + 'guard.js?' + V, B + 'native.js?' + V, B + 'icon-192.png', B + 'boot.js?' + V, B + 'vendor/qrcode-1.0.0.min.js'];
