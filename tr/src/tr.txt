@@ -1467,3 +1467,4 @@ c1192|Neredeyse dolu — Pro plana geçin, yoksa yeni paylaşımlar durur.
 c1193|mesaj
 c1194|dosya
 c1195|Aynı anda çevrimiçi — 200 kişiye kadar, trafik — ayda 10 GB (ücretsiz plan).
+c1196|Medine’de yaşam artık kolay

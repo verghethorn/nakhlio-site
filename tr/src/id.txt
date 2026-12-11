@@ -1467,3 +1467,4 @@ c1192|Hampir penuh — pindah ke paket Pro, atau posting baru akan berhenti.
 c1193|pesan
 c1194|file
 c1195|Online bersamaan — hingga 200 orang, trafik — 10 GB per bulan (paket gratis).
+c1196|Hidup di Madinah jadi mudah
