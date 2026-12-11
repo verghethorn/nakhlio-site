@@ -32,7 +32,7 @@ Read this first. Talk to the owner in Russian, informally («ты»), short and 
 - Admin is always shown as «Администратор» (no name, photo or gender).
 - Follower/user counts and site stats are shown to the admin only.
 - Translation of user texts goes through the Supabase `translate` function (Gemini).
-- The site stays `noindex` until the owner explicitly says to open it to Google.
+- The site is open to Google since 11.12.2026 (v102). Personal addresses (chats, profiles, personal links/QR, shops, admin, demo) stay out: `robots.txt` Disallow + `noindex` from `boot.js`. A new personal URL parameter must be added to both.
 - Every user-facing string exists in all 11 languages (missing ones fall back to English); RTL for ar/ur/fa.
 
 ## How to change and publish
