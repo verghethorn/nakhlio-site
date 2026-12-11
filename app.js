@@ -179,7 +179,25 @@ function tab(v) { if (window.MG_APP && !String(v).startsWith('mg')) v = 'mg'; st
 function toast(msg) { if (window.__guardT && Date.now() - window.__guardT < 1500) return; /* v100: the text-guard message stays alone */ const b = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
 
 /* ---------- gates ---------- */
-function setDoc() { document.documentElement.lang = lang; document.documentElement.dir = dir(); }
+/* v102: title and description of the page in the site's language (search results show them) */
+const SEO = {
+  en: ['Nakhlio — housing, transport, services and community for expats in Medina', 'Housing, transport, services, classifieds and a community for expats in Medina. In 11 languages, with chat translation.'],
+  ar: ['نخليو — السكن والنقل والخدمات ومجتمع المقيمين في المدينة المنورة', 'سكن ونقل وخدمات وإعلانات مبوبة ومجتمع للمقيمين في المدينة المنورة، بإحدى عشرة لغة مع ترجمة المحادثات.'],
+  ru: ['Nakhlio — жильё, транспорт, услуги и сообщество для экспатов в Медине', 'Жильё, транспорт, услуги, объявления и сообщество для экспатов в Медине. 11 языков и перевод переписки.'],
+  ur: ['Nakhlio — مدینہ منورہ میں مقیم غیر ملکیوں کے لیے رہائش، ٹرانسپورٹ، خدمات اور کمیونٹی', 'مدینہ منورہ میں رہائش، ٹرانسپورٹ، خدمات، اشتہارات اور کمیونٹی۔ 11 زبانوں میں، چیٹ کے ترجمے کے ساتھ۔'],
+  id: ['Nakhlio — tempat tinggal, transportasi, layanan, dan komunitas ekspatriat di Madinah', 'Tempat tinggal, transportasi, layanan, iklan baris, dan komunitas untuk ekspatriat di Madinah. Dalam 11 bahasa, dengan terjemahan obrolan.'],
+  ms: ['Nakhlio — kediaman, pengangkutan, perkhidmatan dan komuniti ekspatriat di Madinah', 'Kediaman, pengangkutan, perkhidmatan, iklan dan komuniti untuk ekspatriat di Madinah. Dalam 11 bahasa, dengan terjemahan sembang.'],
+  tr: ["Nakhlio — Medine'deki yabancılar için konut, ulaşım, hizmetler ve topluluk", "Medine'de yaşayan yabancılar için konut, ulaşım, hizmetler, ilanlar ve topluluk. 11 dilde, sohbet çevirisiyle."],
+  bn: ['Nakhlio — মদিনায় প্রবাসীদের জন্য বাসস্থান, পরিবহন, সেবা ও কমিউনিটি', 'মদিনায় প্রবাসীদের জন্য বাসস্থান, পরিবহন, সেবা, বিজ্ঞাপন ও কমিউনিটি। ১১টি ভাষায়, চ্যাট অনুবাদসহ।'],
+  hi: ['Nakhlio — मदीना में प्रवासियों के लिए आवास, परिवहन, सेवाएँ और समुदाय', 'मदीना में प्रवासियों के लिए आवास, परिवहन, सेवाएँ, विज्ञापन और समुदाय। 11 भाषाओं में, चैट अनुवाद के साथ।'],
+  fa: ['Nakhlio — مسکن، حمل‌ونقل، خدمات و جامعهٔ مهاجران در مدینه', 'مسکن، حمل‌ونقل، خدمات، آگهی‌ها و جامعه‌ای برای مهاجران در مدینه. به ۱۱ زبان، با ترجمهٔ گفتگو.'],
+  fr: ['Nakhlio — logement, transport, services et communauté pour les expatriés à Médine', 'Logement, transport, services, petites annonces et communauté pour les expatriés à Médine. En 11 langues, avec traduction des discussions.'],
+};
+function setDoc() {
+  document.documentElement.lang = lang; document.documentElement.dir = dir();
+  const m = SEO[lang] || SEO.en; document.title = m[0];
+  const d = document.querySelector('meta[name=description]'); if (d) d.setAttribute('content', m[1]);
+}
 
 function langPillGate() { return `<button class="lang-pill langsel" data-act="gatelang">${ic('globe')}${esc((LANGS.find(l => l.code === lang) || {}).name)}</button>`; }
 
@@ -2156,12 +2174,13 @@ function boot() {
   const desk = !isPhone() && window.innerWidth >= 700;
   document.body.classList.toggle('dsk', desk);
   if (!window.__nkRs) { window.__nkRs = 1; let tm = 0; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { const d = !isPhone() && window.innerWidth >= 700; if (d !== document.body.classList.contains('dsk') && document.querySelector('.app')) { document.body.classList.toggle('dsk', d); try { render(); } catch (e) {} } }, 200); }); }
-  if (isPhone()) {
+  if (isPhone() && !window.NK_BOT) {
     const vfLink = /[?&]go=passport/.test(location.search);
     if (!window.MG_APP && isInApp() && !isStandalone() && !S.webOk && !vfLink && !(DEMO && S.demoSkip)) return gateInApp();
     if (!window.MG_APP && !isStandalone() && !S.webOk && !vfLink && !(DEMO && S.demoSkip) && !S.installed) return gateInstall();
   }
-  if (!S.lang) { if (window.MG_APP) { S.lang = lang; save(); } else return gateLang(false); }
+  // v102: a search robot, or a person who came by a language link (/?lang=xx), goes straight to the home page
+  if (!S.lang) { if (window.MG_APP || (urlLang && !window.NK_BOT)) { S.lang = lang; save(); } else if (!window.NK_BOT) return gateLang(false); }
   if (stack.length && stack[stack.length - 1].v === 'lang' && !document.querySelector('.app')) stack = [{ v: 'home' }];
   render(true);
   if (S.vfAfter && LV && LV.user && LV.profile) { delete S.vfAfter; save(); setTimeout(() => verifySheet(false, null, false, true), 400); }
