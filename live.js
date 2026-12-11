@@ -7,11 +7,15 @@ const DEMO = !!window.NAKHLIO_DEMO || /[?&]demo=1/.test(location.search);
 if (DEMO || !window.supabase) { window.LIVE = null; return; }
 const sb = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'nakhlio_auth' } });
 const L = { sb, user: null, profile: null, ready: false, listeners: [] };
-const ok = (r) => { if (r.error) throw r.error; return r.data; };
+// v101: the database refuses bad words and reserved names too; show the same short message as the site's own check
+const ok = (r) => { if (r.error) { const m = String(r.error.message || ''); const G = window.NK_GUARD;
+  if (G && /bad_words|reserved_name|bad_media_url/.test(m)) { G.say(/reserved_name/.test(m) ? 'name' : /bad_media/.test(m) ? 'media' : 'bad'); r.error.code = 'filtered'; }
+  throw r.error; } return r.data; };
 // v100: text guard before every write (guard.js); the Administrator is not filtered. pub = public place (links not allowed).
 const TXT_KEYS = ['name', 'title', 'descr', 'body', 'about', 'job', 'caption', 'mg_name', 'mg_bio', 'place', 'when_text', 'route_from', 'route_to', 'topic'];
 const guard = (text, pub) => { if (L.asAdmin && L.asAdmin()) return; const G = window.NK_GUARD; const r = G && G.check(text, pub); if (r) { G.say(r); const e = new Error('filtered'); e.code = 'filtered'; throw e; } };
-const guardF = (f, pub) => { if (f) guard(TXT_KEYS.filter(k => typeof f[k] === 'string').map(k => f[k]).join(' \n '), pub); };
+const guardF = (f, pub) => { if (f && !(L.asAdmin && L.asAdmin()) && window.NK_GUARD && window.NK_GUARD.badName && ['name', 'mg_name', 'shop_name', 'mg_handle'].some(k => window.NK_GUARD.badName(f[k]))) { window.NK_GUARD.say('name'); const e = new Error('filtered'); e.code = 'filtered'; throw e; }
+  if (f) guard(TXT_KEYS.filter(k => typeof f[k] === 'string').map(k => f[k]).join(' \n '), pub); };
 
 /* Staying signed in (like Instagram): the session lives in this browser until the person taps «Sign out».
    The token is refreshed by itself. If the phone starts without network, the saved session is kept and checked again when it is back. */
@@ -32,7 +36,7 @@ L.deleteAccount = async () => {
   if (!L.user) throw new Error('no_user');
   if (L.profile && (L.profile.is_admin || L.profile.is_owner)) { const e = new Error('admin'); e.code = 'admin'; throw e; }
   const uid = L.user.id;
-  for (const b of ['media', 'verify']) {
+  for (const b of ['media', 'chat', 'verify']) {
     for (let i = 0; i < 50; i++) {
       const r = await sb.storage.from(b).list(uid, { limit: 1000 }).catch(() => ({}));
       const files = (r && r.data || []).filter(f => f && f.name && f.id);
@@ -147,14 +151,15 @@ async function fitVideo(blob, kind) {
   return out;
 }
 /* upload with a progress bar the person can see */
-const putFile = (path, blob, type) => new Promise(async (res, rej) => {
+const putFile = (path, blob, type, bucket) => new Promise(async (res, rej) => {
   const { data } = await sb.auth.getSession(); const tok = data && data.session ? data.session.access_token : KEY;
-  const x = new XMLHttpRequest(); x.open('POST', URL_ + '/storage/v1/object/media/' + path);
+  const x = new XMLHttpRequest(); x.open('POST', URL_ + '/storage/v1/object/' + (bucket || 'media') + '/' + path);
   x.setRequestHeader('Authorization', 'Bearer ' + tok); x.setRequestHeader('apikey', KEY); x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('cache-control', 'max-age=31536000'); x.setRequestHeader('Content-Type', type);
   x.upload.onprogress = (e) => { if (e.lengthComputable) upBar.show(ut('up'), e.loaded / e.total); };
   x.onload = () => (x.status >= 200 && x.status < 300 ? res() : rej(new Error('upload ' + x.status + ' ' + x.responseText.slice(0, 200))));
   x.onerror = () => rej(new Error('network')); x.send(blob); });
-L.upload = async (fileOrData, kind) => {
+/* chatId given: the file goes to the private bucket "chat" (only the two people in the chat can open it, through short-lived links) */
+L.upload = async (fileOrData, kind, chatId) => {
   let blob = typeof fileOrData === 'string' ? b64ToBlob(fileOrData) : fileOrData;
   let type = (blob.type || '').split(';')[0];
   if (!type && blob.name) type = /\.mov$/i.test(blob.name) ? 'video/quicktime' : /\.(mp4|m4v)$/i.test(blob.name) ? 'video/mp4' : /\.webm$/i.test(blob.name) ? 'video/webm' : /\.(png)$/i.test(blob.name) ? 'image/png' : 'image/jpeg';
@@ -162,10 +167,12 @@ L.upload = async (fileOrData, kind) => {
   else if (type.startsWith('video/')) { if (!STD.VIDEO_ON) throw uErr(ut('novid')); blob = await fitVideo(blob, kind); type = (blob.type || type).split(';')[0]; }
   if (blob.size > STD.MAX_MB * 1048576) throw uErr(type.startsWith('video') ? ut('bigv') : ut('bigph'));
   const ext = ((type.split('/')[1]) || 'jpg').replace('quicktime', 'mov').replace('jpeg', 'jpg').replace('x-m4a', 'm4a');
-  const path = L.user.id + '/' + (kind || 'm') + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+  const fname = (kind || 'm') + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+  const path = L.user.id + '/' + (chatId ? chatId + '_' : '') + fname;
   upBar.show(ut('up'), 0);
-  try { await putFile(path, blob, type); } catch (e) { console.warn(e); throw uErr(ut('net')); }
+  try { await putFile(path, blob, type, chatId ? 'chat' : 'media'); } catch (e) { console.warn(e); throw uErr(ut('net')); }
   upBar.done();
+  if (chatId) { const raw = 'chat:' + path; const u = URL.createObjectURL(blob); SIGNED.set(raw, { u, exp: Date.now() + 6 * 3600e3 }); return raw; }
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 };
 
@@ -227,8 +234,18 @@ L.mgChat = async (other) => { if (L.asAdmin()) return ok(await sb.rpc('adm_mg_ch
   if (rows[0]) return rows[0]; return ok(await sb.from('mg_chats').insert({ user1: me, user2: other }).select().single()); };
 L.mgUserChats = async (uid) => { const rows = ok(await sb.from('mg_chats').select('*').or(`user1.eq.${uid},user2.eq.${uid}`).order('last_at', { ascending: false }).limit(100)); await L.prof(rows.flatMap(c => [c.user1, c.user2])); return rows; };
 L.mgChatById = async (id) => ok(await sb.from('mg_chats').select('*').eq('id', id).maybeSingle());
-L.mgMessages = async (chatId) => { const rows = ok(await sb.from('mg_messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: false }).limit(300)); return rows.reverse(); };
-L.mgSend = async (chatId, body, lang, media_url, reply_to, media_kind, media_meta, product_id) => (guard(body, false), L.asAdmin()) ? ok(await sb.rpc('adm_mg_send', { p_chat: chatId, p_body: body || '', p_lang: L.detectLang(body, lang) || '', p_media_url: media_url || null, p_reply_to: reply_to || null, p_media_kind: media_kind || (media_url ? 'image' : null), p_media_meta: media_meta || null, p_product_id: product_id || null })) : ok(await sb.from('mg_messages').insert({ chat_id: chatId, sender: L.user.id, body: body || '', lang: L.detectLang(body, lang) || '', media_url: media_url || null, reply_to: reply_to || null, media_kind: media_kind || (media_url ? 'image' : null), media_meta: media_meta || null, product_id: product_id || null }).select().single());
+/* chat files: "chat:<path>" in the database, turned into a short-lived link only for the people in the chat */
+const SIGNED = new Map();
+L.signChat = async (rows) => {
+  const list = (rows || []).filter(r => r && typeof r.media_url === 'string' && r.media_url.startsWith('chat:'));
+  const need = [...new Set(list.map(r => r.media_url).filter(u => { const c = SIGNED.get(u); return !c || c.exp < Date.now() + 60e3; }))];
+  if (need.length) { const r = await sb.storage.from('chat').createSignedUrls(need.map(u => u.slice(5)), 6 * 3600).catch(() => ({}));
+    (r && r.data || []).forEach((x, i) => { if (x && x.signedUrl) SIGNED.set(need[i], { u: x.signedUrl, exp: Date.now() + 6 * 3600e3 }); }); }
+  list.forEach(r => { const c = SIGNED.get(r.media_url); r.media_raw = r.media_url; r.media_url = c ? c.u : null; });
+  return rows; };
+L.mgMessages = async (chatId) => { const rows = ok(await sb.from('mg_messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: false }).limit(300)); await L.signChat(rows); return rows.reverse(); };
+L._mgSend = async (chatId, body, lang, media_url, reply_to, media_kind, media_meta, product_id) => (guard(body, false), L.asAdmin()) ? ok(await sb.rpc('adm_mg_send', { p_chat: chatId, p_body: body || '', p_lang: L.detectLang(body, lang) || '', p_media_url: media_url || null, p_reply_to: reply_to || null, p_media_kind: media_kind || (media_url ? 'image' : null), p_media_meta: media_meta || null, p_product_id: product_id || null })) : ok(await sb.from('mg_messages').insert({ chat_id: chatId, sender: L.user.id, body: body || '', lang: L.detectLang(body, lang) || '', media_url: media_url || null, reply_to: reply_to || null, media_kind: media_kind || (media_url ? 'image' : null), media_meta: media_meta || null, product_id: product_id || null }).select().single());
+L.mgSend = async (...a) => { const m = await L._mgSend(...a); try { await L.signChat([m]); } catch (e) {} return m; };
 L.explore = async (n) => { const rows = ok(await sb.from('mg_posts').select(POSTSEL).in('type', ['post', 'reel']).neq('media_type', 'video').eq('hidden', false).order('created_at', { ascending: false }).range(0, (n || 30) - 1)).map(norm); await L.prof(rows.map(r => r.author)); return rows; };
 /* verification ("blue check") requests */
 L.geoCheck = async (pos) => { const r = await sb.functions.invoke('geo-check', { body: pos || {} }); if (r.error) throw r.error; return r.data; };
@@ -247,7 +264,7 @@ L.mgRead = async (chatId) => L.asAdmin() ? sb.rpc('adm_mg_read', { p_chat: chatI
 L.mgOtherRead = async (chatId) => { const r = await sb.from('mg_reads').select('*').eq('chat_id', chatId).neq('user_id', L.user.id).neq('user_id', L.SYS).maybeSingle(); return r.data ? r.data.read_at : null; };
 let mgchan = null; L.mgListeners = [];
 L.onMg = (cb) => { L.mgListeners.push(cb); if (mgchan) return; mgchan = sb.channel('mgmsg')
-  .on('postgres_changes', { event: '*', schema: 'public', table: 'mg_messages' }, (p) => L.mgListeners.forEach(f => { try { f('msg', p.new, p.eventType); } catch (e) {} }))
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'mg_messages' }, async (p) => { try { if (p.new) await L.signChat([p.new]); } catch (e) {} L.mgListeners.forEach(f => { try { f('msg', p.new, p.eventType); } catch (e) {} }); })
   .on('postgres_changes', { event: '*', schema: 'public', table: 'mg_reads' }, (p) => L.mgListeners.forEach(f => { try { f('read', p.new, p.eventType); } catch (e) {} })).subscribe(); };
 L.mgTyping = (chatId, onTyping) => { const ch = sb.channel('mgt:' + chatId, { config: { broadcast: { self: false } } }); ch.on('broadcast', { event: 't' }, (p) => { if (p.payload && p.payload.u !== L.user.id) onTyping(); }).subscribe();
   let last = 0; return { send: () => { if (Date.now() - last < 2500) return; last = Date.now(); ch.send({ type: 'broadcast', event: 't', payload: { u: L.user.id } }); }, leave: () => sb.removeChannel(ch) }; };

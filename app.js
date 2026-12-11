@@ -21,12 +21,16 @@ const DEMO = !!window.NAKHLIO_DEMO || /[?&]demo=1/.test(location.search);
 if (DEMO) { S.demoSkip = true; try { localStorage.setItem('nakhlio_v1', JSON.stringify(S)); } catch (e) {} }
 if (S.me && /[#&](ph|em)=/.test(location.hash)) { const h = new URLSearchParams(location.hash.slice(1)); if (h.get('ph')) S.me.phone = h.get('ph'); if (h.get('em')) S.me.email = h.get('em'); save(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
 const browserLang = (() => { const n = (navigator.language || 'en').slice(0, 2); return LANGS.some(l => l.code === n) ? n : 'en'; })();
-let lang = S.lang || browserLang;
+// v101: ?lang=xx from a link (SEO pages) chooses the language for a first visit
+const urlLang = (() => { const m = /[?&]lang=([a-z]{2})\b/.exec(location.search); return m && LANGS.some(l => l.code === m[1]) ? m[1] : null; })();
+let lang = S.lang || urlLang || browserLang;
 const TRL = () => (window.TR && window.TR[lang]) || { u: {}, c: {} };
 const t = (k) => (I18N[lang] && I18N[lang][k]) || TRL().u[k] || I18N.en[k] || k;
 const L = (o) => (o == null ? '' : typeof o === 'string' ? o : o.__live ? liveTx(o) : (o[lang] || (o.en && TRL().c[o.en]) || o.en || o.ru || ''));
 const dir = () => (LANGS.find(l => l.code === lang) || {}).dir || 'ltr';
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// a picture link for CSS inside style="…": only https / data:image / blob / own files, and nothing that can close the quotes
+const cu = (u) => { u = String(u || ''); if (/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^(https:\/\/|data:image\/|blob:)/i.test(u)) return 'none'; return "url('" + u.replace(/['"\\<>\s()&]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')) + "')"; };
 const locale = () => ({ ar: 'ar-SA', fa: 'fa-IR', ur: 'ur-PK', ru: 'ru-RU', tr: 'tr-TR', fr: 'fr-FR', id: 'id-ID', ms: 'ms-MY', bn: 'bn-BD', hi: 'hi-IN' }[lang] || 'en-US');
 const nf = (n, d) => new Intl.NumberFormat(locale(), { maximumFractionDigits: d == null ? 0 : d }).format(n);
 const nfy = (n) => new Intl.NumberFormat(locale(), { useGrouping: false }).format(n);
@@ -410,6 +414,8 @@ const LX = {
   write_mg: X3('Написать в Magaam', 'Message in Magaam', 'راسل في Magaam'), svc_latest: X3('Новые объявления', 'New listings', 'أحدث الإعلانات'), svc_be_first: X3('Здесь пока никого. Предложите эту услугу первым.', 'Nobody here yet. Be the first to offer this service.', 'لا أحد هنا بعد. كن أول من يقدّم هذه الخدمة.'), loading: X3('Загружаем…', 'Loading…', 'جارٍ التحميل…'),
 };
 const XL = (k) => L(LX[k]);
+// «5 объявлений», «1 объявление» instead of the short «объявл.»
+const cntN = (n) => { if (lang === 'ru') { const f = new Intl.PluralRules('ru').select(n); return nf(n) + ' ' + (f === 'one' ? 'объявление' : f === 'few' ? 'объявления' : 'объявлений'); } return nf(n) + ' ' + XL('count_n'); };
 function fieldBad(w, el, msg) {
   if (!el) return; w.querySelectorAll('.field.bad').forEach(x => x.classList.remove('bad')); w.querySelectorAll('.ferr-in').forEach(x => x.remove());
   const f = el.closest('.field') || el; f.classList.add('bad'); const m = document.createElement('p'); m.className = 'ferr-in'; m.setAttribute('role', 'alert'); m.textContent = msg; f.appendChild(m);
@@ -511,7 +517,7 @@ function liveHousing(p) {
   return { tabs: true, html: topbar(t('s_housing'), { right: postBtn('housing') }) + `<div class="wrap">
     <div class="seg">${['daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${XL(x)}</button>`).join('')}</div>
     <div class="chips hscroll-chips">${HTF.map(k => `<button class="chip ${k === ht ? 'on' : ''}" data-act="adf" data-v="ht:${k}">${k === 'all' ? t('all') : esc(htLabel(k))}</button>`).join('')}</div>
-    ${fBar(c, 'housing')}<div class="count">${nf(items.length)} ${XL('count_n')}</div>${lstList(items, 'housing')}
+    ${fBar(c, 'housing')}<div class="count">${cntN(items.length)}</div>${lstList(items, 'housing')}
     <button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="housing">${ic('plus')}${XL('post_h')}</button>${resBanner()}</div>` };
 }
 function liveTransport(p) {
@@ -525,7 +531,7 @@ function liveTransport(p) {
   return { tabs: true, html: topbar(t('s_transport'), { right: postBtn('transport') }) + `<div class="wrap">
     <div class="chips hscroll-chips" style="padding-top:2px"><button class="chip ${kind === 'all' ? 'on' : ''}" data-act="kind" data-v="all">${t('all')}</button>${VK.map(([k, i, lb]) => `<button class="chip ${k === kind ? 'on' : ''}" data-act="kind" data-v="${k}">${ic(i)}${XL(lb)}</button>`).join('')}</div>
     <div class="seg" style="margin-top:10px">${['all', 'daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${x === 'all' ? t('all') : t(x)}</button>`).join('')}</div>
-    ${fBar(c, 'transport')}<div class="count">${nf(items.length)} ${XL('count_n')}</div>${lstList(items, 'transport')}
+    ${fBar(c, 'transport')}<div class="count">${cntN(items.length)}</div>${lstList(items, 'transport')}
     <button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="transport">${ic('plus')}${XL('post_t')}</button>${resBanner()}</div>` };
 }
 function liveAds(p) {
@@ -536,7 +542,7 @@ function liveAds(p) {
     let items = all.filter(x => x.cat === k[0] && (cond === 'all' || (x.d && x.d.cond) === cond));
     items = items.slice().sort((a, b) => sort === 'cheap' ? (a.price ?? 1e12) - (b.price ?? 1e12) : sort === 'exp' ? (b.price ?? -1) - (a.price ?? -1) : new Date(b.at) - new Date(a.at));
     return { tabs: true, html: topbar(L(k[2])) + `<div class="wrap">
-    <div class="card svc-top"><span><img loading="lazy" decoding="async" src="img/ads/${k[0]}.jpg" alt="" onerror="this.remove()"></span><div><b>${esc(L(k[2]))}</b><div>${nf(items.length)} ${XL('count_n')}</div></div></div>
+    <div class="card svc-top"><span><img loading="lazy" decoding="async" src="img/ads/${k[0]}.jpg" alt="" data-rmerr></span><div><b>${esc(L(k[2]))}</b><div>${cntN(items.length)}</div></div></div>
     <div class="chips" style="margin-top:12px"><button class="chip ${cond === 'all' ? 'on' : ''}" data-act="adf" data-v="cond:all">${t('all')}</button>${Object.keys(COND).map(q => `<button class="chip ${q === cond ? 'on' : ''}" data-act="adf" data-v="cond:${q}">${esc(L(COND[q]))}</button>`).join('')}</div>
     <div class="seg" style="margin-top:10px">${['new', 'cheap', 'exp'].map(q => `<button class="${q === sort ? 'on' : ''}" data-act="adf" data-v="sort:${q}">${XL('sort_' + q)}</button>`).join('')}</div>
     <div style="margin-top:12px">${items.length ? lstList(items, 'ads') : `<div class="empty">${emptyIllus('chat')}<b>${XL('none_yet')}</b>${XL('ads_be_first')}</div>`}</div>
@@ -544,7 +550,7 @@ function liveAds(p) {
   }
   return { tabs: true, html: topbar(t('s_ads')) + `<div class="wrap">
     <div class="card svc-top"><span>${ic('tag')}</span><div><b>${t('s_ads')}</b><div>${XL('ads_sub')}</div></div></div>
-    <div class="topics" style="margin-top:14px">${ADK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="ads" data-id="${k}"><i class="svc-ph b-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]} c-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]}">${ic(i)}<img src="img/ads/${k}.jpg" alt="" loading="lazy" onerror="this.remove()"></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
+    <div class="topics" style="margin-top:14px">${ADK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="ads" data-id="${k}"><i class="svc-ph b-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]} c-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]}">${ic(i)}<img src="img/ads/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
     ${all.length ? `<h3 class="svc-h">${XL('svc_latest')}</h3>${lstList(all.slice().sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 6), 'ads')}` : ''}</div>` };
 }
 function liveServices(p) {
@@ -553,14 +559,14 @@ function liveServices(p) {
   if (c && c !== 'all') {
     const k = svcK(c); const items = all.filter(x => x.cat === k[0]);
     return { tabs: true, html: topbar(L(k[2]), { right: postBtn('services') }) + `<div class="wrap">
-    <div class="card svc-top"><span>${ic(k[1])}</span><div><b>${esc(L(k[2]))}</b><div>${nf(items.length)} ${XL('count_n')}</div></div></div>
+    <div class="card svc-top"><span>${ic(k[1])}</span><div><b>${esc(L(k[2]))}</b><div>${cntN(items.length)}</div></div></div>
     ${items.length ? lstList(items, 'services') : `<div class="empty">${emptyIllus('chat')}<b>${XL('none_yet')}</b>${XL('svc_be_first')}</div>`}
     <button class="btn primary full" style="margin-top:16px" data-act="lstnew" data-v="services" data-id="${k[0]}">${ic('plus')}${XL('post_s')}</button></div>` };
   }
   const C = ['palm', 'sky', 'date', 'clay', 'rose'];
   return { tabs: true, html: topbar(XL('svc_title')) + `<div class="wrap">
     <div class="card svc-top"><span>${ic('headset')}</span><div><b>${XL('svc_title')}</b><div>${XL('svc_sub')}</div></div></div>
-    <div class="topics" style="margin-top:14px">${SVCK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="services" data-id="${k}"><i class="svc-ph b-${C[j % 5]} c-${C[j % 5]}">${ic(i)}<img src="img/svc/${k}.jpg" alt="" loading="lazy" onerror="this.remove()"></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
+    <div class="topics" style="margin-top:14px">${SVCK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="services" data-id="${k}"><i class="svc-ph b-${C[j % 5]} c-${C[j % 5]}">${ic(i)}<img src="img/svc/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
     ${all.length ? `<h3 class="svc-h">${XL('svc_latest')}</h3>${lstList(all.slice(0, 6), 'services')}` : ''}</div>` };
 }
 V.lst = (p) => {
@@ -631,7 +637,7 @@ function lstSheet(sec, pre) {
     <div class="field"><label for="lsp">${XL('price_l')}, ${t('sar')}</label><div style="display:flex;gap:8px"><input id="lsp" inputmode="decimal" maxlength="9" placeholder="0" style="flex:1"><select id="lsu" style="flex:1">${units.map(u => `<option value="${u}" ${u === st.unit ? 'selected' : ''}>${esc(u === 'neg' ? XL('u_neg') : XL('u_' + u))}</option>`).join('')}</select></div></div>
     <div class="banner" style="font-size:12.5px;margin-top:6px">${ic('info')}<div>${XL('rules_note')}</div></div>
     <p class="ferr" id="lserr" hidden></p><button class="btn green full" style="margin-top:14px" id="lsgo">${XL('publish')}</button>`);
-  const thumbs = () => { w.querySelector('#lsth').innerHTML = photos.map((u, i) => `<span class="lsth" style="background-image:url(${u})"><button type="button" data-rm="${i}" aria-label="x">${small('x')}</button></span>`).join('') + (photos.length < 8 ? `<button type="button" class="lsth add" id="lsadd">${ic('camera')}<small class="num">${photos.length}/8</small></button>` : '');
+  const thumbs = () => { w.querySelector('#lsth').innerHTML = photos.map((u, i) => `<span class="lsth" style="background-image:${cu(u)}"><button type="button" data-rm="${i}" aria-label="x">${small('x')}</button></span>`).join('') + (photos.length < 8 ? `<button type="button" class="lsth add" id="lsadd">${ic('camera')}<small class="num">${photos.length}/8</small></button>` : '');
     const a = w.querySelector('#lsadd'); if (a) a.onclick = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.onchange = async () => { for (const f of [...inp.files].slice(0, 8 - photos.length)) { const d = await resizeImg(f, 1600, 0.86); if (d) photos.push(d); } thumbs(); }; inp.click(); };
     w.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { photos.splice(+b.dataset.rm, 1); thumbs(); }); };
   thumbs();
@@ -1031,14 +1037,17 @@ let reg = { step: 1, code: '+966', phone: '', errs: {} };
 const AV_C = ['b-palm c-palm', 'b-date c-date', 'b-sky c-sky', 'b-rose c-rose', 'b-clay c-clay'];
 const avCls = (n) => { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) % 997; return AV_C[h % AV_C.length]; };
 const WOMEN = ['Amina', 'Gulnara', 'Sana', 'Maryam', 'Mariam', 'Olga', 'Fatima', 'Leyla', 'Kamila', 'Siti', 'Aisha', 'Ayesha', 'Nur', 'Zaynab', 'Zainab', 'Aliya', 'Farida', 'Zarina', 'Svetlana'];
-const isWoman = (n) => /@$/.test(n) ? !!(S.me && S.me.gender === 'f') : n === '@me' ? !!(S.me && S.me.gender === 'f') : WOMEN.includes(n);
+// v101: a real person's avatar follows the gender in their profile, not a list of sample names
+const isWoman = (n) => { if (/@$/.test(n) || n === '@me') return !!(S.me && S.me.gender === 'f');
+  if (window.LIVE && typeof LV !== 'undefined' && LV && LV.byName) { const p = LV.byName(n); if (p && p.gender) return p.gender === 'f'; }
+  return WOMEN.includes(n); };
 const AVBG = ['#E2EFEA', '#FBF0DC', '#E3F0F7', '#F8E6EC', '#F7E7DF', '#EDE7F6'];
 const SKIN = ['#E8C3A0', '#D9A77F', '#B98462', '#8D5E42', '#F1D3B8'];
 const CLOTH = ['#0F5C4C', '#2F7DA8', '#B8613F', '#5B6C66', '#7A4E8C', '#C2577A', '#1F3B4D'];
-function avatarSvg(n) {
+function avatarSvg(n, g) {
   let h = 7; for (const ch of String(n)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
   const bg = AVBG[h % AVBG.length], skin = SKIN[(h >>> 3) % SKIN.length], cl = CLOTH[(h >>> 5) % CLOTH.length];
-  if (isWoman(n)) {
+  if (g ? g === 'f' : isWoman(n)) {
     const hj = CLOTH[(h >>> 7) % CLOTH.length];
     return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${bg}"/><path d="M8 64c2-14 12-21 24-21s22 7 24 21z" fill="${hj}"/><path d="M14 40c0-13 8-24 18-24s18 11 18 24c0 6-3 10-6 12H20c-3-2-6-6-6-12z" fill="${hj}"/><ellipse cx="32" cy="34" rx="9" ry="11" fill="${skin}"/><path d="M21 31c1-8 5-12 11-12s10 4 11 12c-3-5-7-7-11-7s-8 2-11 7z" fill="${hj}" opacity=".85"/></svg>`;
   }
@@ -1053,7 +1062,7 @@ function avatar(n, size) {
   if (window.LIVE && n !== '@me' && LV.byName(n)) return liveAv(LV.byName(n).id, size);
   const me = n === '@me' && S.me;
   const ph = me && S.me.photos && S.me.photos[0];
-  return ph ? `<span class="av ${size || ''}" style="background:url(${ph}) center/cover"></span>` : `<span class="av ill ${size || ''}">${avatarSvg(n === '@me' && S.me ? S.me.name + '@' : n)}</span>`;
+  return ph ? `<span class="av ${size || ''}" style="background:${cu(ph)} center/cover"></span>` : `<span class="av ill ${size || ''}">${avatarSvg(n === '@me' && S.me ? S.me.name + '@' : n)}</span>`;
 }
 function resizeImg(file, max, q) {
   return new Promise((res) => {
@@ -1071,7 +1080,7 @@ function profileForm(d, forEdit) {
     <div class="field"><label for="remail">${t('email_l')} *</label><input id="remail" type="email" inputmode="email" value="${esc(d.email || '')}" placeholder="name@mail.com" autocomplete="email">${fieldErr('email')}</div>
     ${forEdit ? '' : `<div class="field"><label>${t('gender_l')} *</label><div class="seg gsel"><button type="button" class="${d.gender === 'm' ? 'on' : ''}" data-g="m">${t('male')}</button><button type="button" class="${d.gender === 'f' ? 'on' : ''}" data-g="f">${t('female')}</button></div><small class="hint">${t('gender_note')}</small>${fieldErr('gender')}</div>`}
     <div class="field"><label>${t('photos_l')} <span class="opt-l">${t('optional')}</span></label>
-      <div class="pgrid">${[0].map(i => photos[i] ? `<div class="pslot" style="background-image:url(${photos[i]})">${i === 0 ? `<span class="pmain">${t('main_photo')}</span>` : ''}<button type="button" class="prm" data-rm="${i}" aria-label="${t('remove')}">${ic('x')}</button></div>` : `<label class="pslot empty">${ic('camera')}<span>${t('add')}</span><input type="file" accept="image/*" data-pi="${i}" hidden></label>`).join('')}</div>
+      <div class="pgrid">${[0].map(i => photos[i] ? `<div class="pslot" style="background-image:${cu(photos[i])}">${i === 0 ? `<span class="pmain">${t('main_photo')}</span>` : ''}<button type="button" class="prm" data-rm="${i}" aria-label="${t('remove')}">${ic('x')}</button></div>` : `<label class="pslot empty">${ic('camera')}<span>${t('add')}</span><input type="file" accept="image/*" data-pi="${i}" hidden></label>`).join('')}</div>
       <small class="hint">${t('photos_hint')}</small></div>
     <div class="field"><label for="rjob">${t('job_l')} <span class="opt-l">${t('optional')}</span></label><input id="rjob" value="${esc(d.job || '')}" placeholder="${t('job_ph')}"></div>
     <div class="field"><label for="rabout">${t('about_l')} <span class="opt-l">${t('optional')}</span></label><textarea id="rabout" rows="3" placeholder="${t('about_ph')}">${esc(d.about || '')}</textarea></div>
@@ -1102,7 +1111,7 @@ function want(key, fn) { const d = DATA[key]; if (d && d.v !== undefined && Date
 const dropData = (prefix) => Object.keys(DATA).forEach(k => { if (!prefix || k.startsWith(prefix)) delete DATA[k]; });
 const liveMsg = (m) => ({ from: m.sender === (LV && LV.user && LV.user.id) || (LV && m.sender === LV.SYS && isAdmin()) ? 'me' : 'op', text: m.body, lang: m.lang || '', mid: m.id, who: m.sender });
 const pname = (uid) => ((LV && LV.cached(uid)) || {}).name || '…';
-function liveAv(uid, size) { const pr = LV && LV.cached(uid); return pr && pr.photo_url ? `<span class="av ${size || ''}" style="background:url(${pr.photo_url}) center/cover"></span>` : `<span class="av ill ${size || ''}">${avatarSvg((pr && pr.name) || uid || '?')}</span>`; }
+function liveAv(uid, size) { const pr = LV && LV.cached(uid); return pr && pr.photo_url ? `<span class="av ${size || ''}" style="background:${cu(pr.photo_url)} center/cover"></span>` : `<span class="av ill ${size || ''}">${avatarSvg((pr && pr.name) || uid || '?', pr && pr.gender)}</span>`; }
 async function liveSyncChats(force) {
   if (!LV || !LV.user || !S.me) return; if (!force && liveSyncChats.t && Date.now() - liveSyncChats.t < 15000) return; liveSyncChats.t = Date.now();
   try {
@@ -1213,14 +1222,14 @@ async function verifySheet(mg, purpose, geoOk, fromQr) {
   const photo = mg ? (pr.mg_avatar || pr.photo_url) : pr.photo_url; let doc = null;
   const w = sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p class="note" style="margin:0 0 12px;line-height:1.5"><b>${FXL('vf_adult')}</b> ${FXL('vf_d')}</p>${fromQr ? `<div class="banner green" style="font-size:13px;margin-bottom:10px">${ic('camera')}<div>${FXL('vf_qr_here')}</div></div>` : ''}
     ${last && last.status === 'rejected' ? `<div class="banner" style="font-size:13px;margin-bottom:10px">${ic('info')}<div>${FXL('vf_rejected')}${last.note ? ': ' + esc(last.note) : ''}</div></div>` : ''}
-    <div class="vfstep ${photo ? 'ok' : ''}"><span class="vfn">${photo ? '✓' : '1'}</span><div class="grow"><b>${FXL('vf_s1')}</b><small>${FXL(photo ? 'vf_s1_ok' : 'vf_s1_no')}</small></div>${photo ? `<span class="av" style="background:url(${esc(photo)}) center/cover"></span>` : `<button class="btn sm soft" id="vfph">${small('camera')}${t('add')}</button>`}</div>
+    <div class="vfstep ${photo ? 'ok' : ''}"><span class="vfn">${photo ? '✓' : '1'}</span><div class="grow"><b>${FXL('vf_s1')}</b><small>${FXL(photo ? 'vf_s1_ok' : 'vf_s1_no')}</small></div>${photo ? `<span class="av" style="background:${cu(photo)} center/cover"></span>` : `<button class="btn sm soft" id="vfph">${small('camera')}${t('add')}</button>`}</div>
     <div class="vfstep" id="vfdocrow"><span class="vfn">2</span><div class="grow"><b>${FXL('vf_s2')}</b><small>${FXL('vf_s2_d')}</small></div><button class="btn sm soft" id="vfdoc">${small('camera')}${t('add')}</button></div>
     <p class="note" style="font-size:12px;margin:10px 0 0;line-height:1.45">${small('lock')} ${FXL('vf_privacy')}</p><p class="ferr" id="vferr" hidden></p>
     <button class="btn green full" id="vfgo" style="margin-top:12px">${FXL('vf_send')}</button>`);
   if (fromQr) document.body.appendChild(w);
   const pick = (cb, cam) => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if (cam) inp.setAttribute('capture', 'environment'); inp.onchange = async () => { const f = inp.files[0]; if (f) cb(await resizeImg(f, 2000, 0.9)); }; inp.click(); };
   const ph = w.querySelector('#vfph'); if (ph) ph.onclick = () => pick(async d => { try { const url = await LV.upload(d, 'avatar'); const np = await LV.updateProfile(mg ? { mg_avatar: url } : { photo_url: url }); S.me = meFrom(np); save(); w.remove(); verifySheet(mg); } catch (e) { toast(FXL('send_fail')); } });
-  w.querySelector('#vfdoc').onclick = () => (isPhone() || fromQr ? cameraShot() : qrShot()).then(d => { if (!d) return; doc = d; const row = w.querySelector('#vfdocrow'); row.classList.add('ok'); row.querySelector('.vfn').textContent = '✓'; row.querySelector('#vfdoc').outerHTML = `<span class="av" style="background:url(${d}) center/cover;border-radius:8px"></span>`; });
+  w.querySelector('#vfdoc').onclick = () => (isPhone() || fromQr ? cameraShot() : qrShot()).then(d => { if (!d) return; doc = d; const row = w.querySelector('#vfdocrow'); row.classList.add('ok'); row.querySelector('.vfn').textContent = '✓'; row.querySelector('#vfdoc').outerHTML = `<span class="av" style="background:${cu(d)} center/cover;border-radius:8px"></span>`; });
   w.querySelector('#vfgo').onclick = async (ev) => { const er = w.querySelector('#vferr'); const show = (k) => { er.hidden = false; er.textContent = FXL(k); };
     if (!photo) { w.querySelector('.vfstep').classList.add('bad'); return show('vf_need_photo'); } if (!doc) { w.querySelector('#vfdocrow').classList.add('bad'); return show('vf_need_doc'); }
     const b = ev.currentTarget; b.disabled = true; b.textContent = '…';
@@ -1260,6 +1269,8 @@ function openDeep(url) {
   if (g === 'help') { stack = [{ v: 'profile' }, { v: 'help' }]; return render(true); }
   if (g === 'legal') { stack = [{ v: 'profile' }]; render(true); return setTimeout(legalSheet, 700); }
   if (g === 'mg') { stack = [{ v: 'mg' }]; return render(true); }
+  // v101: section links (also used by the SEO landing pages /housing/, /transport/ …)
+  if (['housing', 'transport', 'services', 'ads', 'majlis', 'parcels'].includes(g)) { stack = [{ v: 'home' }, { v: g }]; return render(true); }
 }
 let unlocked = false;
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1300,7 +1311,7 @@ function gateRegLive() {
   setDoc();
   if (LV.user && !LV.profile && lreg.step < 3) { lreg.step = 3; lreg.email = LV.email(); }
   const st = lreg.step;
-  const prog = st === 'pw' ? '' : `<div class="rprog"><span>${t('step')} ${nf(st)} ${t('of')} ${nf(3)}</span><div class="progress"><i style="width:${st / 3 * 100}%"></i></div></div>`;
+  const prog = st === 'pw' || (st === 1 && (lreg.mode || (S.hadAcc ? 'in' : 'up')) === 'in') ? '' : `<div class="rprog"><span>${t('step')} ${nf(st)} ${t('of')} ${nf(3)}</span><div class="progress"><i style="width:${st / 3 * 100}%"></i></div></div>`;
   const err = (k) => lreg.errs[k] ? `<div class="ferr">${esc(lreg.errs[k])}</div>` : '';
   let body = '';
   const MODE = lreg.mode || (S.hadAcc ? 'in' : 'up');
@@ -1322,7 +1333,7 @@ function gateRegLive() {
     const yNow = new Date().getFullYear(); const years = []; for (let y = yNow - 18; y >= 1920; y--) years.push(y);
     body = `<h1>${t('reg_title')}</h1><p class="lead">${t('reg_sub')}</p><div id="pform">
     <div class="field"><label>${FXL('avatar_l')} <span class="opt-l">${t('optional')}</span></label>
-      <div class="pgrid">${ph ? `<div class="pslot" style="background-image:url(${ph})"><button type="button" class="prm" data-rm="0" aria-label="${t('remove')}">${ic('x')}</button></div>` : `<label class="pslot empty">${ic('camera')}<span>${t('add')}</span><input type="file" accept="image/*" data-pi="0" hidden></label>`}</div>
+      <div class="pgrid">${ph ? `<div class="pslot" style="background-image:${cu(ph)}"><button type="button" class="prm" data-rm="0" aria-label="${t('remove')}">${ic('x')}</button></div>` : `<label class="pslot empty">${ic('camera')}<span>${t('add')}</span><input type="file" accept="image/*" data-pi="0" hidden></label>`}</div>
       <small class="hint">${FXL('avatar_hint')}</small></div>
     <div class="field"><label for="rname">${FXL('full_name_l')} *</label><input id="rname" maxlength="60" value="${esc(lreg.name || '')}" autocomplete="name">${err('name')}</div>
     <div class="field"><label for="rlogin">${FXL('login_l')} *</label><input id="rlogin" maxlength="24" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ahmed.k" value="${esc(lreg.login || '')}"><small class="hint">${FXL('login_hint')}</small>${err('login')}</div>
@@ -1498,7 +1509,7 @@ function gateReg() {
     if (a === 'back1') reg.step = 1;
     if (a === 'resend') toast(t('demo_code'));
     if (a === 'finish') { collect(scope, reg); reg.errs = validate(reg); if (!Object.keys(reg.errs).length) {
-      S.me = { name: reg.name, email: reg.email, phone: reg.code + ' ' + reg.phone, gender: reg.gender, photos: reg.photos || [], about: reg.about, job: reg.job, dist: reg.dist || '', langs: (LANGS.find(l => l.code === lang) || {}).latin, since: new Date().getFullYear() + '' };
+      S.me = { name: reg.name, email: reg.email, phone: reg.code + ' ' + reg.phone, gender: reg.gender, photos: reg.photos || [], about: reg.about, job: reg.job, dist: reg.dist || '', langs: langName(lang), since: new Date().getFullYear() + '' };
       save(); reg = { step: 1, code: '+966', phone: '', errs: {} }; toast(t('saved_ok')); return render(true); } }
     gateReg();
   }));
@@ -1514,7 +1525,7 @@ function person(n) {
 }
 const FXL = (k) => L(FX[k]);
 const VER = new Set(window.VERIFIED || []);
-const vmark = (n) => n === '@nk' ? `<span class="vmk">${small('shield')}</span>` : (window.LIVE && LV.byName(n) ? LV.byName(n).verified : VER.has(n)) ? `<span class="vmk" title="${t('v_nakhlio')}">${small('check')}</span>` : '';
+const vmark = (n) => n === '@nk' || (window.LIVE && LV.byName(n) && LV.byName(n).id === LV.SYS) ? `<span class="vmk">${small('shield')}</span>` : (window.LIVE && LV.byName(n) ? LV.byName(n).verified : VER.has(n)) ? `<span class="vmk" title="${t('v_nakhlio')}">${small('check')}</span>` : '';
 let HELPS = null;
 function helpsOf(n) { if (!HELPS) { HELPS = {}; const all = [].concat(...Object.values(POSTS), FAMILY); for (const x of all) { HELPS[x.who] = (HELPS[x.who] || 0) + (x.helped || 0); for (const a of x.a || []) HELPS[a.who] = (HELPS[a.who] || 0) + (a.helped || 0); } } return HELPS[n] || 0; }
 function badgesOf(n, p) { const b = []; if (VER.has(n)) b.push('verified'); const h = helpsOf(n); if (h >= 30) b.push('mentor'); else if (h >= 10) b.push('helper'); if (p && p.rating >= 4.5 && (p.reviews || []).length >= 3) b.push('seller'); return b; }
@@ -1551,13 +1562,13 @@ function profileHtml(n) {
   const badges = `${LV ? '' : `<span class="vb">${small('check')}${t('v_phone')}</span>`}${LV || me || p.rating >= 4.8 ? `<span class="vb">${small('check')}${t('v_email')}</span>` : ''}${me ? '' : badgesOf(n, p).map(k => `<span class="vb gold">${small(BADGE_UI[k][0])}${esc(BADGE_UI[k][1]())}</span>`).join('')}`;
   const photos = p.photos || [];
   return `<div class="phead"><div class="pcover">${skyline()}</div>
-    <div class="pmain-row">${photos[0] ? `<span class="av xl" style="background:url(${photos[0]}) center/cover"></span>` : `<span class="av xl ill">${avatarSvg(me ? (S.me ? S.me.name + '@' : 'guest') : n)}</span>`}
+    <div class="pmain-row">${photos[0] ? `<span class="av xl" style="background:${cu(photos[0])} center/cover"></span>` : `<span class="av xl ill">${avatarSvg(me ? (S.me ? S.me.name + '@' : 'guest') : n)}</span>`}
       <div class="pid"><h2>${esc(p.display)}${me ? (LV && (LV.profile || {}).verified ? `<span class="vmk" title="${t('v_nakhlio')}">${small('check')}</span>` : '') : vmark(n)}</h2>${p.job ? `<div class="pjob">${esc(txt(p.job))}</div>` : ''}</div></div>
     <div class="badges">${badges}</div>${me && LV && LV.user && !(LV.profile || {}).verified ? `<button class="vfbtn" data-act="vfopen">${small('check')}<span><b>${FXL('vf_t')}</b><small>${FXL('vf_short')}</small></span>${ic('chev', 'flip chev')}</button>` : ''}
     <div class="pstats"><div><b class="num">${p.rating ? '★ ' + nf(p.rating, 1) : '—'}</b><small>${t('reviews_l')} · <span class="num">${nf(reviews.length)}</span></small></div><div><b class="num">${nf(items.length)}</b><small>${t('listings_l')}</small></div><div><b class="num">${esc(p.since || '2026')}</b><small>${t('since_l')}</small></div></div>
     <div class="pmeta">${p.dist ? `<span>${small('pin')}${esc(loc(p.dist))}</span>` : ''}${p.langs ? `<span>${small('globe')}${esc(p.langs)}</span>` : ''}</div>
     ${p.about ? `<p class="pabout">${esc(txt(p.about))}</p>` : ''}
-    ${photos.length > 1 ? `<div class="pphotos">${photos.map(u => `<span style="background-image:url(${u})"></span>`).join('')}</div>` : ''}
+    ${photos.length > 1 ? `<div class="pphotos">${photos.map(u => `<span style="background-image:${cu(u)}"></span>`).join('')}</div>` : ''}
     <div class="pact">${me ? `<button class="btn soft full" data-act="go" data-v="editprofile">${small('user')}${t('edit_profile')}</button>` : `${LV ? (LV.byName(n) ? `<button class="btn primary mgw1" data-act="mgwrite" data-v="${LV.byName(n).id}">${window.mgLogo ? mgLogo('sec') : ''}${MG_T && MG_T.write_mg ? L(MG_T.write_mg) : 'Magaam'}</button>` : '') : `<button class="btn primary" data-act="dm" data-v="${esc(n)}">${ic('chat')}${t('dm')}</button>`}<button class="btn soft" data-act="reportuser" aria-label="${t('report_user')}">${ic('flag')}</button>`}</div>
   </div>
   ${me ? docsBlock() + accBlock() : ''}${badgesBlock(n, p, me)}
@@ -1783,12 +1794,12 @@ const operatorView = (p) => {
     else if (k === 'users') { const f = p.f || 'all', q = p.q || '', n = p.n || 50;
       const res = want('adm:u:' + f + ':' + q + ':' + n, () => LV.searchUsers(q, f, n));
       const chips = `<div class="chips" style="margin-top:0">${['all', 'mg', 'new7', 'verified', 'admins', 'banned'].map(x => `<button class="chip ${x === f ? 'on' : ''}" data-act="ufilt" data-v="${x}">${x === 'all' ? 'Nakhlio' : x === 'mg' ? 'Magaam' : x === 'new7' ? FXL('st_new7') : x === 'admins' ? FXL('st_admins') : x === 'banned' ? FXL('st_banned') : FXL('st_verified')}</button>`).join('')}</div>`;
-      const search = `<div class="crow" style="margin:6px 0 10px"><input id="usq" type="search" value="${esc(q)}" placeholder="${FXL('user_search')}" aria-label="${FXL('user_search')}" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button class="btn sm primary" data-act="usearch">${FXL('find')}</button></div>`;
+      const search = `<div class="crow" style="margin:6px 0 10px"><input id="usq" type="search" value="${esc(q)}" placeholder="${FXL('user_search')}" aria-label="${FXL('user_search')}" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card)" data-enter-next><button class="btn sm primary" data-act="usearch">${FXL('find')}</button></div>`;
       body = search + chips + (res === undefined ? `<p class="note">…</p>` : !res ? `<p class="note">${FXL('send_fail')}</p>` : `<p class="note" style="margin:8px 0">${FXL('found')}: <b class="num">${nf(res.count)}</b>${res.count > res.rows.length ? ` · ${FXL('shown')} <span class="num">${nf(res.rows.length)}</span>` : ''}</p><div class="list one">${res.rows.map(uRow).join('')}</div>${res.count > res.rows.length ? `<button class="btn soft full" style="margin-top:12px" data-act="umore">${FXL('more')}</button>` : ''}`); }
     else if (k === 'verify') { const vr = want('adm:vf', () => LV.verifyList());
       body = vr === undefined ? `<p class="note">…</p>` : !vr || !vr.length ? `<p class="note">${FXL('vf_none')}</p>` : `<div class="list one">${vr.map(r => { const pr = LV.cached(r.user_id) || {}; const docU = want('adm:vfd:' + r.id, () => LV.verifyDoc(r.doc_path));
         return `<div class="card"><div style="display:flex;gap:10px;align-items:center"><button class="pbtn" data-act="admuser" data-v="${r.user_id}">${liveAv(r.user_id, 'lg')}</button><div style="flex:1;min-width:0"><b>${esc(pr.name || '…')}${pr.mg_name && pr.mg_name !== pr.name ? ` · ${esc(pr.mg_name)}` : ''}</b><div class="sub">${r.app === 'magaam' ? 'Magaam' : 'Nakhlio'} · ${new Date(r.created_at).toLocaleString(locale())}</div>${r.purpose ? `<div class="tag gold" style="margin-top:4px">${esc(XL('wants'))}: ${esc(r.purpose === 'services' ? XL('svc_title') : r.purpose === 'ads' ? t('s_ads') : t('s_' + r.purpose))}</div>` : ''}</div></div>
-          <div class="vfcmp"><figure><span style="background-image:url(${esc(pr.photo_url || pr.mg_avatar || '')})"></span><figcaption>${FXL('vf_s1')}</figcaption></figure>${pr.mg_avatar && pr.mg_avatar !== pr.photo_url ? `<figure><span style="background-image:url(${esc(pr.mg_avatar)})"></span><figcaption>Magaam</figcaption></figure>` : ''}<div class="banner" style="font-size:12.5px;margin:8px 0">${ic('info')}<div>${FXL('vf_age_chk')}${r.byear ? ` · ${FXL('byear_l')}: <b class="num">${r.byear}</b>` : ` · <b>${FXL('vf_age_none')}</b>`}</div></div><figure class="doc">${docU ? `<a href="${esc(docU)}" target="_blank" rel="noopener"><span style="background-image:url(${esc(docU)})"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_s2')}</figcaption></figure></div>
+          <div class="vfcmp"><figure><span style="background-image:${cu(pr.photo_url || pr.mg_avatar || '')}"></span><figcaption>${FXL('vf_s1')}</figcaption></figure>${pr.mg_avatar && pr.mg_avatar !== pr.photo_url ? `<figure><span style="background-image:${cu(pr.mg_avatar)}"></span><figcaption>Magaam</figcaption></figure>` : ''}<div class="banner" style="font-size:12.5px;margin:8px 0">${ic('info')}<div>${FXL('vf_age_chk')}${r.byear ? ` · ${FXL('byear_l')}: <b class="num">${r.byear}</b>` : ` · <b>${FXL('vf_age_none')}</b>`}</div></div><figure class="doc">${docU ? `<a href="${esc(docU)}" target="_blank" rel="noopener"><span style="background-image:${cu(docU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_s2')}</figcaption></figure></div>
           <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm green" data-act="vfyes" data-v="${r.id}">${small('check')}${FXL('vf_approve')}</button><button class="btn sm soft" data-act="vfno" data-v="${r.id}">${FXL('vf_reject')}</button></div></div>`; }).join('')}</div>`; }
     else if (k === 'umg' && isOwner()) { const ds = want('adm:umg:' + p.uid, () => LV.mgUserChats(p.uid));
       body = `<h3 style="margin:0 0 10px">${esc(pname(p.uid))} · ${FXL('tab_dms')} · Magaam</h3>` + (ds === undefined ? `<p class="note">…</p>` : !ds || !ds.length ? `<p class="note">${FXL('no_dms')}</p>` : `<div class="list one">${ds.map(c => { const o = c.user1 === p.uid ? c.user2 : c.user1; return `<button class="row-card" data-act="admmgw" data-v="${c.id}">${liveAv(o)}<span class="grow"><span class="ttl" style="display:block">${esc(pname(p.uid))} ↔ ${esc(pname(o))}</span><span class="sub" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last_body || '')}</span></span><small class="num">${new Date(c.last_at).toLocaleDateString(locale())}</small></button>`; }).join('')}</div>`); }
@@ -2054,7 +2065,7 @@ function adSheet() {
     const ti = w.querySelector('#adt').value.trim(); if (!ti) { fieldBad(w, w.querySelector('#adt'), XL('err_title')); return; }
     const pr = w.querySelector('#adp').value.trim();
     const cat = w.querySelector('#adcat').value;
-    S.myAds = [{ id: 'A-' + (800 + (S.myAds || []).length), cat, title: ti, price: pr ? pr + ' ' + t('sar') : '—', seller: { name: '@me', langs: (LANGS.find(l => l.code === lang) || {}).latin, since: '2026', rating: 5, dist: 'central' }, photos: ['liv2'], desc: '', comments: [], mine: true, boosted: w.querySelector('#adb').checked || w.querySelector('#adh').checked }].concat(S.myAds || []);
+    S.myAds = [{ id: 'A-' + (800 + (S.myAds || []).length), cat, title: ti, price: pr ? pr + ' ' + t('sar') : '—', seller: { name: '@me', langs: langName(lang), since: '2026', rating: 5, dist: 'central' }, photos: ['liv2'], desc: '', comments: [], mine: true, boosted: w.querySelector('#adb').checked || w.querySelector('#adh').checked }].concat(S.myAds || []);
     save(); w.remove(); toast(t('published')); if (cur().v !== 'ads') go('ads'); else render();
   });
 }
@@ -2141,9 +2152,11 @@ function boot() {
     sc.onload = sc.onerror = () => boot(); document.head.appendChild(sc); return;
   }
   setDoc();
-  const desk = !isPhone();
+  // v101: a narrow window on a computer gets the phone layout too (audit: Magaam split into three cut columns at 375 px)
+  const desk = !isPhone() && window.innerWidth >= 700;
   document.body.classList.toggle('dsk', desk);
-  if (!desk) {
+  if (!window.__nkRs) { window.__nkRs = 1; let tm = 0; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { const d = !isPhone() && window.innerWidth >= 700; if (d !== document.body.classList.contains('dsk') && document.querySelector('.app')) { document.body.classList.toggle('dsk', d); try { render(); } catch (e) {} } }, 200); }); }
+  if (isPhone()) {
     const vfLink = /[?&]go=passport/.test(location.search);
     if (!window.MG_APP && isInApp() && !isStandalone() && !S.webOk && !vfLink && !(DEMO && S.demoSkip)) return gateInApp();
     if (!window.MG_APP && !isStandalone() && !S.webOk && !vfLink && !(DEMO && S.demoSkip) && !S.installed) return gateInstall();

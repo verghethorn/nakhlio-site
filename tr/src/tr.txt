@@ -1467,4 +1467,9 @@ c1192|Neredeyse dolu — Pro plana geçin, yoksa yeni paylaşımlar durur.
 c1193|mesaj
 c1194|dosya
 c1195|Aynı anda çevrimiçi — 200 kişiye kadar, trafik — ayda 10 GB (ücretsiz plan).
-c1196|Medine’de yaşam artık kolay
+c1196|Medine’de yaşam artık kolayu:men_lock|Yalnızca doğrulanmış erkekler için
+u:men_lock_text|Bu alanı güvenli tutmak için bir erkek moderatör her üyeyi kısa bir sesli aramayla onaylar. 2 dakika sürer.
+u:client_lang|Müşterinin dili
+u:pro|PRO
+u:open_maps|Haritadaki konum
+u:phone_ph|5X XXX XXXX
