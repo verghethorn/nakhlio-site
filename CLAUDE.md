@@ -22,6 +22,7 @@ Read this first. Talk to the owner in Russian, informally («ты»), short and 
 | `sw.js` | service worker / offline cache |
 | `data.js`, `community.js`, `services.js`, `mgdata.js` | static texts, categories, districts |
 | `housing/ transport/ services/ ads/ majlis/` | SEO landing pages |
+| `ru/ ar/ en/` | SEO guides (articles about life in Medina) — generated in the private repo, `tools/guides/build.py`; don't edit by hand |
 | `privacy/ terms/ support/ delete-account/` | legal pages (generated in the private repo, `tools/legal/build.py`) |
 | `vendor/` | pinned third-party libs (supabase-js, qrcode) — keep local, CSP forbids CDNs |
 
