@@ -17,7 +17,7 @@ const WORDS = [
   'bangsat', 'kontol', 'memek', 'pukimak', 'puki', 'মাগি', 'খানকি', 'চুদি', 'putain', 'salope', 'connard', 'enculé', 'pute', 'nique',
 ];
 // word starts (Russian mat and a few others where endings vary)
-const ROOTS = ['хуй', 'хуе', 'хуё', 'хуя', 'пизд', 'ебат', 'ебан', 'ебал', 'ебл', 'ёб', 'бляд', 'блять', 'мудак', 'мудил', 'пидор', 'пидар', 'гандон', 'шлюх', 'залуп', 'сучк', 'сука', 'суки', 'fuck', 'motherf', 'شرموط', 'kontol', 'sikti', 'sikey'];
+const ROOTS = ['нахуй', 'похуй', 'охуе', 'охуи', 'ахуе', 'заеб', 'заёб', 'уеб', 'уёб', 'выеб', 'отъеб', 'долбоеб', 'долбоёб', 'распизд', 'хуй', 'хуе', 'хуё', 'хуя', 'пизд', 'ебат', 'ебан', 'ебал', 'ебл', 'ёб', 'бляд', 'блять', 'мудак', 'мудил', 'пидор', 'пидар', 'гандон', 'шлюх', 'залуп', 'сучк', 'сука', 'суки', 'fuck', 'motherf', 'شرموط', 'kontol', 'sikti', 'sikey'];
 // roots that are bad even inside a longer word (no normal word contains them)
 const INFIX = ['пизд', 'бляд', 'fuck'];
 // links that are fine in public places: Nakhlio itself and maps
@@ -67,10 +67,21 @@ function check(text, pub) {
   return null;
 }
 function say(code) {
-  const H = (window.NK_HELP || {}).ui || {}; const k = code === 'link' ? 'filt_link' : 'filt_bad';
+  const H = (window.NK_HELP || {}).ui || {}; const k = code === 'link' ? 'filt_link' : code === 'name' ? 'filt_name' : code === 'media' ? 'filt_media' : 'filt_bad';
   const lg = (window.NK && window.NK.lang) || 'en'; const o = H[k] || {}; const msg = o[lg] || o.en || 'Not allowed';
   try { if (window.NK && window.NK.toast) window.NK.toast(msg); } catch (e) {}
   window.__guardT = Date.now();
 }
-window.NK_GUARD = { check, say, _hasBad: hasBad, _hasLink: hasLink };
+// names that pretend to be the site (the real Administrator is a system account); same list as the database
+const RESERVED = ['администратор', 'админ', 'модератор', 'поддержка', 'нахлио', 'магаам', 'administrator', 'admin', 'moderator', 'support', 'nakhlio', 'magaam', 'yonetici', 'yönetici', 'destek', 'administrateur', 'pengurus', 'pentadbir', 'sysadmin',
+  'المشرف', 'مشرف', 'الادارة', 'ادارة', 'الإدارة', 'إدارة', 'ادمن', 'أدمن', 'المدير', 'الدعم', 'نخليو', 'پشتیبانی', 'مدیرسایت', 'प्रशासक', 'एडमिन', 'অ্যাডমিন', 'এডমিন', 'প্রশাসক'];
+const LAT = 'aceopxykmthbi', CYR = 'асеорхукмтнві';
+const tr = (s, a, b) => [...s].map(c => { const i = a.indexOf(c); return i < 0 ? c : b[i]; }).join('');
+function badName(name) {
+  if (!name || !String(name).trim()) return false;
+  let s = String(name).toLowerCase().normalize('NFKC');
+  s = tr(s, '013457@$', 'oieastas').replace(/[^\p{L}\p{M}]+/gu, '');
+  return [s, tr(s, LAT, CYR), tr(s, CYR, LAT)].some(v => RESERVED.some(r => v.includes(r)));
+}
+window.NK_GUARD = { check, say, badName, _hasBad: hasBad, _hasLink: hasLink };
 })();

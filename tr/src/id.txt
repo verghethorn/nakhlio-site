@@ -1467,4 +1467,9 @@ c1192|Hampir penuh — pindah ke paket Pro, atau posting baru akan berhenti.
 c1193|pesan
 c1194|file
 c1195|Online bersamaan — hingga 200 orang, trafik — 10 GB per bulan (paket gratis).
-c1196|Hidup di Madinah jadi mudah
+c1196|Hidup di Madinah jadi mudahu:men_lock|Hanya untuk pria terverifikasi
+u:men_lock_text|Agar ruang ini aman, moderator pria mengonfirmasi setiap anggota lewat panggilan suara singkat. Hanya 2 menit.
+u:client_lang|Bahasa klien
+u:pro|PRO
+u:open_maps|Lokasi di peta
+u:phone_ph|5X XXX XXXX

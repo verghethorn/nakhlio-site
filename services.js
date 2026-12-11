@@ -199,7 +199,7 @@ window.FX = {
   adm_invis: D('Вы смотрите как администратор. Вас никто не видит, пока вы не напишете. Ваши сообщения подписаны «Администратор».', 'You are viewing as administrator. Nobody sees you until you write. Your messages are signed “Administrator”.', 'أنت تشاهد كمشرف. لا يراك أحد حتى تكتب. رسائلك موقّعة باسم «المشرف».'),
   writing_admin: D('Вы пишете как «Администратор»', 'You are writing as “Administrator”', 'أنت تكتب باسم «المشرف»'),
   notif_t: D('Уведомления и звук', 'Notifications & sound', 'الإشعارات والصوت'),
-  acc_d_live: D('Телефон и e-mail видите только вы. Вход — по коду, который приходит на e-mail.', 'Only you can see your phone and e-mail. You sign in with a code sent to your e-mail.', 'لا يرى رقمك وبريدك غيرك. الدخول برمز يصل إلى بريدك.'),
+  acc_d_live: D('Телефон и e-mail видите только вы. Вход — по паролю или по коду, который приходит на e-mail.', 'Only you can see your phone and e-mail. You sign in with your password or with a code sent to your e-mail.', 'لا يرى رقمك وبريدك غيرك. الدخول بكلمة المرور أو برمز يصل إلى بريدك.'),
   photo_credit_live: D('Фото в тестовых объявлениях жилья и транспорта: Unsplash.', 'Photos in the test housing and transport listings: Unsplash.', 'صور إعلانات السكن والنقل التجريبية: Unsplash.'),
   tab_verify: D('Проверка', 'Verification', 'التحقق'),
   st_mg_users: D('Пользователи Magaam', 'Magaam users', 'مستخدمو Magaam'),

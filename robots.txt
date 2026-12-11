@@ -1,0 +1,6 @@
+# Nakhlio. Pages stay out of Google (noindex) until the owner opens the site.
+# Private parts of the app are never indexed: they need sign-in and have no own URLs.
+User-agent: *
+Allow: /
+
+Sitemap: https://nakhlio.com/sitemap.xml
