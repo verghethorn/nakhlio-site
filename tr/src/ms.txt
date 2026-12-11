@@ -1467,3 +1467,4 @@ c1192|Hampir penuh — beralih ke pelan Pro, atau siaran baharu akan berhenti.
 c1193|mesej
 c1194|fail
 c1195|Dalam talian serentak — sehingga 200 orang, trafik — 10 GB sebulan (pelan percuma).
+c1196|Hidup di Madinah jadi mudah

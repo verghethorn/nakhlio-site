@@ -1467,3 +1467,4 @@ c1192|Presque plein — passez à l’offre Pro, sinon les publications s’arr�
 c1193|messages
 c1194|fichiers
 c1195|En ligne simultanément — jusqu’à 200 personnes, trafic — 10 Go par mois (offre gratuite).
+c1196|La vie à Médine, en toute simplicité
