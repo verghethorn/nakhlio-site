@@ -17,7 +17,7 @@ const WORDS = [
   'bangsat', 'kontol', 'memek', 'pukimak', 'puki', 'মাগি', 'খানকি', 'চুদি', 'putain', 'salope', 'connard', 'enculé', 'pute', 'nique',
 ];
 // word starts (Russian mat and a few others where endings vary)
-const ROOTS = ['хуй', 'хуе', 'хуё', 'хуя', 'пизд', 'ебат', 'ебан', 'ебал', 'ебл', 'ёб', 'бляд', 'блять', 'мудак', 'мудил', 'пидор', 'пидар', 'гандон', 'шлюх', 'залуп', 'сучк', 'сука', 'суки', 'fuck', 'motherf', 'شرموط', 'kontol', 'sikti', 'sikey'];
+const ROOTS = ['нахуй', 'похуй', 'охуе', 'охуи', 'ахуе', 'заеб', 'заёб', 'уеб', 'уёб', 'выеб', 'отъеб', 'долбоеб', 'долбоёб', 'распизд', 'хуй', 'хуе', 'хуё', 'хуя', 'пизд', 'ебат', 'ебан', 'ебал', 'ебл', 'ёб', 'бляд', 'блять', 'мудак', 'мудил', 'пидор', 'пидар', 'гандон', 'шлюх', 'залуп', 'сучк', 'сука', 'суки', 'fuck', 'motherf', 'شرموط', 'kontol', 'sikti', 'sikey'];
 // roots that are bad even inside a longer word (no normal word contains them)
 const INFIX = ['пизд', 'бляд', 'fuck'];
 // links that are fine in public places: Nakhlio itself and maps

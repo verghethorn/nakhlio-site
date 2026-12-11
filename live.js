@@ -363,11 +363,26 @@ L.translate = async (text, from, to) => {
   const k = from + '|' + to + '|' + text; if (TC[k]) return TC[k];
   try { const tok = ((await sb.auth.getSession()).data.session || {}).access_token; const r = await fetch(URL_ + '/functions/v1/translate', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json', apikey: KEY }, tok ? { authorization: 'Bearer ' + tok } : {}), body: JSON.stringify({ text, from, to }) });
     const j = await r.json(); if (j && j.text) { TC[k] = j.text; try { localStorage.setItem('nakhlio_tr', JSON.stringify(TC)); } catch (e) {} return j.text; } } catch (e) {}
-  try {
-    const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 480)) + '&langpair=' + from + '|' + to);
-    const j = await r.json(); const out = j && j.responseData && j.responseData.translatedText;
-    if (out && j.responseStatus === 200) { TC[k] = out; try { localStorage.setItem('nakhlio_tr', JSON.stringify(TC)); } catch (e) {} return out; }
-  } catch (e) {}
+  // v101: the free translator refuses bursts (429) when a chat opens with many messages: one request at a time, retry after a pause
+  const out = await new Promise(res => { MMQ.push({ text, from, to, res }); mmRun(); });
+  if (out) { TC[k] = out; try { localStorage.setItem('nakhlio_tr', JSON.stringify(TC)); } catch (e) {} return out; }
+  return null;
+};
+// newest first: a message that just arrived is translated before older ones in the same chat
+const MMQ = []; let mmBusy = false;
+const mmRun = async () => { if (mmBusy) return; mmBusy = true; while (MMQ.length) { const x = MMQ.pop(); x.res(await mmOnce(x.text, x.from, x.to)); } mmBusy = false; };
+const mmOnce = async (text, from, to) => {
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 480)) + '&langpair=' + from + '|' + to);
+      if (r.status === 429 || r.status >= 500) { await new Promise(z => setTimeout(z, 800 * (i + 1))); continue; }
+      const j = await r.json(); const out = j && j.responseData && j.responseData.translatedText;
+      if (/^MYMEMORY WARNING/i.test(String(out || ''))) return null; // daily free limit of this device is used up
+      if (out && j.responseStatus === 200) return out;
+      if (j && (j.responseStatus === 429 || /QUOTA|TOO MANY/i.test(String(j.responseDetails || '')))) { await new Promise(z => setTimeout(z, 800 * (i + 1))); continue; }
+      return null;
+    } catch (e) { await new Promise(z => setTimeout(z, 500)); }
+  }
   return null;
 };
 
