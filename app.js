@@ -155,7 +155,7 @@ function nextPrayer() {
 const CUR = { ru: ['RUB', 82], ur: ['PKR', 280], id: ['IDR', 16300], ms: ['MYR', 4.3], tr: ['TRY', 41], bn: ['BDT', 122], hi: ['INR', 88], fr: ['EUR', .86], fa: ['USD', 1], en: ['USD', 1], ar: ['USD', 1] };
 
 /* ---------- environment ---------- */
-const isStandalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const isStandalone = () => !!(window.NK_NATIVE && NK_NATIVE.on) || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 const isPhone = () => (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) && Math.min(screen.width, screen.height) < 820;
 const isInApp = () => /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|Snapchat|Telegram|musical_ly/i.test(navigator.userAgent);
 const platform = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other';
@@ -1150,19 +1150,21 @@ function chime() {
     g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(0.09, t0 + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.6); o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + 0.65); }); } catch (e) {}
 }
 function setBadge(n) { try { if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage({ badge: n > 0 ? n : 0 }); } catch (e) {} }
-const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const NAT = () => !!(window.NK_NATIVE && NK_NATIVE.on && NK_NATIVE.canPush); /* v100: inside the iOS/Android app */
+const pushOk = () => NAT() || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
 const u8 = (s) => { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 async function pushEnable() {
+  if (NAT()) return NK_NATIVE.pushEnable(LV.sb, LV.user.id, window.MG_APP ? 'magaam' : 'nakhlio');
   if (!pushOk()) throw new Error('unsupported');
   const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error('denied');
   const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VAPID) });
   const j = sub.toJSON(); await LV.sb.from('push_subs').upsert({ user_id: LV.user.id, app: window.MG_APP ? 'magaam' : 'nakhlio', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: 'endpoint' });
 }
-async function pushDisable() { try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await LV.sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); } } catch (e) { console.warn(e); } }
+async function pushDisable() { if (NAT()) return NK_NATIVE.pushDisable(LV && LV.sb).catch(e => console.warn(e)); try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await LV.sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); } } catch (e) { console.warn(e); } }
 function notifSheet() {
-  const on = !!S.notifOn && pushOk() && Notification.permission === 'granted', snd = S.sound !== false;
-  const hint = !pushOk() || !isStandalone() ? `<p class="note" style="margin:10px 0 0">${FXL('notif_install')}</p>` : pushOk() && Notification.permission === 'denied' ? `<p class="note" style="margin:10px 0 0">${FXL('notif_denied')}</p>` : '';
+  const on = !!S.notifOn && pushOk() && (NAT() || Notification.permission === 'granted'), snd = S.sound !== false;
+  const hint = NAT() ? '' : !pushOk() || !isStandalone() ? `<p class="note" style="margin:10px 0 0">${FXL('notif_install')}</p>` : pushOk() && Notification.permission === 'denied' ? `<p class="note" style="margin:10px 0 0">${FXL('notif_denied')}</p>` : '';
   const w = sheet(`<h3>${FXL('notif_t')}</h3><div class="plist" style="margin-top:6px">
     <label class="optrow"><i class="b-sky c-sky">${ic('siren')}</i><span class="grow">${FXL('notif_push')}<small>${FXL('notif_push_d')}</small></span><input type="checkbox" id="ntp" ${on ? 'checked' : ''}></label>
     <label class="optrow"><i class="b-palm c-palm">${ic('play')}</i><span class="grow">${FXL('notif_sound')}<small>${FXL('notif_sound_d')}</small></span><input type="checkbox" id="nts" ${snd ? 'checked' : ''}></label></div>${hint}
@@ -2163,7 +2165,7 @@ if (LV) {
 }
 if (LV) { const t0 = LV.mgTyping; LV.asAdmin = () => isAdmin(); LV.sysLabel = () => FXL('nk_admin');
   if (t0) LV.mgTyping = function () { const h = t0.apply(this, arguments); if (h && h.send) { const s0 = h.send; h.send = function () { if (isAdmin()) return; return s0.apply(this, arguments); }; } return h; }; }
-window.NK = { lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
+window.NK = { openDeep, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
   get S() { return S; }, get lang() { return lang; }, get stack() { return stack; } };
 boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !DEMO) {
