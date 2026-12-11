@@ -275,7 +275,7 @@ window.FX = {
   test_t: D('Это тестовые объявления', 'These are test listings', 'هذه إعلانات تجريبية'),
   test_d: D('Все фото, цены и объявления в этом разделе пока тестовые и сделаны для ознакомления. Настоящие предложения появятся после запуска.', 'All photos, prices and listings in this section are test examples for preview. Real offers will appear after launch.', 'جميع الصور والأسعار والإعلانات في هذا القسم تجريبية للاطلاع فقط. ستظهر العروض الحقيقية بعد الإطلاق.'),
   adm: D('Администратор', 'Administrator', 'المشرف'),
-  mg_mobile: D('Magaam работает только как приложение на телефоне. Откройте verghethorn.com/magaam на телефоне и добавьте на экран «Домой».', 'Magaam works only as an app on your phone. Open verghethorn.com/magaam on your phone and add it to the Home Screen.', 'يعمل Magaam كتطبيق على الهاتف فقط. افتح verghethorn.com/magaam على هاتفك وأضفه إلى الشاشة الرئيسية.'),
+  mg_mobile: D('Magaam работает только как приложение на телефоне. Откройте nakhlio.com на телефоне и добавьте на экран «Домой».', 'Magaam works only as an app on your phone. Open nakhlio.com on your phone and add it to the Home Screen.', 'يعمل Magaam كتطبيق على الهاتف فقط. افتح nakhlio.com على هاتفك وأضفه إلى الشاشة الرئيسية.'),
   acc_t: D('Аккаунт и вход', 'Account & sign-in', 'الحساب وتسجيل الدخول'),
   acc_d: D('Телефон и e-mail видите только вы. Входить можно по телефону или по e-mail.', 'Only you can see your phone and e-mail. You can sign in with either.', 'رقمك وبريدك يظهران لك فقط. يمكنك الدخول بأيّ منهما.'),
   faceid: D('Вход по Face ID', 'Sign in with Face ID', 'الدخول عبر Face ID'),

@@ -184,10 +184,10 @@ function gateDesktop() {
     <div class="brand">${logo('#fff').replace('#fff"', 'rgba(255,255,255,.12)"')}Nakhlio</div>
     <h1>${t('gate_phone_title')}</h1><p>${t('gate_phone_text')}</p>
     <div class="qr" id="qr"></div>
-    ${DEMO ? '<p class="small">nakhlio.app</p>' : ''}
+    ${DEMO ? '<p class="small">nakhlio.com</p>' : ''}
     <div class="push" style="margin-top:18px"><button class="btn primary" data-act="deskdemo">${t('gate_demo')}</button></div>
   </div>`;
-  try { new QRCode(document.getElementById('qr'), { text: DEMO ? 'https://nakhlio.app' : location.href.split('#')[0], width: 200, height: 200, colorDark: '#0F5C4C', colorLight: '#ffffff' }); } catch (e) {}
+  try { new QRCode(document.getElementById('qr'), { text: DEMO ? 'https://nakhlio.com/?demo=1' : location.href.split('#')[0], width: 200, height: 200, colorDark: '#0F5C4C', colorLight: '#ffffff' }); } catch (e) {}
 }
 function gateInApp() {
   root.innerHTML = `<div class="gate">${langPillGate()}
