@@ -72,7 +72,7 @@ u:chats_empty|Belum ada mesej. Buka iklan dan ketik “Hantar mesej”.
 u:translated|Diterjemah daripada bahasa Arab
 u:show_original|Tunjuk asal
 u:show_translation|Tunjuk terjemahan
-u:operator|Pasukan Nakhlio
+u:operator|Pentadbir
 u:online|dalam talian
 u:chat_intro|Salam! Saya berminat dengan iklan No.
 u:privacy_note|Maklumat hubungan anda tersembunyi. Kongsi nombor anda hanya apabila anda mahu.
@@ -134,7 +134,7 @@ u:weekend_note|Hujung minggu di Arab Saudi: Jumaat dan Sabtu
 u:close|Tutup
 u:example|contoh
 u:sar|SAR
-u:sent_ok|Mesej dihantar. Pasukan Nakhlio akan membalas di sini.
+u:sent_ok|Mesej dihantar. Pentadbir akan membalas di sini.
 u:req_status_new|Baharu
 u:req_status_work|Dalam proses
 u:req_status_view|Lawatan ditetapkan

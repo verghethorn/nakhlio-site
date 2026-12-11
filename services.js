@@ -226,7 +226,7 @@ window.FX = {
   vf_send: D('Отправить на проверку', 'Send for review', 'إرسال للتحقق'),
   vf_need_photo: D('Сначала поставьте фото в профиль', 'Add a profile photo first', 'أضف صورة للملف أولاً'),
   vf_need_doc: D('Добавьте фото документа', 'Add a photo of the document', 'أضف صورة الوثيقة'),
-  vf_sent: D('Заявка отправлена. Мы проверим её в течение 24–48 часов и напишем вам в чат «Команда Nakhlio».', 'Request sent. We will review it within 24–48 hours and message you in the Nakhlio team chat.', 'أُرسل الطلب. سنراجعه خلال 24–48 ساعة ونراسلك في محادثة فريق نخليو.'),
+  vf_sent: D('Заявка отправлена. Мы проверим её в течение 24–48 часов и ответим вам в чате с Администратором.', 'Request sent. We will review it within 24–48 hours and reply to you in the chat with the Administrator.', 'أُرسل الطلب. سنراجعه خلال 24–48 ساعة ونرد عليك في المحادثة مع المشرف.'),
   vf_pending: D('Ваша заявка уже на проверке — обычно 24–48 часов. Мы напишем вам, как только проверим.', 'Your request is being reviewed — usually within 24–48 hours. We will message you as soon as it is checked.', 'طلبك قيد المراجعة — عادة خلال 24–48 ساعة. سنراسلك فور التحقق.'),
   vf_done: D('Вы уже подтверждены ✓', 'You are already verified ✓', 'أنت موثّق بالفعل ✓'),
   vf_rejected: D('Прошлая заявка отклонена', 'Your previous request was declined', 'رُفض طلبك السابق'),

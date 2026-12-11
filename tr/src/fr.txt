@@ -72,7 +72,7 @@ u:chats_empty|Pas encore de messages. Ouvrez une annonce et touchez « Écrire u
 u:translated|Traduit de l’arabe
 u:show_original|Voir l’original
 u:show_translation|Voir la traduction
-u:operator|Équipe Nakhlio
+u:operator|Administrateur
 u:online|en ligne
 u:chat_intro|Bonjour ! L’annonce n° m’intéresse :
 u:privacy_note|Vos coordonnées sont masquées. Partagez votre numéro seulement si vous le décidez.
@@ -134,7 +134,7 @@ u:weekend_note|Week-end en Arabie saoudite : vendredi et samedi
 u:close|Fermer
 u:example|exemple
 u:sar|SAR
-u:sent_ok|Message envoyé. L’équipe Nakhlio répondra ici.
+u:sent_ok|Message envoyé. L’administrateur répondra ici.
 u:req_status_new|Nouvelle
 u:req_status_work|En cours
 u:req_status_view|Visite prévue

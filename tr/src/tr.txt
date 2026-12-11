@@ -72,7 +72,7 @@ u:chats_empty|Henüz mesaj yok. Bir ilan açın ve “Mesaj yaz”a dokunun.
 u:translated|Arapçadan çevrildi
 u:show_original|Orijinali göster
 u:show_translation|Çeviriyi göster
-u:operator|Nakhlio ekibi
+u:operator|Yönetici
 u:online|çevrimiçi
 u:chat_intro|Merhaba! Şu ilanla ilgileniyorum: No.
 u:privacy_note|İletişim bilgileriniz gizlidir. Numaranızı yalnızca siz karar verince paylaşın.
@@ -134,7 +134,7 @@ u:weekend_note|Suudi Arabistan’da hafta sonu: cuma ve cumartesi
 u:close|Kapat
 u:example|örnek
 u:sar|SAR
-u:sent_ok|Mesaj gönderildi. Nakhlio ekibi burada yanıtlayacak.
+u:sent_ok|Mesaj gönderildi. Yönetici burada yanıtlayacak.
 u:req_status_new|Yeni
 u:req_status_work|İşlemde
 u:req_status_view|Görüşme ayarlandı

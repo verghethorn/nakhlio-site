@@ -72,7 +72,7 @@ u:chats_empty|هنوز پیامی نیست. یک آگهی را باز کنید �
 u:translated|ترجمه از عربی
 u:show_original|نمایش متن اصلی
 u:show_translation|نمایش ترجمه
-u:operator|تیم Nakhlio
+u:operator|مدیر
 u:online|آنلاین
 u:chat_intro|سلام! به آگهی شمارهٔ این علاقه‌مندم
 u:privacy_note|اطلاعات تماس شما پنهان است. شماره را فقط وقتی بدهید که خودتان بخواهید.
@@ -134,7 +134,7 @@ u:weekend_note|تعطیلات آخر هفته در عربستان: جمعه و �
 u:close|بستن
 u:example|نمونه
 u:sar|SAR
-u:sent_ok|پیام ارسال شد. تیم Nakhlio همین‌جا پاسخ می‌دهد.
+u:sent_ok|پیام ارسال شد. مدیر همین‌جا پاسخ می‌دهد.
 u:req_status_new|جدید
 u:req_status_work|در حال انجام
 u:req_status_view|بازدید تعیین شد

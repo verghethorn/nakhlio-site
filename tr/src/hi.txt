@@ -72,7 +72,7 @@ u:chats_empty|अभी कोई संदेश नहीं। कोई व�
 u:translated|अरबी से अनुवादित
 u:show_original|मूल दिखाएँ
 u:show_translation|अनुवाद दिखाएँ
-u:operator|Nakhlio टीम
+u:operator|एडमिन
 u:online|ऑनलाइन
 u:chat_intro|अस्सलामु अलैकुम! मुझे विज्ञापन नं. में रुचि है
 u:privacy_note|आपकी संपर्क जानकारी छिपी है। नंबर तभी दें जब आप चाहें।
@@ -134,7 +134,7 @@ u:weekend_note|सऊदी अरब में सप्ताहांत: श
 u:close|बंद करें
 u:example|उदाहरण
 u:sar|SAR
-u:sent_ok|संदेश भेज दिया गया। Nakhlio टीम यहीं जवाब देगी।
+u:sent_ok|संदेश भेज दिया गया। एडमिन यहीं जवाब देंगे।
 u:req_status_new|नया
 u:req_status_work|जारी
 u:req_status_view|मुलाक़ात तय

@@ -72,7 +72,7 @@ u:chats_empty|এখনো কোনো বার্তা নেই। এক�
 u:translated|আরবি থেকে অনূদিত
 u:show_original|মূল দেখান
 u:show_translation|অনুবাদ দেখান
-u:operator|Nakhlio টিম
+u:operator|অ্যাডমিন
 u:online|অনলাইন
 u:chat_intro|আসসালামু আলাইকুম! আমি বিজ্ঞাপন নং-এ আগ্রহী
 u:privacy_note|আপনার যোগাযোগের তথ্য গোপন। নম্বর তখনই দিন যখন আপনি চান।
@@ -134,7 +134,7 @@ u:weekend_note|সৌদি আরবে সাপ্তাহিক ছুট�
 u:close|বন্ধ করুন
 u:example|উদাহরণ
 u:sar|SAR
-u:sent_ok|বার্তা পাঠানো হয়েছে। Nakhlio টিম এখানেই উত্তর দেবে।
+u:sent_ok|বার্তা পাঠানো হয়েছে। অ্যাডমিন এখানেই উত্তর দেবেন।
 u:req_status_new|নতুন
 u:req_status_work|চলছে
 u:req_status_view|দেখার সময় ঠিক

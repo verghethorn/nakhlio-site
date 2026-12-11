@@ -72,7 +72,7 @@ u:chats_empty|ابھی کوئی پیغام نہیں۔ اشتہار کھولیں 
 u:translated|عربی سے ترجمہ
 u:show_original|اصل دکھائیں
 u:show_translation|ترجمہ دکھائیں
-u:operator|Nakhlio ٹیم
+u:operator|منتظم
 u:online|آن لائن
 u:chat_intro|السلام علیکم! مجھے اشتہار نمبر میں دلچسپی ہے
 u:privacy_note|آپ کے رابطے کی معلومات پوشیدہ ہیں۔ نمبر صرف تب دیں جب آپ چاہیں۔
@@ -134,7 +134,7 @@ u:weekend_note|سعودی عرب میں ہفتہ وار چھٹی: جمعہ او�
 u:close|بند کریں
 u:example|مثال
 u:sar|SAR
-u:sent_ok|پیغام بھیج دیا گیا۔ Nakhlio ٹیم یہیں جواب دے گی۔
+u:sent_ok|پیغام بھیج دیا گیا۔ منتظم یہیں جواب دے گا۔
 u:req_status_new|نیا
 u:req_status_work|جاری
 u:req_status_view|ملاقات طے
