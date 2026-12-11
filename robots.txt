@@ -1,6 +1,22 @@
-# Nakhlio. Pages stay out of Google (noindex) until the owner opens the site.
-# Private parts of the app are never indexed: they need sign-in and have no own URLs.
+# Nakhlio is open to search engines (owner's decision, 11.12.2026).
+# Personal addresses stay out of search: chats, profiles, personal links and QR codes,
+# shops, admin, demo and verification links. Private parts of the app need sign-in anyway.
 User-agent: *
 Allow: /
+Disallow: /*?chat=
+Disallow: /*&chat=
+Disallow: /*?u=
+Disallow: /*&u=
+Disallow: /*?c=
+Disallow: /*&c=
+Disallow: /*?i=
+Disallow: /*&i=
+Disallow: /*?shop=
+Disallow: /*&shop=
+Disallow: /*?adm=
+Disallow: /*&adm=
+Disallow: /*?demo=
+Disallow: /*&demo=
+Disallow: /*go=passport
 
 Sitemap: https://nakhlio.com/sitemap.xml
