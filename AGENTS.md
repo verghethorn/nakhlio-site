@@ -1,8 +1,8 @@
-# Nakhlio — правила для ИИ-помощников (ChatGPT/Codex, Cursor, Gemini и др.)
+# Nakhlio — rules for AI assistants (ChatGPT/Codex, Cursor, Gemini, etc.)
 
-Сайт https://nakhlio.com. Сначала прочитать `README.md`. `CLAUDE.md` — те же правила.
+The full rules are in `CLAUDE.md` in this repo; follow them. In short:
 
-- Общение с владельцем: на «ты», по-русски, коротко и честно; не поддакивать, предлагать лучше; делать до конца и показывать готовое.
-- Этот репозиторий — единственный источник кода сайта; публикация = слияние в `main`.
-- Перед «готово»: скриншоты 1280 и 375 px, версия +1, затем pull request в `main`.
-- Репозиторий открытый: ключи, пароли, документы и бизнес-план сюда не писать. Закрытое — в `verghethorn/nakhlio`.
+- Talk to the owner in Russian, «ты», short and honest; propose better options; finish the job and show the result.
+- This public repo is the only source of nakhlio.com; publishing = merge to `main`.
+- Before «done»: version +1, screenshots at 1280 and 375 px, then a pull request to `main`.
+- Nothing secret here: keys, passwords, documents, business plan and DB migrations live in the private `verghethorn/nakhlio`, together with the architecture docs and the decision log.
