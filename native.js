@@ -22,7 +22,9 @@ NN.haptic = (style) => { try { if (P.Haptics) P.Haptics.impact({ style: style ||
 /* notifications: the token is kept in push_subs like a web subscription (endpoint "fcm:…" / "apns:…") */
 const PN = P.PushNotifications;
 let tokenWait = null, lastToken = '';
-NN.canPush = !!PN;
+// iOS: APNs always works. Android: only when the build has Firebase (google-services.json), otherwise the plugin would crash.
+NN.canPush = !!PN && platform === 'ios';
+if (PN && platform === 'android' && P.NakhlioInfo) P.NakhlioInfo.info().then(r => { NN.canPush = !!(r && r.push); }).catch(() => {});
 const endpointOf = (tok) => (platform === 'ios' ? 'apns:' : 'fcm:') + tok;
 if (PN) {
   PN.addListener('registration', (t) => { lastToken = t && t.value || ''; if (tokenWait) { tokenWait.ok(lastToken); tokenWait = null; } });
@@ -32,7 +34,7 @@ if (PN) {
 }
 NN.pushPermission = async () => { if (!PN) return 'denied'; const r = await PN.checkPermissions(); return r.receive; };
 NN.pushEnable = async (sb, uid, app) => {
-  if (!PN) throw new Error('unsupported');
+  if (!PN || !NN.canPush) throw new Error('unsupported');
   let perm = (await PN.checkPermissions()).receive;
   if (perm === 'prompt' || perm === 'prompt-with-rationale') perm = (await PN.requestPermissions()).receive;
   if (perm !== 'granted') throw new Error('denied');
