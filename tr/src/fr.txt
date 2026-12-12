@@ -1501,3 +1501,7 @@ c1221|Une photo du visage et votre passeport ou iqama, vérifiés sous 48 h
 c1222|Consulter, discuter et publier « Recherché » sans vérification, depuis n’importe quel pays.
 c1223|Pour vendre ou louer, une vérification du passeport est nécessaire : la première fois depuis l’Arabie saoudite, ensuite depuis n’importe quel pays.
 c1224|Vous ne pouvez publier votre première annonce que depuis l’Arabie saoudite. Ensuite, depuis n’importe quel pays. Consulter, discuter et « Recherché » fonctionnent partout.
+c1225|Ce nom est déjà pris sur le site — modifiez-le, par exemple en ajoutant votre nom de famille.
+c1226|Compte supprimé
+c1227|Cette personne a supprimé son compte. La conversation est conservée, mais vous ne pouvez plus y répondre.
+c1228|Ce mot de passe figure dans des fuites de données et n’est pas sûr — choisissez-en un autre.

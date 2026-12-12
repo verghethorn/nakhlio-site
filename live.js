@@ -78,6 +78,10 @@ L.createProfile = async (f) => { guardF(f, false); L.profile = ok(await sb.from(
 L.setBirthYear = async (y) => ok(await sb.from('profile_private').insert({ id: L.user.id, birth_year: y }));
 L.updateProfile = async (f) => { guardF(f, true); L.profile = ok(await sb.from('profiles').update(f).eq('id', L.user.id).select().single()); return L.profile; };
 L.signInPw = async (email, password) => { const r = await sb.auth.signInWithPassword({ email, password }); ok(r); L.user = r.data.user; L.profile = await L.fetchProfile(L.user.id); return L.profile; };
+/* v108: the free plan has no leaked-password check, so we do it ourselves (k-anonymity: only the first 5 characters of the SHA-1 hash leave the device) */
+L.pwLeaked = async (pw) => { try { const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(pw)))).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const r = await fetch('https://api.pwnedpasswords.com/range/' + h.slice(0, 5), { headers: { 'Add-Padding': 'true' } }); if (!r.ok) return false; const tail = h.slice(5);
+  return (await r.text()).split('\n').some(l => { const [sfx, n] = l.trim().split(':'); return sfx === tail && +n > 0; }); } catch (e) { return false; } };
 L.setPassword = async (password) => { const d = ok(await sb.auth.updateUser({ password, data: { has_pw: true } })); if (d && d.user) L.user = d.user; return true; };
 L.hasPw = () => !!(L.user && L.user.user_metadata && L.user.user_metadata.has_pw);
 L.signOut = async () => { await sb.auth.signOut(); L.user = null; L.profile = null; L.trClear && L.trClear(); };
@@ -182,9 +186,10 @@ L.prof = async (ids) => { const need = [...new Set(ids.filter(id => id && !PC[id
 L.cached = (id) => { if (id === L.SYS && !PC[id]) { PC[id] = { id }; sysFix(); } return PC[id] || null; };
 /* v94: in admin mode everything goes out from the shared system account "Administrator" (logo, no name) */
 L.SYS = '0a11d000-0000-4000-8000-00000000a11d';
-L.asAdmin = () => false; L.sysLabel = () => 'Administrator';
-const sysFix = () => { const p = PC[L.SYS]; if (p) { p.name = p.mg_name = L.sysLabel(); p.photo_url = p.mg_avatar = 'icon-192.png'; p.gender = null; p.about = p.mg_bio = ''; } };
-L.isSys = (id) => id === L.SYS;
+L.DEL = '0de1e7ed-0000-4000-8000-0000000de1e7'; /* v108: placeholder for a deleted account */
+L.asAdmin = () => false; L.sysLabel = () => 'Administrator'; L.delLabel = () => 'Account deleted'; L.isSys = (id) => id === L.SYS || id === L.DEL;
+const sysFix = () => { const q = PC[L.DEL]; if (q) { q.name = q.mg_name = L.delLabel(); q.photo_url = q.mg_avatar = null; q.gender = null; q.about = q.mg_bio = ''; q.verified = false; q.ui_lang = null; q.created_at = null; q.mg_handle = null; } const p = PC[L.SYS]; if (p) { p.name = p.mg_name = L.sysLabel(); p.photo_url = p.mg_avatar = 'icon-192.png'; p.gender = null; p.about = p.mg_bio = ''; p.ui_lang = null; p.created_at = null; p.mg_handle = null; p.country = p.city = null; p.dist = ''; p.job = ''; } };
+L.isSys = (id) => id === L.SYS || id === L.DEL; /* v108: also the deleted-account placeholder */
 L.admWait = async () => { const r = await sb.rpc('adm_wait'); return r.error ? 0 : Number(r.data || 0); };
 L.meAs = () => (L.asAdmin() ? L.SYS : L.user && L.user.id);
 
@@ -283,6 +288,7 @@ L.shops = async (o) => { o = o || {}; let s = sb.from('profiles_pub').select('*'
   if (o.cat) s = s.eq('shop_cat', o.cat); if (o.sub) s = s.eq('shop_sub', o.sub); if (o.country) s = s.eq('country', o.country); if (o.city) s = s.eq('city', o.city);
   if (o.q) { const q = clean(o.q).replace(/^@/, ''); s = s.or(`shop_name.ilike.%${q}%,mg_handle.ilike.%${q}%,shop_about.ilike.%${q}%`); }
   const rows = ok(await s.order('created_at', { ascending: false }).limit(o.n || 30)); rows.forEach(r => PC[r.id] = r); return rows; };
+L.nameFree = async (n) => { const r = await sb.rpc('name_free', { n }); if (r.error) throw r.error; return !!r.data; };
 L.handleFree = async (h) => { const r = await sb.rpc('handle_free', { h }); if (r.error) throw r.error; return !!r.data; };
 L.byHandle = async (h) => { const r = await sb.from('profiles_pub').select('*').eq('mg_handle', String(h).toLowerCase().replace(/^@/, '')).maybeSingle(); if (r.data) PC[r.data.id] = r.data; return r.data; };
 L.favIds = async () => { const r = await sb.from('mg_favs').select('product_id'); return new Set((r.data || []).map(x => x.product_id)); };

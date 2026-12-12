@@ -1501,3 +1501,7 @@ c1221|Foto wajah dan paspor atau iqama, diperiksa dalam 48 jam
 c1222|Melihat, mengobrol, dan iklan “Dicari” tanpa verifikasi, dari negara mana pun.
 c1223|Untuk menjual atau menyewakan perlu verifikasi paspor: pertama kali saat di Arab Saudi, lalu dari negara mana pun.
 c1224|Iklan pertama hanya bisa dipasang saat berada di Arab Saudi. Setelah itu, dari negara mana pun. Melihat, mengobrol, dan “Dicari” bisa dari mana saja.
+c1225|Nama ini sudah dipakai di situs — silakan ubah, misalnya tambahkan nama keluarga.
+c1226|Akun dihapus
+c1227|Orang ini telah menghapus akunnya. Obrolan tetap tersimpan, tetapi Anda tidak bisa membalas lagi di sini.
+c1228|Kata sandi ini pernah bocor dan tidak aman — silakan pilih yang lain.

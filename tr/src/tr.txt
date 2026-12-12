@@ -1501,3 +1501,7 @@ c1221|Yüz fotoğrafı ve pasaport ya da ikame, 48 saat içinde kontrol
 c1222|Göz atmak, sohbet ve “Aranıyor” ilanları doğrulama gerektirmez, her ülkeden çalışır.
 c1223|Satmak veya kiraya vermek için pasaport doğrulaması gerekir: ilk kez Suudi Arabistan’dayken, sonra her ülkeden.
 c1224|İlk ilanınızı yalnızca Suudi Arabistan’dayken verebilirsiniz. Sonrasında her ülkeden. Göz atmak, sohbet ve “Aranıyor” her yerden çalışır.
+c1225|Bu isim sitede zaten kullanılıyor — lütfen değiştirin, örneğin soyadınızı ekleyin.
+c1226|Hesap silindi
+c1227|Bu kişi hesabını sildi. Sohbet duruyor, ancak artık buraya yanıt veremezsiniz.
+c1228|Bu şifre veri sızıntılarında görüldü ve güvenli değil — lütfen başka bir şifre seçin.

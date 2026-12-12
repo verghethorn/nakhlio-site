@@ -1474,7 +1474,7 @@ function gateRegLive() {
       catch (e) { lreg.errs.lpw = L(A79.bad); console.warn(e); }
       busy(b, false); return gateRegLive();
     }
-    if (a === 'pwsave') { const pw = pwCheck(scope, lreg.errs); if (Object.keys(lreg.errs).length) return gateRegLive();
+    if (a === 'pwsave') { const pw = pwCheck(scope, lreg.errs); if (Object.keys(lreg.errs).length) return gateRegLive(); if (LV.pwLeaked && await LV.pwLeaked(pw)) { lreg.errs.pw = FXL('pw_leaked'); return gateRegLive(); }
       busy(b, true); try { await LV.setPassword(pw); toast(FXL('pw_saved')); } catch (e) { console.warn(e); toast(FXL('send_fail')); busy(b, false); return; }
       lreg = { step: 1, email: '', errs: {} }; return boot(); }
     if (a === 'pwskip') { lreg = { step: 1, email: '', errs: {} }; return boot(); }
@@ -1505,10 +1505,12 @@ function gateRegLive() {
       busy(b, true);
       try {
         const taken = LV.handleFree ? !(await LV.handleFree(lreg.login).catch(() => true)) : await LV.byHandle(lreg.login).catch(() => null); if (taken) { lreg.errs.login = FXL('login_taken'); return gateRegLive(); }
+        if (LV.nameFree && !(await LV.nameFree(lreg.name).catch(() => true))) { lreg.errs.name = FXL('name_taken'); busy(b, false); return gateRegLive(); }
+        if (newPw && LV.pwLeaked && await LV.pwLeaked(newPw)) { lreg.errs.pw = FXL('pw_leaked'); busy(b, false); return gateRegLive(); }
         let photo_url = null; if (lreg.photos && lreg.photos[0]) photo_url = lreg.photos[0].startsWith('data:') ? await LV.upload(lreg.photos[0], 'avatar') : lreg.photos[0];
         let pr;
         try { pr = await LV.createProfile({ name: lreg.name, gender: lreg.gender, ui_lang: lang, photo_url, mg_on: true, mg_name: lreg.name, mg_avatar: photo_url, mg_handle: lreg.login }); }
-        catch (e) { if (/handle|duplicate|23505/i.test((e && (e.message || e.code)) || '')) { lreg.errs.login = FXL('login_taken'); return gateRegLive(); } throw e; }
+        catch (e) { if (/name_taken/.test((e && e.message) || '')) { lreg.errs.name = FXL('name_taken'); return gateRegLive(); } if (/handle|duplicate|23505/i.test((e && (e.message || e.code)) || '')) { lreg.errs.login = FXL('login_taken'); return gateRegLive(); } throw e; }
         await LV.setBirthYear(+lreg.byear).catch(e => console.warn(e));
         await LV.setPassword(newPw).catch(e => console.warn(e));
         applyLive(pr); lreg = { step: 1, email: '', errs: {} }; toast(t('saved_ok')); return boot();
@@ -1650,7 +1652,7 @@ function badgesBlock(n, p, me) {
   if (!keys.length) return '';
   return `<div class="block"><h4>${FXL('b_t')}</h4><div class="blist">${keys.map(k => { const [i, nm, d] = BADGE_UI[k]; return `<div class="bitem ${got.includes(k) ? 'on' : ''}"><i>${ic(i)}</i><span><b>${esc(nm())}</b><small>${esc(FXL(d))}</small></span></div>`; }).join('')}</div>${me && !got.length ? `<p class="note" style="margin-top:8px">${FXL('b_none')}</p>` : ''}</div>`;
 }
-const pBtn = (n, inner, cls) => n === '@nk' ? `<span class="pbtn ${cls || ''}">${inner}</span>` : `<button class="pbtn ${cls || ''}" data-act="profile" data-v="${esc(n)}">${inner}</button>`;
+const pBtn = (n, inner, cls) => n === '@nk' || (LV && LV.isSys && LV.isSys(n)) ? `<span class="pbtn ${cls || ''}">${inner}</span>` : `<button class="pbtn ${cls || ''}" data-act="profile" data-v="${esc(n)}">${inner}</button>`;
 function profileHtml(n) {
   const p = person(n); const me = !!p.me;
   const items = me ? (LV ? lstAll().concat(ADS, PARCELS).filter(x => x.seller && x.seller.uid === meU()) : myAds()) : p.items;
@@ -1671,7 +1673,7 @@ function profileHtml(n) {
   <div class="block"><h4>${t('listings_l')}</h4>${items.length ? `<div class="list">${items.map(x => x.section && LST[x.section] ? lstCard(x) : PARCELS.includes(x) ? parcelRow(x) : HELP.includes(x) ? helpRow(x) : adRow(x)).join('')}</div>` : `<p class="note">${t('no_listings')}</p>`}</div>
   ${me ? '' : `<div class="block"><h4>${t('reviews_l')}</h4>${reviews.length ? reviews.map(r => `<div class="review"><div class="who">${avatar(r.who, 'sm')}${pBtn(r.who, esc(r.who) + vmark(r.who))}<span class="stars">${ic('star').repeat(r.stars)}</span></div><p>${esc(L(r.text))}</p></div>`).join('') : `<p class="note">${t('no_reviews')}</p>`}</div>`}`;
 }
-V.person = (p) => ({ tabs: true, html: topbar(t('profile_l')) + `<div class="wrap narrow">${profileHtml(p.id)}</div>` });
+V.person = (p) => (p && (p.id === '@nk' || (LV && LV.isSys && LV.isSys(p.id)))) ? { tabs: true, html: topbar(t('profile_l')) } : ({ tabs: true, html: topbar(t('profile_l')) + `<div class="wrap narrow">${profileHtml(p.id)}</div>` });
 V.editprofile = () => {
   const d = Object.assign({}, S.me, { photos: (S.me.photos || []).slice(), errs: {} });
   setTimeout(() => {
@@ -1679,7 +1681,7 @@ V.editprofile = () => {
     d._rerender = () => { scope.innerHTML = profileForm(d, true); bindProfileForm(scope, d); };
     bindProfileForm(scope, d);
     root.querySelector('#psave').addEventListener('click', () => { collect(scope, d); const e = validate(d, true); if (Object.keys(e).length) { reg.errs = e; scope.innerHTML = profileForm(d, true); bindProfileForm(scope, d); reg.errs = {}; return; }
-      if (LV && S.me.live) { (async () => { try { let photo_url = (d.photos || [])[0] || null; if (photo_url && photo_url.startsWith('data:')) photo_url = await LV.upload(photo_url, 'avatar'); const pr = await LV.updateProfile({ name: d.name, about: d.about || '', job: d.job || '', dist: d.dist || '', photo_url }); S.me = meFrom(pr); save(); toast(t('saved_ok')); back(); } catch (e) { toast(FXL('send_fail')); console.warn(e); } })(); return; }
+      if (LV && S.me.live) { (async () => { try { if (LV.nameFree && !(await LV.nameFree(d.name).catch(() => true))) { const f0 = scope.querySelector('#rname'); if (f0) fieldBad(scope, f0, FXL('name_taken')); else toast(FXL('name_taken')); return; } let photo_url = (d.photos || [])[0] || null; if (photo_url && photo_url.startsWith('data:')) photo_url = await LV.upload(photo_url, 'avatar'); const pr = await LV.updateProfile({ name: d.name, about: d.about || '', job: d.job || '', dist: d.dist || '', photo_url }); S.me = meFrom(pr); save(); toast(t('saved_ok')); back(); } catch (e) { console.warn(e); if (/name_taken/.test((e && e.message) || '')) { const f = scope.querySelector('#rname'); if (f && fieldBad) fieldBad(scope, f, FXL('name_taken')); else toast(FXL('name_taken')); } else toast(FXL('send_fail')); } })(); return; }
       Object.assign(S.me, { name: d.name, email: d.email, photos: d.photos, about: d.about, job: d.job, dist: d.dist }); save(); toast(t('saved_ok')); back(); });
   }, 0);
   return { html: topbar(t('edit_profile')) + `<div class="wrap narrow"><div id="pform">${profileForm(d, true)}</div><button class="btn primary full" id="psave" style="margin-top:18px">${t('save_l')}</button></div>` };
@@ -1996,7 +1998,7 @@ root.addEventListener('click', (e) => {
     case 'mgprof': window.MGACT && window.MGACT('mgp', v, el); break;
     case 'support': openSupport(); break;
     case 'sorder': orderSheet(v); break;
-    case 'profile': if (v === '@me') tab('profile'); else go('person', { id: v }); break;
+    case 'profile': if (v === '@me') tab('profile'); else if (v === '@nk' || (LV && LV.isSys && LV.isSys(v))) break; else go('person', { id: v }); break;
     case 'reportuser': toast(t('reported')); break;
     case 'logout': if (!confirm(L(P78.out_q))) break; if (LV) { LV.signOut().finally(() => { delete S.me; delete S.faceidCred; for (const k of Object.keys(S.chats)) delete S.chats[k]; save(); stack = [{ v: 'home' }]; boot(); }); break; } delete S.me; save(); stack = [{ v: 'home' }]; boot(); break;
     case 'reply': replyTo[el.dataset.k] = v; openC[el.dataset.k] = true; render(); focusBox(el.dataset.k); break;
@@ -2271,7 +2273,7 @@ if (LV) {
   wrapV('room', (pp) => liveSpace(pp.id.split(':')[0])); wrapV('event', () => { if (isOwner()) { liveSpace('men'); liveSpace('women'); } else liveSpace(S.me && S.me.gender === 'f' ? 'women' : 'men'); });
   LV.onRoom && setTimeout(() => LV.onRoom(m => { if (m.author === meU()) return; dropData('c:sp:'); if (cur().v === 'room' && cur().id === m.room) { liveSpace(m.room.split(':')[0]); } }), 0);
 }
-if (LV) { const t0 = LV.mgTyping; LV.asAdmin = () => isAdmin(); LV.sysLabel = () => FXL('nk_admin');
+if (LV) { const t0 = LV.mgTyping; LV.asAdmin = () => isAdmin(); LV.sysLabel = () => FXL('nk_admin'); LV.delLabel = () => FXL('acc_deleted');
   if (t0) LV.mgTyping = function () { const h = t0.apply(this, arguments); if (h && h.send) { const s0 = h.send; h.send = function () { if (isAdmin()) return; return s0.apply(this, arguments); }; } return h; }; }
 window.NK = { cu, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
   get S() { return S; }, get lang() { return lang; }, get stack() { return stack; } };
