@@ -4,8 +4,8 @@ u:copy_link|Bağlantıyı kopyala
 u:copied|Bağlantı kopyalandı
 u:install_menu|Yükleme penceresi çıkmadı mı? Tarayıcı menüsünü ⋮ açın ve “Uygulamayı yükle” veya “Ana ekrana ekle” seçin.
 u:prayer_note|Ümmül Kura takvimi · Medine
-u:s_housing_d|Günlük, aylık, yıllık
-u:s_transport_d|Araba, scooter, elektrikli scooter
+u:s_housing_d|Kiralık, satılık, alınacak
+u:s_transport_d|Kiralık ve satılık: araba, scooter
 u:s_ads_d|Eşya, kitap, yemek
 u:s_parcels_d|Kim uçuyor, kim gönderiyor
 u:s_help_d|Havalimanı, tercüme, işler
@@ -1473,3 +1473,24 @@ u:client_lang|Müşterinin dili
 u:pro|PRO
 u:open_maps|Haritadaki konum
 u:phone_ph|5X XXX XXXX
+c1197|Kiralık
+c1198|Satılık
+c1199|Alınacak
+c1200|İstiyorum
+c1201|Kiraya vermek
+c1202|Satın almak
+c1203|İşlem
+c1204|Aranıyor
+c1205|Bütçe
+c1206|Alan, m²
+c1207|Kilometre, km
+c1208|Ev sat
+c1209|Ev almak istiyorum
+c1210|Araç sat
+c1211|Araç almak istiyorum
+c1212|“Aranıyor” ilanı için pasaport gerekmez, fotoğraf isteğe bağlıdır. Ne aradığınızı ve bütçenizi yazın, satıcılar size yazar.
+c1213|“Aranıyor” ilanını herkes verebilir. Satıcılar ve ev sahipleri kimlik doğrulamasından geçer ✓
+c1214|Örneğin: Aziziye’de satılık 3+1 daire
+c1215|Örneğin: Harem’e yakın 2+1 daire almak istiyorum
+c1216|Örneğin: 2018 ve sonrası Toyota almak istiyorum
+c1217|Yapay zekâ ve online platform eğitimi

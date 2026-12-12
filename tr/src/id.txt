@@ -4,8 +4,8 @@ u:copy_link|Salin tautan
 u:copied|Tautan disalin
 u:install_menu|Jendela pemasangan tidak muncul? Buka menu browser ⋮ lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.
 u:prayer_note|Kalender Ummul Qura · Madinah
-u:s_housing_d|Harian, bulanan, tahunan
-u:s_transport_d|Mobil, skuter, skuter listrik
+u:s_housing_d|Sewa, jual, beli
+u:s_transport_d|Sewa dan jual: mobil, skuter
 u:s_ads_d|Barang, buku, makanan
 u:s_parcels_d|Siapa terbang, siapa titip
 u:s_help_d|Bandara, penerjemah, urusan
@@ -1473,3 +1473,24 @@ u:client_lang|Bahasa klien
 u:pro|PRO
 u:open_maps|Lokasi di peta
 u:phone_ph|5X XXX XXXX
+c1197|Sewa
+c1198|Dijual
+c1199|Ingin membeli
+c1200|Saya ingin
+c1201|Menyewakan
+c1202|Membeli
+c1203|Transaksi
+c1204|Dicari
+c1205|Anggaran
+c1206|Luas, m²
+c1207|Jarak tempuh, km
+c1208|Jual hunian
+c1209|Saya ingin membeli hunian
+c1210|Jual kendaraan
+c1211|Saya ingin membeli kendaraan
+c1212|Untuk iklan “Dicari” tidak perlu paspor, foto boleh dikosongkan. Tulis apa yang Anda cari dan anggaran Anda, penjual akan menghubungi Anda.
+c1213|Siapa pun bisa memasang “Dicari”. Penjual dan pemilik sewa lolos verifikasi identitas ✓
+c1214|Contoh: apartemen 3 kamar dijual di Al Aziziyah
+c1215|Contoh: ingin membeli apartemen 2 kamar dekat Haram
+c1216|Contoh: ingin membeli Toyota tahun 2018 ke atas
+c1217|Pelatihan AI & platform online
