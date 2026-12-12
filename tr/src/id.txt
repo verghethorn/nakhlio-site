@@ -1505,3 +1505,7 @@ c1225|Nama ini sudah dipakai di situs — silakan ubah, misalnya tambahkan nama 
 c1226|Akun dihapus
 c1227|Orang ini telah menghapus akunnya. Obrolan tetap tersimpan, tetapi Anda tidak bisa membalas lagi di sini.
 c1228|Kata sandi ini pernah bocor dan tidak aman — silakan pilih yang lain.
+c1229|Pertama, verifikasi identitas Anda
+c1230|Hanya orang terverifikasi yang bisa menjual, menyewakan hunian atau kendaraan, menawarkan jasa, atau membawa titipan. Ini melindungi semua orang dari penipuan: Anda selalu tahu ada orang sungguhan di balik setiap iklan.
+c1231|Melihat iklan, mengobrol, dan memberi barang gratis tidak perlu verifikasi dan bisa dari negara mana pun.
+c1232|Untuk menjual, menyewakan, atau menawarkan jasa, perlu verifikasi paspor: pertama kali saat berada di Arab Saudi, lalu dari negara mana pun.
