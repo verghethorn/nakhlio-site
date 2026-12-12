@@ -49,7 +49,7 @@ L.deleteAccount = async () => {
   if (r.error) { const e = new Error(r.error.message || 'del_fail'); e.code = /admin/.test(r.error.message || '') ? 'admin' : 'del_fail'; throw e; }
   try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
   await sb.auth.signOut({ scope: 'local' }).catch(() => {});
-  L.user = null; L.profile = null;
+  L.user = null; L.profile = null; L.trClear && L.trClear();
 };
 /* Sign-in codes are sent by our own server function (through Brevo). If it is not set up yet, Supabase's built-in email is used. */
 const FN = URL_ + '/functions/v1/login-code';
@@ -80,7 +80,7 @@ L.updateProfile = async (f) => { guardF(f, true); L.profile = ok(await sb.from('
 L.signInPw = async (email, password) => { const r = await sb.auth.signInWithPassword({ email, password }); ok(r); L.user = r.data.user; L.profile = await L.fetchProfile(L.user.id); return L.profile; };
 L.setPassword = async (password) => { const d = ok(await sb.auth.updateUser({ password, data: { has_pw: true } })); if (d && d.user) L.user = d.user; return true; };
 L.hasPw = () => !!(L.user && L.user.user_metadata && L.user.user_metadata.has_pw);
-L.signOut = async () => { await sb.auth.signOut(); L.user = null; L.profile = null; };
+L.signOut = async () => { await sb.auth.signOut(); L.user = null; L.profile = null; L.trClear && L.trClear(); };
 L.email = () => (L.user && L.user.email) || '';
 
 const b64ToBlob = (d) => { const [h, b] = d.split(','); const bin = atob(b); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: (h.match(/data:([^;]+)/) || [])[1] || 'image/jpeg' }); };
@@ -187,7 +187,6 @@ const sysFix = () => { const p = PC[L.SYS]; if (p) { p.name = p.mg_name = L.sysL
 L.isSys = (id) => id === L.SYS;
 L.admWait = async () => { const r = await sb.rpc('adm_wait'); return r.error ? 0 : Number(r.data || 0); };
 L.meAs = () => (L.asAdmin() ? L.SYS : L.user && L.user.id);
-L.people = async () => { const rows = ok(await sb.from('profiles_pub').select('*').order('created_at', { ascending: false }).limit(200)); rows.forEach(r => PC[r.id] = r); return rows; };
 
 /* chats */
 L.myChats = async () => {
@@ -227,7 +226,7 @@ L.onMessage = (cb) => { L.listeners.push(cb); if (chan) return; chan = sb.channe
 /* Magaam: invites, own profile, messenger */
 L.inviteInfo = async (code) => { const r = await sb.rpc('invite_info', { code }); return r.error ? null : r.data; };
 L.acceptInvite = async (code) => ok(await sb.rpc('accept_invite', { code }));
-L.mgPeople = async (q) => { let s = sb.from('profiles_pub').select('*').eq('mg_on', true).eq('banned', false); if (q) { const c = q.replace(/[%_,()@]/g, '').trim(); s = s.or(`mg_name.ilike.%${c}%,name.ilike.%${c}%,mg_handle.ilike.%${c}%` + (/^[a-z0-9]{6,12}$/i.test(c) ? `,invite_code.eq.${c.toLowerCase()}` : '')); } const rows = ok(await s.order('created_at', { ascending: false }).limit(60)); rows.forEach(r => PC[r.id] = r); return rows; };
+L.mgPeople = async (q) => { /* v107: no open people search — only an exact @handle */ const c = String(q || '').replace(/^@/, '').trim().toLowerCase(); if (!/^[a-z0-9_.]{3,24}$/.test(c)) return []; const rows = ok(await sb.from('profiles_pub').select('*').eq('mg_on', true).eq('banned', false).eq('mg_handle', c).limit(1)); rows.forEach(r => PC[r.id] = r); return rows; };
 L.mgInbox = async () => { const rows = ok(await sb.rpc(L.asAdmin() ? 'adm_mg_inbox' : 'mg_inbox')); await L.prof(rows.map(r => r.other)); return rows; };
 L.mgChat = async (other) => { if (L.asAdmin()) return ok(await sb.rpc('adm_mg_chat', { other })); const me = L.user.id;
   const rows = ok(await sb.from('mg_chats').select('*').or(`and(user1.eq.${me},user2.eq.${other}),and(user1.eq.${other},user2.eq.${me})`));
@@ -356,38 +355,19 @@ L.deleteComment = async (id) => ok(await sb.from('mg_comments').delete().eq('id'
 L.setFlag = async (uid, f) => { const r = ok(await sb.from('profiles').update(f).eq('id', uid).select().single()); PC[uid] = r; return r; };
 L.warn = async (uid, text, lang) => { const c = await L.supportChatFor(uid); return L.send(c.id, text, lang); };
 
-/* translation (MyMemory, free) */
+/* translation: Supabase function `translate` (Gemini) only */
 const TC = (() => { try { return JSON.parse(localStorage.getItem('nakhlio_tr') || '{}'); } catch (e) { return {}; } })();
+L.trClear = () => { Object.keys(TC).forEach(k => delete TC[k]); try { localStorage.removeItem('nakhlio_tr'); } catch (e) {} };
 L.translate = async (text, from, to) => {
   if (!text || !from || !to || from === to) return null;
   const k = from + '|' + to + '|' + text; if (TC[k]) return TC[k];
   try { const tok = ((await sb.auth.getSession()).data.session || {}).access_token; const r = await fetch(URL_ + '/functions/v1/translate', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json', apikey: KEY }, tok ? { authorization: 'Bearer ' + tok } : {}), body: JSON.stringify({ text, from, to }) });
     const j = await r.json(); if (j && j.text) { TC[k] = j.text; try { localStorage.setItem('nakhlio_tr', JSON.stringify(TC)); } catch (e) {} return j.text; } } catch (e) {}
-  // v101: the free translator refuses bursts (429) when a chat opens with many messages: one request at a time, retry after a pause
-  const out = await new Promise(res => { MMQ.push({ text, from, to, res }); mmRun(); });
-  if (out) { TC[k] = out; try { localStorage.setItem('nakhlio_tr', JSON.stringify(TC)); } catch (e) {} return out; }
-  return null;
-};
-// newest first: a message that just arrived is translated before older ones in the same chat
-const MMQ = []; let mmBusy = false;
-const mmRun = async () => { if (mmBusy) return; mmBusy = true; while (MMQ.length) { const x = MMQ.pop(); x.res(await mmOnce(x.text, x.from, x.to)); } mmBusy = false; };
-const mmOnce = async (text, from, to) => {
-  for (let i = 0; i < 4; i++) {
-    try {
-      const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 480)) + '&langpair=' + from + '|' + to);
-      if (r.status === 429 || r.status >= 500) { await new Promise(z => setTimeout(z, 800 * (i + 1))); continue; }
-      const j = await r.json(); const out = j && j.responseData && j.responseData.translatedText;
-      if (/^MYMEMORY WARNING/i.test(String(out || ''))) return null; // daily free limit of this device is used up
-      if (out && j.responseStatus === 200) return out;
-      if (j && (j.responseStatus === 429 || /QUOTA|TOO MANY/i.test(String(j.responseDetails || '')))) { await new Promise(z => setTimeout(z, 800 * (i + 1))); continue; }
-      return null;
-    } catch (e) { await new Promise(z => setTimeout(z, 500)); }
-  }
-  return null;
+  return null; // v107: translation only through our Gemini function, no third-party fallback
 };
 
 /* community: Majlis/family, classifieds, parcels, rooms, events */
-L.byName = (n) => Object.values(PC).find(p => p.name === n) || null;
+L.byName = (n) => (typeof n === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(n) ? PC[n] || null : Object.values(PC).find(p => p.name === n) || null);
 L.forum = async () => { const rows = ok(await sb.from('forum_posts').select('*').order('created_at', { ascending: false }).limit(500)); await L.prof(rows.map(r => r.author)); return rows; };
 L.forumPost = async (topic, kind, body, lang) => (guard(body, true), ok(await sb.from('forum_posts').insert({ author: L.user.id, topic, kind, body, lang: L.detectLang(body, lang) }).select().single()));
 L.items = async () => { const rows = ok(await sb.from('items').select('*').order('created_at', { ascending: false }).limit(300)); await L.prof(rows.map(r => r.author)); return rows; };

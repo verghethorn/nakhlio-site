@@ -191,7 +191,7 @@ u:langs_spoken|Bahasa
 u:event_org|Penyelenggara
 u:auto_tr|Diterjemahkan otomatis
 u:reg_title|Buat profil Anda
-u:reg_sub|Satu menit, tanpa kata sandi. Nomor dan email Anda tidak pernah ditampilkan ke orang lain.
+u:reg_sub|Satu menit. Email Anda tidak pernah ditampilkan ke orang lain.
 u:step|Langkah
 u:of|dari
 u:phone_l|Nomor telepon

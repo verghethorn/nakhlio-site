@@ -191,7 +191,7 @@ u:langs_spoken|Bahasa
 u:event_org|Penganjur
 u:auto_tr|Diterjemah secara automatik
 u:reg_title|Cipta profil anda
-u:reg_sub|Seminit sahaja, tanpa kata laluan. Nombor dan e-mel anda tidak pernah ditunjukkan kepada orang lain.
+u:reg_sub|Seminit sahaja. E-mel anda tidak pernah ditunjukkan kepada orang lain.
 u:step|Langkah
 u:of|daripada
 u:phone_l|Nombor telefon

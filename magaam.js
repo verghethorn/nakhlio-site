@@ -1064,7 +1064,7 @@ if (LV) {
       case 'mgprod': go('mgprod', { id: v }); return true;
       case 'mgshop': go('mgshop', { id: v }); return true;
       case 'mgsearchgo': { const i = document.getElementById('mgsq'); SQ = i ? i.value : ''; if (cur().v === 'mgsearch') render(); else go('mgsearch'); return true; }
-      case 'mgopenshop': shopSheet(); return true;
+      case 'mgopenshop': if (!(LV.profile || {}).shop_on && NK.vfOk && !NK.vfOk()) { NK.needVerified(() => shopSheet(), 'shop'); return true; } shopSheet(); return true;
       case 'mgnewprod': prodSheet(); return true;
       case 'mgsell': if (myShop()) prodSheet(); else shopSheet(); return true;
       case 'mgpedit': prodSheet(PRODS[v]); return true;

@@ -191,7 +191,7 @@ u:langs_spoken|Konuştuğu diller
 u:event_org|Düzenleyen
 u:auto_tr|Otomatik çeviri
 u:reg_title|Profilinizi oluşturun
-u:reg_sub|Bir dakika, şifre yok. Telefonunuz ve e-postanız başkalarına asla gösterilmez.
+u:reg_sub|Bir dakika. E-postanız asla başkalarına gösterilmez.
 u:step|Adım
 u:of|/
 u:phone_l|Telefon numarası

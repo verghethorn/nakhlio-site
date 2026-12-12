@@ -191,7 +191,7 @@ u:langs_spoken|Parle
 u:event_org|Organisateur
 u:auto_tr|Traduit automatiquement
 u:reg_title|Créez votre profil
-u:reg_sub|Une minute, sans mot de passe. Votre téléphone et votre e-mail ne sont jamais montrés aux autres.
+u:reg_sub|Une minute. Votre e-mail n’est jamais montré aux autres.
 u:step|Étape
 u:of|sur
 u:phone_l|Numéro de téléphone
