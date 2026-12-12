@@ -215,12 +215,6 @@ L.supportChatFor = async (userId) => {
   if (!c) c = ok(await sb.from('chats').insert({ kind: 'support', user1: userId, user2: null, topic: '' }).select().single());
   return c;
 };
-L.dmChat = async (other) => {
-  const me = L.user.id;
-  const rows = ok(await sb.from('chats').select('*').eq('kind', 'dm').or(`and(user1.eq.${me},user2.eq.${other}),and(user1.eq.${other},user2.eq.${me})`));
-  if (rows[0]) return rows[0];
-  return ok(await sb.from('chats').insert({ kind: 'dm', user1: me, user2: other }).select().single());
-};
 L.chat = async (id) => ok(await sb.from('chats').select('*').eq('id', id).maybeSingle());
 L.messages = async (chatId) => ok(await sb.from('messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: true }).limit(500));
 L.send = async (chatId, body, lang) => (guard(body, false), L.asAdmin()) ? ok(await sb.rpc('adm_send', { p_chat: chatId, p_body: body, p_lang: L.detectLang(body, lang) })) : ok(await sb.from('messages').insert({ chat_id: chatId, sender: L.user.id, body, lang: L.detectLang(body, lang) }).select().single());
@@ -404,12 +398,6 @@ L.events = async () => { const rows = ok(await sb.from('events').select('*, even
 L.addEvent = async (f) => (guardF(f, true), ok(await sb.from('events').insert(Object.assign({ author: L.user.id }, f)).select().single()));
 L.delEvent = async (id) => ok(await sb.from('events').delete().eq('id', id));
 L.going = async (id, on) => { if (on) await sb.from('event_going').insert({ event_id: id, user_id: L.user.id }); else await sb.from('event_going').delete().eq('event_id', id).eq('user_id', L.user.id); };
-L.itemChat = async (itemId, other) => {
-  const me = L.user.id;
-  const rows = ok(await sb.from('chats').select('*').eq('kind', 'dm').or(`and(user1.eq.${me},user2.eq.${other}),and(user1.eq.${other},user2.eq.${me})`));
-  if (rows[0]) return rows[0];
-  return ok(await sb.from('chats').insert({ kind: 'dm', user1: me, user2: other, topic: 'item:' + itemId }).select().single());
-};
 let rchan = null; L.roomListeners = [];
 L.onRoom = (cb) => { L.roomListeners.push(cb); if (rchan) return; rchan = sb.channel('rooms').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_messages' }, (p) => L.roomListeners.forEach(f => { try { f(p.new); } catch (e) {} })).subscribe(); };
 
