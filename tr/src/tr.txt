@@ -1505,3 +1505,7 @@ c1225|Bu isim sitede zaten kullanılıyor — lütfen değiştirin, örneğin so
 c1226|Hesap silindi
 c1227|Bu kişi hesabını sildi. Sohbet duruyor, ancak artık buraya yanıt veremezsiniz.
 c1228|Bu şifre veri sızıntılarında görüldü ve güvenli değil — lütfen başka bir şifre seçin.
+c1229|Önce kimliğinizi doğrulayın
+c1230|Satış yapmak, konut veya araç kiralamak, hizmet sunmak ve emanet taşımak yalnızca doğrulanmış kişilere açıktır. Böylece herkesi dolandırıcılıktan koruyoruz: her ilanın arkasında gerçek bir kişi olduğunu bilirsiniz.
+c1231|İlanlara bakmak, sohbet etmek ve eşya bağışlamak doğrulama gerektirmez, her ülkeden yapılabilir.
+c1232|Satmak, kiraya vermek veya hizmet sunmak için pasaport doğrulaması gerekir: ilk kez Suudi Arabistan’dayken, sonra her ülkeden.

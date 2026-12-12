@@ -1505,3 +1505,7 @@ c1225|Ce nom est déjà pris sur le site — modifiez-le, par exemple en ajoutan
 c1226|Compte supprimé
 c1227|Cette personne a supprimé son compte. La conversation est conservée, mais vous ne pouvez plus y répondre.
 c1228|Ce mot de passe figure dans des fuites de données et n’est pas sûr — choisissez-en un autre.
+c1229|D’abord, confirmez votre identité
+c1230|Seules les personnes vérifiées peuvent vendre, louer un logement ou un véhicule, proposer des services ou transporter des colis. Cela protège tout le monde contre les arnaques : vous savez toujours qu’une vraie personne se trouve derrière chaque annonce.
+c1231|Consulter les annonces, discuter et donner des objets ne demandent aucune vérification, depuis n’importe quel pays.
+c1232|Pour vendre, louer ou proposer des services, une vérification du passeport est nécessaire : la première fois depuis l’Arabie saoudite, ensuite depuis n’importe quel pays.

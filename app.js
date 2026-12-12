@@ -384,12 +384,13 @@ const cdTxt = (left) => { const h = Math.floor(left / 60), m = Math.floor(left %
 const X3 = (ru, en, ar) => ({ ru, en, ar });
 const LX = {
   // v106: compact passport-check sheet: the first listing only from Saudi Arabia, then from anywhere
-  vf2_t: X3('Чтобы продавать, подтвердите личность', 'To sell, confirm your identity', 'للبيع، أكّد هويتك'),
+  vf2_t: X3('Сначала подтвердите личность', 'First, confirm your identity', 'أولاً، أكّد هويتك'),
   vf2_1: X3('Первое объявление — только находясь в Саудовской Аравии', 'Your first listing only while you are in Saudi Arabia', 'أول إعلان فقط وأنت داخل السعودية'),
   vf2_2: X3('Потом — из любой страны', 'After that, from any country', 'بعدها من أي بلد'),
   vf2_3: X3('Фото лица и паспорт или икама, проверка до 48 часов', 'A face photo and your passport or iqama, checked within 48 hours', 'صورة للوجه والجواز أو الإقامة، نتحقق خلال 48 ساعة'),
-  vf2_free: X3('Смотреть объявления, писать в чатах и публиковать «Куплю» можно без проверки, из любой страны.', 'Browsing, chatting and “Wanted” posts need no check and work from any country.', 'التصفح والدردشة وإعلانات «مطلوب» لا تحتاج تحققاً ومتاحة من أي بلد.'),
-  vf2_inline: X3('Чтобы продать или сдать, нужна проверка паспорта: первый раз — находясь в Саудовской Аравии, потом из любой страны.', 'To sell or rent out, you need a passport check: the first time while in Saudi Arabia, then from any country.', 'للبيع أو التأجير يلزم التحقق من الجواز: أول مرة وأنت داخل السعودية، ثم من أي بلد.'),
+  vf2_free: X3('Смотреть объявления, писать в чатах и отдавать вещи даром можно без проверки, из любой страны.', 'Browsing, chatting and giving things away for free need no check and work from any country.', 'التصفح والدردشة وإهداء الأغراض مجاناً لا تحتاج تحققاً ومتاحة من أي بلد.'),
+  vf2_inline: X3('Чтобы продавать, сдавать или предлагать услуги, нужна проверка паспорта: первый раз — находясь в Саудовской Аравии, потом из любой страны.', 'To sell, rent out or offer services, you need a passport check: the first time while in Saudi Arabia, then from any country.', 'للبيع أو التأجير أو تقديم الخدمات يلزم التحقق من الجواز: أول مرة وأنت داخل السعودية، ثم من أي بلد.'),
+  vf2_why: X3('Продавать, сдавать жильё и транспорт, предлагать услуги и брать посылки могут только проверенные люди. Так мы защищаем всех от обмана: каждый знает, что за объявлением стоит реальный человек.', 'Only verified people can sell, rent out homes or vehicles, offer services or carry parcels. This protects everyone from fraud: you always know a real person stands behind a listing.', 'البيع وتأجير السكن والمركبات وتقديم الخدمات ونقل الطرود متاحة فقط للأشخاص الموثَّقين. هكذا نحمي الجميع من الاحتيال: تعرف دائماً أن وراء كل إعلان شخصاً حقيقياً.'),
   geo2_no: X3('Первое объявление можно выставить, только находясь в Саудовской Аравии. Потом — из любой страны. Смотреть, писать в чатах и «Куплю» можно отовсюду.', 'You can post your first listing only while you are in Saudi Arabia. After that, from any country. Browsing, chatting and “Wanted” posts work from anywhere.', 'يمكنك نشر أول إعلان فقط وأنت داخل السعودية، وبعدها من أي بلد. التصفح والدردشة وإعلانات «مطلوب» متاحة من أي مكان.'),
   // v105: sale and purchase in housing and transport
   tab_rent: X3('Аренда', 'Rent', 'إيجار'), tab_sale: X3('Продажа', 'For sale', 'للبيع'), tab_buy: X3('Покупка', 'Wanted to buy', 'مطلوب للشراء'),
@@ -597,7 +598,7 @@ function liveHousing(p) {
     ${dealSeg(deal)}${deal === 'rent' ? `<div class="seg" style="margin-top:10px">${['daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${XL(x)}</button>`).join('')}</div>` : ''}
     <div class="chips hscroll-chips">${HTF.map(k => `<button class="chip ${k === ht ? 'on' : ''}" data-act="adf" data-v="ht:${k}">${k === 'all' ? t('all') : esc(htLabel(k))}</button>`).join('')}</div>
     ${fBar(c, 'housing')}<div class="count">${cntN(items.length)}</div>${lstList(items, 'housing', deal)}
-    <button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="housing" data-id="${deal}">${ic('plus')}${XL(postKey('housing', deal))}</button>${resBanner(deal)}</div>` };
+    ${items.length ? `<button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="housing" data-id="${deal}">${ic('plus')}${XL(postKey('housing', deal))}</button>` : ''}${resBanner(deal)}</div>` };
 }
 function liveTransport(p) {
   const c = cur(); const deal = DEALS.includes(p.deal) ? p.deal : 'rent', kind = p.kind || 'all', term = p.term || 'all';
@@ -612,7 +613,7 @@ function liveTransport(p) {
     <div class="chips hscroll-chips" style="padding-top:2px;margin-top:10px"><button class="chip ${kind === 'all' ? 'on' : ''}" data-act="kind" data-v="all">${t('all')}</button>${VK.map(([k, i, lb]) => `<button class="chip ${k === kind ? 'on' : ''}" data-act="kind" data-v="${k}">${ic(i)}${XL(lb)}</button>`).join('')}</div>
     ${deal === 'rent' ? `<div class="seg" style="margin-top:10px">${['all', 'daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${x === 'all' ? t('all') : t(x)}</button>`).join('')}</div>` : ''}
     ${fBar(c, 'transport')}<div class="count">${cntN(items.length)}</div>${lstList(items, 'transport', deal)}
-    <button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="transport" data-id="${deal}">${ic('plus')}${XL(postKey('transport', deal))}</button>${resBanner(deal)}</div>` };
+    ${items.length ? `<button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="transport" data-id="${deal}">${ic('plus')}${XL(postKey('transport', deal))}</button>` : ''}${resBanner(deal)}</div>` };
 }
 function liveAds(p) {
   const all = LST.ads.filter(x => !x.hidden); const cnt = (k) => all.filter(x => x.cat === k).length;
@@ -687,7 +688,7 @@ async function needVerified(then, purpose) {
   const pr = LV.profile || {}; if (pr.verified || pr.is_admin || pr.is_owner) return then();
   const last = await LV.verifyMine().catch(() => null);
   if (last && last.status === 'pending') { sheet(`<h3>${small('shield')} ${XL('need_vf_t')}</h3><p style="line-height:1.55">${XL('vf_wait')}</p><button class="btn green full" data-close>${t('understood')}</button>`); return; }
-  const w = sheet(`<h3>${small('shield')} ${XL('vf2_t')}</h3><ul class="vf2">${['vf2_1', 'vf2_2', 'vf2_3'].map((k, n) => `<li><i>${ic(['pin', 'globe', 'idcard'][n])}</i><span>${XL(k)}</span></li>`).join('')}</ul><p class="note" style="margin:0 0 14px">${XL('vf2_free')}</p><button class="btn green full" id="nvgo">${small('check')}${XL('need_vf_go')}</button><button class="btn soft full" style="margin-top:8px" data-close>${t('later')}</button>`);
+  const w = sheet(`<h3>${small('shield')} ${XL('vf2_t')}</h3><p style="line-height:1.55;margin:0 0 12px">${XL('vf2_why')}</p><ul class="vf2">${['vf2_1', 'vf2_2', 'vf2_3'].map((k, n) => `<li><i>${ic(['pin', 'globe', 'idcard'][n])}</i><span>${XL(k)}</span></li>`).join('')}</ul><p class="note" style="margin:0 0 14px">${XL('vf2_free')}</p><button class="btn green full" id="nvgo">${small('check')}${XL('need_vf_go')}</button><button class="btn soft full" style="margin-top:8px" data-close>${t('later')}</button>`);
   w.querySelector('#nvgo').onclick = () => { w.remove(); verifySheet(false, purpose); };
 }
 function lstSheet(sec, pre) {
