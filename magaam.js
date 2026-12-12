@@ -431,7 +431,7 @@ window.MGACT = (a, v, el) => {
   const g = st();
   switch (a) {
     case 'mggo': if (NK.stack.length && NK.stack[NK.stack.length - 1].v === v) return true; if (ROOTS.includes(v)) { NK.stack.length = 1; NK.stack[0] = { v }; } else NK.stack.push({ v }); render(true); return true;
-    case 'mgp': if (v === '@me') { go('mgme'); return true; } go('mgp', { id: v }); return true;
+    case 'mgp': if (v === '@me') { go('mgme'); return true; } if (LV.isSys && LV.isSys(v)) return true; go('mgp', { id: v }); return true;
     case 'mgpost': go('mgpost', { id: v }); return true;
     case 'mglike': g.likes[v] = !g.likes[v]; save(); render(); return true;
     case 'mgdbl': { const now = Date.now(); if (el._t && now - el._t < 320) { g.likes[v] = true; save(); el.classList.add('pop'); setTimeout(render, 450); } el._t = now; return true; }
@@ -461,7 +461,7 @@ if (LV) {
   const av = (uid, sz) => { const ph = mphoto(uid); return `<span class="mgav ${sz || ''}">${ph ? `<span class="av" style="background:${cu(ph)} center/cover"></span>` : liveAv(uid)}</span>`; };
   window.__mgMeAv = () => av(meId(), 'xs');
   const vm = (uid) => uid === LV.SYS ? `<span class="vmk" title="Nakhlio">${small('shield')}</span>` : prof(uid).verified ? vmark(window.VERIFIED[0]) : ''; // the shield only on the real system Administrator
-  const link = (uid, inner) => `<button class="pbtn" data-act="mgp" data-v="${uid}">${inner}</button>`;
+  const link = (uid, inner) => LV.isSys && LV.isSys(uid) ? `<span class="pbtn">${inner}</span>` : `<button class="pbtn" data-act="mgp" data-v="${uid}">${inner}</button>`; /* v108: no page for the Administrator or a deleted account */
   const TRC = {};
   const ORIG = {};
   const langName = (c) => { try { const n = new Intl.DisplayNames([NK.lang || 'en'], { type: 'language' }).of(c); if (n && n !== c) return n.charAt(0).toLocaleUpperCase(NK.lang) + n.slice(1); } catch (e) {} return ((window.LANGS || []).find(l => l.code === c) || {}).name || c; };
@@ -720,7 +720,7 @@ if (LV) {
         let pr; if (LV.profile) pr = await LV.updateProfile(Object.assign({ mg_on: true, mg_name: nm.trim(), mg_bio: bio }, url ? { mg_avatar: url } : {}));
         else pr = await LV.createProfile({ name: nm.trim(), mg_on: true, mg_name: nm.trim(), mg_bio: bio, origin: 'magaam', ui_lang: NK.lang, photo_url: url, mg_avatar: url });
         MR.photo = null; MR.err = ''; NK.applyLive(pr); save(); NK.stack.length = 1; NK.stack[0] = { v: 'mg' }; render(true); }
-      catch (e) { console.warn(e); MR.err = L(window.FX.send_fail); el.disabled = false; render(); } return; }
+      catch (e) { console.warn(e); MR.err = L(window.FX[/name_taken/.test((e && e.message) || '') ? 'name_taken' : 'send_fail']); el.disabled = false; render(); } return; }
   };
   /* ===== Explore: search people + everyone's posts and reels ===== */
   const EXQ = { q: '', n: 30 };
@@ -1064,7 +1064,7 @@ if (LV) {
       case 'mgprod': go('mgprod', { id: v }); return true;
       case 'mgshop': go('mgshop', { id: v }); return true;
       case 'mgsearchgo': { const i = document.getElementById('mgsq'); SQ = i ? i.value : ''; if (cur().v === 'mgsearch') render(); else go('mgsearch'); return true; }
-      case 'mgopenshop': shopSheet(); return true;
+      case 'mgopenshop': if (!(LV.profile || {}).shop_on && NK.vfOk && !NK.vfOk()) { NK.needVerified(() => shopSheet(), 'shop'); return true; } shopSheet(); return true;
       case 'mgnewprod': prodSheet(); return true;
       case 'mgsell': if (myShop()) prodSheet(); else shopSheet(); return true;
       case 'mgpedit': prodSheet(PRODS[v]); return true;
@@ -1793,5 +1793,11 @@ if (LV) {
     b.innerHTML = ic('users') + '<span>' + esc(M22('contacts')) + '</span>'; chats.after(b);
     if (['mgcts', 'mgreqs', 'mglink'].includes(c && c.v)) chats.classList.remove('on'); }; }
 }
+/* v108: the Administrator and a deleted account have no profile page or shop at all */
+{ const P108 = V.mgp, S108 = V.mgshop; const none = () => ({ html: `<div class="mg"><header class="mgctop"><button class="mgic" data-act="mgchatback" aria-label="${t('back')}">${ic('back', 'flip')}</button></header></div>` });
+  V.mgp = (p) => p && LV.isSys && LV.isSys(p.id) ? none() : P108(p); if (S108) V.mgshop = (p) => p && LV.isSys && LV.isSys(p.id) ? none() : S108(p); }
+/* v108: the other person deleted their account — the chat stays readable, writing is off */
+{ const C108 = V.mgchat; V.mgchat = (p) => { const r = C108(p); if (!r || !r.html || !p || p.u !== LV.DEL) return r;
+  r.html = r.html.replace('<div class="mg mgchatv"', '<div class="mg mgchatv mgdel"').replace('<div class="mgcomp">', '<div class="mgdelnote">' + small('info') + '<span>' + esc(L(window.FX.acc_deleted_note)) + '</span></div><div class="mgcomp">'); return r; }; }
 try { if (document.querySelector('#root .app')) render(); } catch (e) {}
 })();

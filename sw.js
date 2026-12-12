@@ -1,5 +1,5 @@
-const CACHE = 'nakhlio-v105';
-const V = 'v=105';
+const CACHE = 'nakhlio-v108';
+const V = 'v=108';
 const B = '/';
 const HOME = new URL('./', self.registration.scope).href;
 const CORE = [HOME, B + 'index.html', B + 'app.js?' + V, B + 'data.js?' + V, B + 'community.js?' + V, B + 'services.js?' + V, B + 'mgdata.js?' + V, B + 'magaam.js?' + V, B + 'live.js?' + V, B + 'vendor/supabase-2.118.0.js', B + 'i18n.js?' + V, B + 'help.js?' + V, B + 'guard.js?' + V, B + 'native.js?' + V, B + 'icon-192.png', B + 'boot.js?' + V, B + 'vendor/qrcode-1.0.0.min.js'];
@@ -10,6 +10,12 @@ self.addEventListener('fetch', e => {
   if (e.request.headers.has('range') || /\.(mp4|mov|webm)$/i.test(new URL(e.request.url).pathname)) return;
   const put = (r) => { if (r && r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)).catch(() => {}); } return r; };
   const nav = e.request.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(e.request.url).pathname);
+  const home = /^\/(index\.html)?$/.test(new URL(e.request.url).pathname);
+  if (nav && !home) {
+    // v107: articles and section pages: network first, then this same page from cache; never the app shell
+    e.respondWith(fetch(e.request).then(put).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || Response.error())));
+    return;
+  }
   if (nav) {
     // page: try the network for up to 1 s (to get new versions), otherwise open instantly from cache
     e.respondWith(new Promise(res => {

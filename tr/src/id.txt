@@ -191,7 +191,7 @@ u:langs_spoken|Bahasa
 u:event_org|Penyelenggara
 u:auto_tr|Diterjemahkan otomatis
 u:reg_title|Buat profil Anda
-u:reg_sub|Satu menit, tanpa kata sandi. Nomor dan email Anda tidak pernah ditampilkan ke orang lain.
+u:reg_sub|Satu menit. Email Anda tidak pernah ditampilkan ke orang lain.
 u:step|Langkah
 u:of|dari
 u:phone_l|Nomor telepon
@@ -1494,3 +1494,14 @@ c1214|Contoh: apartemen 3 kamar dijual di Al Aziziyah
 c1215|Contoh: ingin membeli apartemen 2 kamar dekat Haram
 c1216|Contoh: ingin membeli Toyota tahun 2018 ke atas
 c1217|Pelatihan AI & platform online
+c1218|Untuk menjual, verifikasi identitas Anda
+c1219|Iklan pertama hanya saat Anda berada di Arab Saudi
+c1220|Setelah itu, dari negara mana pun
+c1221|Foto wajah dan paspor atau iqama, diperiksa dalam 48 jam
+c1222|Melihat, mengobrol, dan iklan “Dicari” tanpa verifikasi, dari negara mana pun.
+c1223|Untuk menjual atau menyewakan perlu verifikasi paspor: pertama kali saat di Arab Saudi, lalu dari negara mana pun.
+c1224|Iklan pertama hanya bisa dipasang saat berada di Arab Saudi. Setelah itu, dari negara mana pun. Melihat, mengobrol, dan “Dicari” bisa dari mana saja.
+c1225|Nama ini sudah dipakai di situs — silakan ubah, misalnya tambahkan nama keluarga.
+c1226|Akun dihapus
+c1227|Orang ini telah menghapus akunnya. Obrolan tetap tersimpan, tetapi Anda tidak bisa membalas lagi di sini.
+c1228|Kata sandi ini pernah bocor dan tidak aman — silakan pilih yang lain.
