@@ -528,7 +528,7 @@ const lstAll = () => LST.housing.concat(LST.transport, LST.services, LST.ads);
 const htKey = (x) => { const h = (x.d && x.d.htype) || 'apt'; if (h === 'studio') return 'studio'; if (h === 'room' || h === 'bed') return 'room'; if (h === 'villa') return 'villa'; const r = +(x.d && x.d.rooms) || 1; return r >= 3 ? '3' : r === 2 ? '2' : '1'; };
 const htLabel = (k) => (k === 'studio' ? XL('h_studio') : k === 'room' ? XL('h_room') : k === 'villa' ? XL('h_villa') : XL('ht_' + k));
 const HTF = ['all', 'studio', '1', '2', '3', 'room', 'villa'];
-const DEALS = ['rent', 'sale', 'buy'];
+const DEALS = ['rent', 'sale']; // v109: «Хочу купить» removed by the owner
 const dealOf = (x) => (x.term === 'sale' || x.term === 'buy' ? x.term : 'rent');
 const isSB = (x) => (x.section === 'housing' || x.section === 'transport') && dealOf(x) !== 'rent';
 const dealTag = (x) => (isSB(x) ? `<span class="chip-on-photo deal ${dealOf(x)}">${XL('tag_' + dealOf(x))}</span>` : '');
