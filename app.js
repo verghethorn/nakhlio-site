@@ -514,7 +514,7 @@ const ADK = [['moving', 'box', X3('Распродажа при отъезде', 
   ['home', 'kitchen', X3('Для дома и кухни', 'Home & kitchen', 'للمنزل والمطبخ')], ['kids', 'family', X3('Детские вещи', 'Kids & baby', 'مستلزمات الأطفال')],
   ['clothes', 'tag', X3('Одежда и абайи', 'Clothes & abayas', 'ملابس وعبايات')], ['books', 'book', X3('Книги и учёба', 'Books & study', 'كتب ودراسة')],
   ['sport', 'dumbbell', X3('Спорт и отдых', 'Sport & leisure', 'رياضة وترفيه')], ['auto', 'gear', X3('Автозапчасти и аксессуары', 'Car parts & accessories', 'قطع غيار وإكسسوارات')],
-  ['free', 'heart', X3('Отдам даром', 'Free to give away', 'للإهداء مجاناً')], ['wanted', 'search', X3('Куплю / ищу', 'Wanted', 'مطلوب للشراء')],
+  ['free', 'heart', X3('Отдам даром', 'Free to give away', 'للإهداء مجاناً')],
   ['other', 'dots', X3('Другое', 'Other', 'أخرى')]];
 const adK = (k) => ADK.find(x => x[0] === k) || ADK[ADK.length - 1];
 const COND = { new: X3('Новое', 'New', 'جديد'), likenew: X3('Как новое', 'Like new', 'شبه جديد'), used: X3('Б/у', 'Used', 'مستعمل') };
@@ -528,7 +528,7 @@ const lstAll = () => LST.housing.concat(LST.transport, LST.services, LST.ads);
 const htKey = (x) => { const h = (x.d && x.d.htype) || 'apt'; if (h === 'studio') return 'studio'; if (h === 'room' || h === 'bed') return 'room'; if (h === 'villa') return 'villa'; const r = +(x.d && x.d.rooms) || 1; return r >= 3 ? '3' : r === 2 ? '2' : '1'; };
 const htLabel = (k) => (k === 'studio' ? XL('h_studio') : k === 'room' ? XL('h_room') : k === 'villa' ? XL('h_villa') : XL('ht_' + k));
 const HTF = ['all', 'studio', '1', '2', '3', 'room', 'villa'];
-const DEALS = ['rent', 'sale', 'buy'];
+const DEALS = ['rent', 'sale']; // v109: «Хочу купить» removed by the owner
 const dealOf = (x) => (x.term === 'sale' || x.term === 'buy' ? x.term : 'rent');
 const isSB = (x) => (x.section === 'housing' || x.section === 'transport') && dealOf(x) !== 'rent';
 const dealTag = (x) => (isSB(x) ? `<span class="chip-on-photo deal ${dealOf(x)}">${XL('tag_' + dealOf(x))}</span>` : '');
@@ -679,7 +679,7 @@ V.lst = (p) => {
 };
 /* passport check only for people who earn here: selling, renting out, services, carrying parcels.
    Chats, discussions, "give away for free" and "wanted" ads need no passport (owner, 07.12). */
-const VF_FREE_ADS = ['free', 'wanted'];
+const VF_FREE_ADS = ['free']; // v109: «Куплю / ищу» removed by the owner
 const vfOk = () => { const pr = (LV && LV.profile) || {}; return !!(pr.verified || pr.is_admin || pr.is_owner); };
 function adsNew(pre) { if (!LV || !LV.user) return authSheet(); lstSheet('ads', pre); }
 async function needVerified(then, purpose) {
