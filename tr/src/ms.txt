@@ -1505,3 +1505,7 @@ c1225|Nama ini sudah digunakan di laman — sila tukar, contohnya tambah nama ke
 c1226|Akaun dipadam
 c1227|Orang ini telah memadam akaunnya. Sembang disimpan, tetapi anda tidak boleh membalas di sini lagi.
 c1228|Kata laluan ini pernah bocor dan tidak selamat — sila pilih yang lain.
+c1229|Pertama, sahkan identiti anda
+c1230|Hanya orang yang disahkan boleh menjual, menyewakan kediaman atau kenderaan, menawarkan perkhidmatan atau membawa bungkusan. Ini melindungi semua orang daripada penipuan: anda sentiasa tahu ada orang sebenar di sebalik setiap iklan.
+c1231|Melihat iklan, berbual dan memberi barang percuma tidak perlu pengesahan dan boleh dari mana-mana negara.
+c1232|Untuk menjual, menyewakan atau menawarkan perkhidmatan, pengesahan pasport diperlukan: kali pertama semasa di Arab Saudi, kemudian dari mana-mana negara.
