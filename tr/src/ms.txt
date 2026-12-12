@@ -1494,3 +1494,10 @@ c1214|Contoh: pangsapuri 3 bilik untuk dijual di Al Aziziyah
 c1215|Contoh: ingin membeli pangsapuri 2 bilik berhampiran Haram
 c1216|Contoh: ingin membeli Toyota 2018 ke atas
 c1217|Latihan AI & platform dalam talian
+c1218|Untuk menjual, sahkan identiti anda
+c1219|Iklan pertama hanya semasa anda berada di Arab Saudi
+c1220|Selepas itu, dari mana-mana negara
+c1221|Gambar wajah dan pasport atau iqama, disemak dalam 48 jam
+c1222|Melihat, bersembang dan iklan “Dicari” tanpa pengesahan, dari mana-mana negara.
+c1223|Untuk menjual atau menyewakan perlu pengesahan pasport: kali pertama semasa di Arab Saudi, kemudian dari mana-mana negara.
+c1224|Iklan pertama hanya boleh disiarkan semasa berada di Arab Saudi. Selepas itu, dari mana-mana negara. Melihat, bersembang dan “Dicari” boleh dari mana-mana.

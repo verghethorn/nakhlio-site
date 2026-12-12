@@ -1494,3 +1494,10 @@ c1214|Örneğin: Aziziye’de satılık 3+1 daire
 c1215|Örneğin: Harem’e yakın 2+1 daire almak istiyorum
 c1216|Örneğin: 2018 ve sonrası Toyota almak istiyorum
 c1217|Yapay zekâ ve online platform eğitimi
+c1218|Satış için kimliğinizi doğrulayın
+c1219|İlk ilan yalnızca Suudi Arabistan’dayken
+c1220|Sonrasında her ülkeden
+c1221|Yüz fotoğrafı ve pasaport ya da ikame, 48 saat içinde kontrol
+c1222|Göz atmak, sohbet ve “Aranıyor” ilanları doğrulama gerektirmez, her ülkeden çalışır.
+c1223|Satmak veya kiraya vermek için pasaport doğrulaması gerekir: ilk kez Suudi Arabistan’dayken, sonra her ülkeden.
+c1224|İlk ilanınızı yalnızca Suudi Arabistan’dayken verebilirsiniz. Sonrasında her ülkeden. Göz atmak, sohbet ve “Aranıyor” her yerden çalışır.

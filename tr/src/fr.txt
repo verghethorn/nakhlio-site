@@ -1494,3 +1494,10 @@ c1214|Par exemple : appartement 3 chambres à vendre à Al Aziziyah
 c1215|Par exemple : je cherche à acheter un 2 chambres près du Haram
 c1216|Par exemple : je cherche une Toyota de 2018 ou plus récente
 c1217|Formation IA et plateformes en ligne
+c1218|Pour vendre, confirmez votre identité
+c1219|Première annonce uniquement depuis l’Arabie saoudite
+c1220|Ensuite, depuis n’importe quel pays
+c1221|Une photo du visage et votre passeport ou iqama, vérifiés sous 48 h
+c1222|Consulter, discuter et publier « Recherché » sans vérification, depuis n’importe quel pays.
+c1223|Pour vendre ou louer, une vérification du passeport est nécessaire : la première fois depuis l’Arabie saoudite, ensuite depuis n’importe quel pays.
+c1224|Vous ne pouvez publier votre première annonce que depuis l’Arabie saoudite. Ensuite, depuis n’importe quel pays. Consulter, discuter et « Recherché » fonctionnent partout.

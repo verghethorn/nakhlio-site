@@ -383,6 +383,14 @@ const cdTxt = (left) => { const h = Math.floor(left / 60), m = Math.floor(left %
 /* ---------- listings by residents: housing, transport, services (live) ---------- */
 const X3 = (ru, en, ar) => ({ ru, en, ar });
 const LX = {
+  // v106: compact passport-check sheet: the first listing only from Saudi Arabia, then from anywhere
+  vf2_t: X3('Чтобы продавать, подтвердите личность', 'To sell, confirm your identity', 'للبيع، أكّد هويتك'),
+  vf2_1: X3('Первое объявление — только находясь в Саудовской Аравии', 'Your first listing only while you are in Saudi Arabia', 'أول إعلان فقط وأنت داخل السعودية'),
+  vf2_2: X3('Потом — из любой страны', 'After that, from any country', 'بعدها من أي بلد'),
+  vf2_3: X3('Фото лица и паспорт или икама, проверка до 48 часов', 'A face photo and your passport or iqama, checked within 48 hours', 'صورة للوجه والجواز أو الإقامة، نتحقق خلال 48 ساعة'),
+  vf2_free: X3('Смотреть объявления, писать в чатах и публиковать «Куплю» можно без проверки, из любой страны.', 'Browsing, chatting and “Wanted” posts need no check and work from any country.', 'التصفح والدردشة وإعلانات «مطلوب» لا تحتاج تحققاً ومتاحة من أي بلد.'),
+  vf2_inline: X3('Чтобы продать или сдать, нужна проверка паспорта: первый раз — находясь в Саудовской Аравии, потом из любой страны.', 'To sell or rent out, you need a passport check: the first time while in Saudi Arabia, then from any country.', 'للبيع أو التأجير يلزم التحقق من الجواز: أول مرة وأنت داخل السعودية، ثم من أي بلد.'),
+  geo2_no: X3('Первое объявление можно выставить, только находясь в Саудовской Аравии. Потом — из любой страны. Смотреть, писать в чатах и «Куплю» можно отовсюду.', 'You can post your first listing only while you are in Saudi Arabia. After that, from any country. Browsing, chatting and “Wanted” posts work from anywhere.', 'يمكنك نشر أول إعلان فقط وأنت داخل السعودية، وبعدها من أي بلد. التصفح والدردشة وإعلانات «مطلوب» متاحة من أي مكان.'),
   // v105: sale and purchase in housing and transport
   tab_rent: X3('Аренда', 'Rent', 'إيجار'), tab_sale: X3('Продажа', 'For sale', 'للبيع'), tab_buy: X3('Покупка', 'Wanted to buy', 'مطلوب للشراء'),
   deal_l: X3('Я хочу', 'I want to', 'أريد أن'), dl_rent: X3('Сдать', 'Rent out', 'أؤجّر'), dl_sale: X3('Продать', 'Sell', 'أبيع'), dl_buy: X3('Купить', 'Buy', 'أشتري'),
@@ -679,7 +687,7 @@ async function needVerified(then, purpose) {
   const pr = LV.profile || {}; if (pr.verified || pr.is_admin || pr.is_owner) return then();
   const last = await LV.verifyMine().catch(() => null);
   if (last && last.status === 'pending') { sheet(`<h3>${small('shield')} ${XL('need_vf_t')}</h3><p style="line-height:1.55">${XL('vf_wait')}</p><button class="btn green full" data-close>${t('understood')}</button>`); return; }
-  const w = sheet(`<h3>${small('shield')} ${XL('need_vf_t')}</h3><p style="line-height:1.55;margin:0 0 14px">${XL('need_vf_d')}</p><button class="btn green full" id="nvgo">${small('check')}${XL('need_vf_go')}</button><button class="btn soft full" style="margin-top:8px" data-close>${t('later')}</button>`);
+  const w = sheet(`<h3>${small('shield')} ${XL('vf2_t')}</h3><ul class="vf2">${['vf2_1', 'vf2_2', 'vf2_3'].map((k, n) => `<li><i>${ic(['pin', 'globe', 'idcard'][n])}</i><span>${XL(k)}</span></li>`).join('')}</ul><p class="note" style="margin:0 0 14px">${XL('vf2_free')}</p><button class="btn green full" id="nvgo">${small('check')}${XL('need_vf_go')}</button><button class="btn soft full" style="margin-top:8px" data-close>${t('later')}</button>`);
   w.querySelector('#nvgo').onclick = () => { w.remove(); verifySheet(false, purpose); };
 }
 function lstSheet(sec, pre) {
@@ -688,7 +696,7 @@ function lstSheet(sec, pre) {
   const units = sec === 'housing' ? ['night', 'month', 'year', 'neg'] : sec === 'transport' ? ['day', 'month', 'year', 'neg'] : sec === 'ads' ? ['fix', 'neg'] : ['hour', 'job', 'day', 'kg', 'neg'];
   const distSel = `<select id="lsd">${distKeys().map(k => `<option value="${k}" ${k === ((S.me && S.me.dist) || 'central') ? 'selected' : ''}>${esc(loc(k))}</option>`).join('')}</select>`;
   const num = (id, label, ph) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" inputmode="numeric" maxlength="4" placeholder="${ph || ''}"></div>`;
-  const dealF = sbSec ? `<div class="field"><label>${XL('deal_l')}</label>${segH('lsdeal', DEALS.map(k => [k, XL('dl_' + k)]), st.deal)}</div><div class="banner" id="lsbuyn" style="font-size:12.5px;margin:0 0 12px">${ic('info')}<div>${XL('buy_note')}</div></div>` : '';
+  const dealF = sbSec ? `<div class="field"><label>${XL('deal_l')}</label>${segH('lsdeal', DEALS.map(k => [k, XL('dl_' + k)]), st.deal)}</div><div class="banner" id="lsbuyn" style="font-size:12.5px;margin:0 0 12px">${ic('info')}<div>${XL('buy_note')}</div></div><div class="banner" id="lsvfn" style="font-size:12.5px;margin:0 0 12px" hidden>${ic('shield')}<div>${XL('vf2_inline')}</div></div>` : '';
   const extra = (sec === 'housing' ? `<div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], 'daily')}</div>
       <div class="field"><label for="lsht">${XL('htype')}</label><select id="lsht">${HT.map(k => `<option value="${k}">${esc(XL('h_' + k))}</option>`).join('')}</select></div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${num('lsr', t('rooms'), '2')}${num('lsb', t('baths'), '1')}<div class="rentonly">${num('lsg', t('guests'), '4')}</div><div class="sbonly">${num('lsar', XL('area_l'), '120')}</div></div>
@@ -721,7 +729,7 @@ function lstSheet(sec, pre) {
   wireSeg('lsterm', 'term', () => { const u = w.querySelector('#lsu'); if (u && u.value !== 'neg') u.value = unitFor[st.term]; });
   // v105: rent / sell / buy changes which fields show, the units and whether photos are required
   const applyDeal = () => { if (!sbSec) return; const rent = st.deal === 'rent', buy = st.deal === 'buy';
-    w.querySelectorAll('.rentonly').forEach(e => { e.hidden = !rent; }); w.querySelectorAll('.sbonly').forEach(e => { e.hidden = rent; }); w.querySelectorAll('.nobuy').forEach(e => { e.hidden = buy; }); w.querySelector('#lsbuyn').hidden = !buy;
+    w.querySelectorAll('.rentonly').forEach(e => { e.hidden = !rent; }); w.querySelectorAll('.sbonly').forEach(e => { e.hidden = rent; }); w.querySelectorAll('.nobuy').forEach(e => { e.hidden = buy; }); w.querySelector('#lsbuyn').hidden = !buy; w.querySelector('#lsvfn').hidden = buy || vfOk();
     const u = w.querySelector('#lsu'); const us = rent ? units : ['fix', 'neg']; const keep = u.value === 'neg' ? 'neg' : rent ? unitFor[st.term] : 'fix';
     u.innerHTML = us.map(x => `<option value="${x}" ${x === keep ? 'selected' : ''}>${esc(x === 'neg' ? XL('u_neg') : XL('u_' + x))}</option>`).join('');
     w.querySelector('#lsplbl').textContent = XL(buy ? 'budget_l' : 'price_l');
@@ -750,7 +758,7 @@ function lstSheet(sec, pre) {
     try { const urls = []; for (const d of photos) urls.push(await LV.upload(d, 'item'));
       const row = await LV.addItem({ kind: 'ad', section: sec, cat, term: sec === 'services' || sec === 'ads' ? null : st.deal === 'rent' ? st.term : st.deal, title, descr: desc, photos: urls, dist: val('lsd') || 'central', price_num: freeAd ? 0 : unit === 'neg' ? null : price, unit: freeAd ? 'fix' : unit, price: freeAd ? '0 SAR' : unit === 'neg' ? '' : price + ' SAR', details, lang });
       w.remove(); toast(XL('published')); dropData('c:items'); go('lst', { id: row.id });
-    } catch (e) { console.warn(e); b.disabled = false; b.textContent = XL('publish'); er.hidden = false; er.textContent = /verify_required/.test(String(e && (e.message || e))) ? XL('need_vf_d') : FXL('send_fail'); } };
+    } catch (e) { console.warn(e); b.disabled = false; b.textContent = XL('publish'); er.hidden = false; er.textContent = /verify_required/.test(String(e && (e.message || e))) ? XL('vf2_inline') : FXL('send_fail'); } };
 }
 
 V.housing = (p) => {
@@ -1324,7 +1332,7 @@ async function verifySheet(mg, purpose, geoOk, fromQr) {
     catch (e) { console.warn(e); b.disabled = false; b.textContent = FXL('vf_send'); if (/not_medina/.test(String(e && (e.message || e)))) { w.remove(); geoSorry(); return; } show('send_fail'); } };
 }
 /* posting needs the person to be in Medina: the server checks the IP address, and the phone's location when a Saudi IP points elsewhere */
-function geoSorry(extra) { sheet(`<h3>${small('pin')} ${XL('geo_t')}</h3><p style="line-height:1.55">${XL('geo_no')}${extra ? `<br><small class="note">${esc(extra)}</small>` : ''}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
+function geoSorry(extra) { sheet(`<h3>${small('pin')} ${XL('geo_t')}</h3><p style="line-height:1.55">${XL('geo2_no')}${extra ? `<br><small class="note">${esc(extra)}</small>` : ''}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
 async function geoGate(then) {
   const w = sheet(`<div id="geob"><h3>${small('pin')} ${XL('geo_t')}</h3><p class="note">${XL('geo_checking')}</p></div>`); const box = w.querySelector('#geob');
   let r = null; try { r = await LV.geoCheck(); } catch (e) { console.warn(e); }
@@ -1357,7 +1365,7 @@ function openDeep(url) {
   if (g === 'legal') { stack = [{ v: 'profile' }]; render(true); return setTimeout(legalSheet, 700); }
   if (g === 'mg') { stack = [{ v: 'mg' }]; return render(true); }
   // v101: section links (also used by the SEO landing pages /housing/, /transport/ …)
-  if (['housing', 'transport', 'services', 'ads', 'majlis', 'parcels'].includes(g)) { stack = [{ v: 'home' }, { v: g }]; return render(true); }
+  if (['housing', 'transport', 'services', 'ads', 'majlis', 'parcels'].includes(g)) { const dl = u.searchParams.get('deal'); stack = [{ v: 'home' }, Object.assign({ v: g }, (g === 'housing' || g === 'transport') && DEALS.includes(dl) ? { deal: dl } : {})]; return render(true); }
 }
 let unlocked = false;
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
