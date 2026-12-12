@@ -514,7 +514,7 @@ const ADK = [['moving', 'box', X3('Распродажа при отъезде', 
   ['home', 'kitchen', X3('Для дома и кухни', 'Home & kitchen', 'للمنزل والمطبخ')], ['kids', 'family', X3('Детские вещи', 'Kids & baby', 'مستلزمات الأطفال')],
   ['clothes', 'tag', X3('Одежда и абайи', 'Clothes & abayas', 'ملابس وعبايات')], ['books', 'book', X3('Книги и учёба', 'Books & study', 'كتب ودراسة')],
   ['sport', 'dumbbell', X3('Спорт и отдых', 'Sport & leisure', 'رياضة وترفيه')], ['auto', 'gear', X3('Автозапчасти и аксессуары', 'Car parts & accessories', 'قطع غيار وإكسسوارات')],
-  ['free', 'heart', X3('Отдам даром', 'Free to give away', 'للإهداء مجاناً')], ['wanted', 'search', X3('Куплю / ищу', 'Wanted', 'مطلوب للشراء')],
+  ['free', 'heart', X3('Отдам даром', 'Free to give away', 'للإهداء مجاناً')],
   ['other', 'dots', X3('Другое', 'Other', 'أخرى')]];
 const adK = (k) => ADK.find(x => x[0] === k) || ADK[ADK.length - 1];
 const COND = { new: X3('Новое', 'New', 'جديد'), likenew: X3('Как новое', 'Like new', 'شبه جديد'), used: X3('Б/у', 'Used', 'مستعمل') };
@@ -679,7 +679,7 @@ V.lst = (p) => {
 };
 /* passport check only for people who earn here: selling, renting out, services, carrying parcels.
    Chats, discussions, "give away for free" and "wanted" ads need no passport (owner, 07.12). */
-const VF_FREE_ADS = ['free', 'wanted'];
+const VF_FREE_ADS = ['free']; // v109: «Куплю / ищу» removed by the owner
 const vfOk = () => { const pr = (LV && LV.profile) || {}; return !!(pr.verified || pr.is_admin || pr.is_owner); };
 function adsNew(pre) { if (!LV || !LV.user) return authSheet(); lstSheet('ads', pre); }
 async function needVerified(then, purpose) {
