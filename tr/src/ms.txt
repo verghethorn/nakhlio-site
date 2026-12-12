@@ -4,8 +4,8 @@ u:copy_link|Salin pautan
 u:copied|Pautan disalin
 u:install_menu|Tiada tetingkap pemasangan? Buka menu pelayar ⋮ dan pilih “Pasang aplikasi” atau “Tambah ke skrin utama”.
 u:prayer_note|Kalendar Ummul Qura · Madinah
-u:s_housing_d|Harian, bulanan, tahunan
-u:s_transport_d|Kereta, skuter, skuter elektrik
+u:s_housing_d|Sewa, jual, beli
+u:s_transport_d|Sewa dan jual: kereta, skuter
 u:s_ads_d|Barangan, buku, makanan
 u:s_parcels_d|Siapa terbang, siapa kirim
 u:s_help_d|Lapangan terbang, terjemahan, urusan
@@ -1473,3 +1473,24 @@ u:client_lang|Bahasa pelanggan
 u:pro|PRO
 u:open_maps|Lokasi di peta
 u:phone_ph|5X XXX XXXX
+c1197|Sewa
+c1198|Untuk dijual
+c1199|Ingin membeli
+c1200|Saya mahu
+c1201|Menyewakan
+c1202|Membeli
+c1203|Urus niaga
+c1204|Dicari
+c1205|Bajet
+c1206|Keluasan, m²
+c1207|Perbatuan, km
+c1208|Jual kediaman
+c1209|Saya mahu membeli kediaman
+c1210|Jual kenderaan
+c1211|Saya mahu membeli kenderaan
+c1212|Iklan “Dicari” tidak memerlukan pasport, gambar adalah pilihan. Tulis apa yang anda cari dan bajet anda, penjual akan menghubungi anda.
+c1213|Sesiapa boleh menyiarkan “Dicari”. Penjual dan tuan rumah melepasi semakan identiti ✓
+c1214|Contoh: pangsapuri 3 bilik untuk dijual di Al Aziziyah
+c1215|Contoh: ingin membeli pangsapuri 2 bilik berhampiran Haram
+c1216|Contoh: ingin membeli Toyota 2018 ke atas
+c1217|Latihan AI & platform dalam talian

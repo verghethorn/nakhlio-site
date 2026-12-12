@@ -41,7 +41,7 @@ const img = (name) => (name && /^(https?:|data:|blob:)/.test(name) ? name : 'img
 
 /* ---------- icons ---------- */
 const P = {
-  scissors: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12', truck: 'M14 17V5H2v12h3M14 8h4l4 4v5h-3M14 17h-4M7.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', laptop: 'M5 5h14a1 1 0 0 1 1 1v10H4V6a1 1 0 0 1 1-1zM2 19h20', dumbbell: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
+  scissors: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12', truck: 'M14 17V5H2v12h3M14 8h4l4 4v5h-3M14 17h-4M7.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', laptop: 'M5 5h14a1 1 0 0 1 1 1v10H4V6a1 1 0 0 1 1-1zM2 19h20', spark: 'M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z', dumbbell: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', heart: 'M12 20s-7-4.4-9.2-8.6C1.4 8.6 3 5 6.6 5c2 0 3.4 1.2 5.4 3.3C14 6.2 15.4 5 17.4 5 21 5 22.6 8.6 21.2 11.4 19 15.6 12 20 12 20z',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5', back: 'M15 5l-7 7 7 7', chev: 'M9 5l7 7-7 7',
@@ -383,6 +383,18 @@ const cdTxt = (left) => { const h = Math.floor(left / 60), m = Math.floor(left %
 /* ---------- listings by residents: housing, transport, services (live) ---------- */
 const X3 = (ru, en, ar) => ({ ru, en, ar });
 const LX = {
+  // v105: sale and purchase in housing and transport
+  tab_rent: X3('Аренда', 'Rent', 'إيجار'), tab_sale: X3('Продажа', 'For sale', 'للبيع'), tab_buy: X3('Покупка', 'Wanted to buy', 'مطلوب للشراء'),
+  deal_l: X3('Я хочу', 'I want to', 'أريد أن'), dl_rent: X3('Сдать', 'Rent out', 'أؤجّر'), dl_sale: X3('Продать', 'Sell', 'أبيع'), dl_buy: X3('Купить', 'Buy', 'أشتري'),
+  deal_kv: X3('Сделка', 'Deal', 'نوع الصفقة'), tag_sale: X3('Продажа', 'For sale', 'للبيع'), tag_buy: X3('Куплю', 'Wanted', 'مطلوب'),
+  budget_l: X3('Бюджет', 'Budget', 'الميزانية'), area_l: X3('Площадь, м²', 'Area, m²', 'المساحة، م²'), mileage_l: X3('Пробег, км', 'Mileage, km', 'الممشى، كم'),
+  post_hs: X3('Продать жильё', 'Sell a home', 'بِع سكناً'), post_hb: X3('Хочу купить жильё', 'I want to buy a home', 'أريد شراء سكن'),
+  post_ts: X3('Продать транспорт', 'Sell a vehicle', 'بِع مركبة'), post_tb: X3('Хочу купить транспорт', 'I want to buy a vehicle', 'أريد شراء مركبة'),
+  buy_note: X3('Для «Куплю» паспорт не нужен, фото можно не добавлять. Напишите, что ищете и какой бюджет, — продавцы сами вам напишут.', 'No passport is needed for a “Wanted” post, and photos are optional. Write what you are looking for and your budget, and sellers will message you.', 'لا يلزم الجواز لإعلان «مطلوب للشراء»، والصور اختيارية. اكتب ما تبحث عنه وميزانيتك، وسيراسلك البائعون.'),
+  buy_banner: X3('«Куплю» могут писать все. Продавцы и арендодатели проходят проверку личности ✓', 'Anyone can post “Wanted”. Sellers and landlords pass an identity check ✓', 'يمكن لأي شخص نشر «مطلوب للشراء». البائعون والمؤجرون يجتازون التحقق من الهوية ✓'),
+  title_ph_hs: X3('Например: продаю 3-комнатную квартиру в Аль-Азизии', 'For example: 3-bedroom flat for sale in Al Aziziyah', 'مثلاً: شقة 3 غرف للبيع في العزيزية'),
+  title_ph_hb: X3('Например: куплю 2-комнатную квартиру рядом с Харамом', 'For example: looking to buy a 2-bedroom flat near the Haram', 'مثلاً: أبحث عن شراء شقة غرفتين قرب الحرم'),
+  title_ph_tb: X3('Например: куплю Toyota не старше 2018 года', 'For example: looking to buy a Toyota, 2018 or newer', 'مثلاً: أبحث عن شراء تويوتا موديل 2018 أو أحدث'),
   post_h: X3('Сдать жильё', 'List a home', 'اعرض سكناً'), post_t: X3('Сдать транспорт', 'List a vehicle', 'اعرض مركبة'), post_s: X3('Предложить услугу', 'Offer a service', 'اعرض خدمة'),
   new_h: X3('Новое объявление: жильё', 'New listing: home', 'إعلان جديد: سكن'), new_t: X3('Новое объявление: транспорт', 'New listing: vehicle', 'إعلان جديد: مركبة'), new_s: X3('Новое объявление: услуга', 'New listing: service', 'إعلان جديد: خدمة'),
   res_banner: X3('Объявления размещают сами жители. Каждый автор прошёл проверку личности ✓', 'Listings are posted by residents themselves. Every author has passed an identity check ✓', 'ينشر الإعلانات السكان أنفسهم. كل معلن اجتاز التحقق من الهوية ✓'),
@@ -488,7 +500,7 @@ const SVCK = [['food', 'kitchen', X3('Домашняя еда', 'Home food', 'أ
   ['delivery', 'box', X3('Доставка и покупки', 'Delivery & shopping', 'توصيل ومشتريات')], ['tech', 'laptop', X3('Телефоны и компьютеры', 'Phones & computers', 'جوالات وكمبيوتر')],
   ['photo', 'camera', X3('Фото и видео', 'Photo & video', 'تصوير')], ['design', 'layers', X3('Дизайн и реклама', 'Design & ads', 'تصميم وإعلان')],
   ['events', 'star', X3('Праздники и мероприятия', 'Parties & events', 'حفلات ومناسبات')], ['fitness', 'dumbbell', X3('Спорт и тренер', 'Sport & coaching', 'رياضة ومدرب')],
-  ['other', 'dots', X3('Другое', 'Other', 'أخرى')]];
+  ['aiskills', 'spark', X3('Обучение ИИ и онлайн-площадкам', 'AI & online platforms training', 'تعليم الذكاء الاصطناعي والمنصات الإلكترونية')], ['other', 'dots', X3('Другое', 'Other', 'أخرى')]];
 const ADK = [['moving', 'box', X3('Распродажа при отъезде', 'Moving-out sale', 'بيع بسبب السفر')], ['furniture', 'bed', X3('Мебель', 'Furniture', 'أثاث')],
   ['appliances', 'washer', X3('Бытовая техника', 'Home appliances', 'أجهزة منزلية')], ['electronics', 'laptop', X3('Телефоны и электроника', 'Phones & electronics', 'جوالات وإلكترونيات')],
   ['home', 'kitchen', X3('Для дома и кухни', 'Home & kitchen', 'للمنزل والمطبخ')], ['kids', 'family', X3('Детские вещи', 'Kids & baby', 'مستلزمات الأطفال')],
@@ -508,6 +520,12 @@ const lstAll = () => LST.housing.concat(LST.transport, LST.services, LST.ads);
 const htKey = (x) => { const h = (x.d && x.d.htype) || 'apt'; if (h === 'studio') return 'studio'; if (h === 'room' || h === 'bed') return 'room'; if (h === 'villa') return 'villa'; const r = +(x.d && x.d.rooms) || 1; return r >= 3 ? '3' : r === 2 ? '2' : '1'; };
 const htLabel = (k) => (k === 'studio' ? XL('h_studio') : k === 'room' ? XL('h_room') : k === 'villa' ? XL('h_villa') : XL('ht_' + k));
 const HTF = ['all', 'studio', '1', '2', '3', 'room', 'villa'];
+const DEALS = ['rent', 'sale', 'buy'];
+const dealOf = (x) => (x.term === 'sale' || x.term === 'buy' ? x.term : 'rent');
+const isSB = (x) => (x.section === 'housing' || x.section === 'transport') && dealOf(x) !== 'rent';
+const dealTag = (x) => (isSB(x) ? `<span class="chip-on-photo deal ${dealOf(x)}">${XL('tag_' + dealOf(x))}</span>` : '');
+const postKey = (sec, deal) => (sec === 'housing' ? { sale: 'post_hs', buy: 'post_hb' }[deal] || 'post_h' : sec === 'transport' ? { sale: 'post_ts', buy: 'post_tb' }[deal] || 'post_t' : 'post_s');
+const dealSeg = (deal) => `<div class="seg deal-seg">${DEALS.map(k => `<button class="${k === deal ? 'on' : ''}" data-act="deal" data-v="${k}">${XL('tab_' + k)}</button>`).join('')}</div>`;
 const lstSort = (items, sort) => items.slice().sort((a, b) => sort === 'cheap' ? (a.price ?? 1e12) - (b.price ?? 1e12) : sort === 'exp' ? (b.price ?? -1) - (a.price ?? -1) : new Date(b.at) - new Date(a.at));
 const sampleTag = (x) => (x.d && x.d.sample ? `<span class="chip-on-photo sample">${XL('sample_tag')}</span>` : '');
 /* filter sheet shared by housing and transport */
@@ -535,7 +553,7 @@ const fBar = (c, sec) => { const n = fCount(c, sec); const sort = c.sort || 'new
 const lstFind = (id) => lstAll().find(x => x.id === id);
 const lstFromRow = (r, seller, comments, mine) => ({ id: r.id, live: 1, section: r.section, term: r.term || '', cat: r.cat || '', photos: (r.photos || []).filter(Boolean), title: lt(r.title, r.lang), desc: r.descr ? lt(r.descr, r.lang) : '', dist: r.dist || 'central', price: r.price_num, unit: r.unit || 'neg', d: r.details || {}, seller, comments, mine, hidden: r.hidden, at: r.created_at });
 const unitTxt = (u) => u === 'neg' || u === 'fix' ? '' : XL('u_' + u);
-const lstPrice = (x) => x.section === 'ads' && x.cat === 'free' ? XL('free_p') : x.unit === 'neg' || x.price == null ? XL('u_neg') : money(x.price) + (x.d && x.d.neg ? ' · ' + XL('neg_s') : '');
+const lstPrice = (x) => x.section === 'ads' && x.cat === 'free' ? XL('free_p') : x.unit === 'neg' || x.price == null ? XL('u_neg') : (x.term === 'buy' ? XL('budget_l') + ': ' : '') + money(x.price) + (x.d && x.d.neg ? ' · ' + XL('neg_s') : '');
 const sellerVer = (x) => { const p = LV && LV.cached(x.seller.uid); return !!(p && p.verified); };
 const lstLoading = () => LV && !(DATA['c:items'] && DATA['c:items'].v);
 const P78 = { menu_me: X3('Мой профиль', 'My profile', 'حسابي'), out: X3('Выйти из аккаунта', 'Sign out', 'تسجيل الخروج'), out_q: X3('Выйти из аккаунта? Войти снова можно в любой момент.', 'Sign out? You can sign in again at any time.', 'تسجيل الخروج؟ يمكنك الدخول مجددًا في أي وقت.'), all: X3('Все', 'All', 'الكل') };
@@ -544,48 +562,49 @@ const meTab = (on) => S.me ? `<span class="metab${on ? ' on' : ''}">${avatar('@m
 const secTag = (x) => { const s = x.section; const lbl = s === 'services' ? L(svcK(x.cat)[2]) : s === 'ads' ? L(adK(x.cat)[2]) : t('s_' + s); return `<span class="sectag st-${s}">${esc(lbl)}</span>`; };
 function lstCard(x, tag) {
   const ph = x.photos[0]; const s = x.section;
-  const meta = s === 'housing' ? `<span>${ic('bed')}${esc(htLabel(htKey(x)))}</span><span>${ic('pin')}${esc(loc(x.dist))}</span>${x.d.walk ? `<span>${ic('walk')}${nf(x.d.walk)} ${t('min')}</span>` : ''}`
-    : s === 'transport' ? `${x.d.year ? `<span>${ic('calendar')}${nfy(x.d.year)}</span>` : ''}${x.d.seats ? `<span>${ic('seat')}${nf(x.d.seats)}</span>` : ''}<span>${ic('pin')}${esc(loc(x.dist))}</span>`
+  const meta = s === 'housing' ? `<span>${ic('bed')}${esc(htLabel(htKey(x)))}</span>${x.d.area ? `<span>${ic('layers')}${nf(x.d.area)} m²</span>` : ''}<span>${ic('pin')}${esc(loc(x.dist))}</span>${x.d.walk ? `<span>${ic('walk')}${nf(x.d.walk)} ${t('min')}</span>` : ''}`
+    : s === 'transport' ? `${x.d.year ? `<span>${ic('calendar')}${nfy(x.d.year)}</span>` : ''}${x.d.km ? `<span>${ic('clock')}${nf(x.d.km)} ${t('km')}</span>` : x.d.seats ? `<span>${ic('seat')}${nf(x.d.seats)}</span>` : ''}<span>${ic('pin')}${esc(loc(x.dist))}</span>`
     : s === 'ads' ? `${x.d.cond && COND[x.d.cond] ? `<span>${ic('star')}${esc(L(COND[x.d.cond]))}</span>` : ''}<span>${ic('pin')}${esc(loc(x.dist))}</span>`
     : `<span>${ic(svcK(x.cat)[1])}${esc(L(svcK(x.cat)[2]))}</span><span>${ic('pin')}${esc(loc(x.dist))}</span>`;
   const face = ph ? `<img src="${img(ph)}" alt="" loading="lazy">` : `<span class="lph b-date c-date">${ic(s === 'services' ? svcK(x.cat)[1] : s === 'ads' ? adK(x.cat)[1] : s === 'transport' ? 'car' : 'home').replace('<svg', '<svg style="width:44px;height:44px"')}</span>`;
   return `<div class="lcard"><button data-act="go" data-v="lst" data-id="${x.id}" style="display:block;width:100%;text-align:start">
-    <div class="ph">${face}${tag ? secTag(x) : ''}${sellerVer(x) ? `<span class="chip-on-photo">${ic('shield')}${XL('v_owner')}</span>` : ''}${x.d && x.d.urgent ? `<span class="chip-on-photo urgent">${XL('urgent_tag')}</span>` : ''}${sampleTag(x)}</div>
+    <div class="ph">${face}${tag ? secTag(x) : ''}${sellerVer(x) ? `<span class="chip-on-photo">${ic('shield')}${XL('v_owner')}</span>` : ''}${x.d && x.d.urgent ? `<span class="chip-on-photo urgent">${XL('urgent_tag')}</span>` : ''}${sampleTag(x)}${dealTag(x)}</div>
     <div class="body"><div class="ttl">${esc(txt(x.title))}</div><div class="meta">${meta}</div>
     <div class="price num">${esc(lstPrice(x))} <small>${esc(unitTxt(x.unit))}</small></div></div></button>${heart(x.id)}</div>`;
 }
-const lstList = (items, sec) => lstLoading() ? `<p class="note" style="text-align:center;padding:30px 0">${XL('loading')}</p>` : items.length ? `<div class="list">${items.map(lstCard).join('')}</div>`
-  : `<div class="empty">${emptyIllus(sec === 'services' ? 'chat' : 'home')}<b>${XL('none_yet')}</b>${XL('none_yet_d')}<div style="margin-top:14px"><button class="btn primary" data-act="lstnew" data-v="${sec}">${ic('plus')}${XL(sec === 'housing' ? 'post_h' : sec === 'transport' ? 'post_t' : 'post_s')}</button></div></div>`;
-const postBtn = (sec) => `<button class="ibtn" data-act="lstnew" data-v="${sec}" aria-label="${XL(sec === 'housing' ? 'post_h' : sec === 'transport' ? 'post_t' : 'post_s')}">${ic('plus')}</button>`;
-const resBanner = () => `<div class="banner green" style="margin-bottom:12px">${ic('shield')}<div>${XL('res_banner')}</div></div>`;
+const lstList = (items, sec, deal) => lstLoading() ? `<p class="note" style="text-align:center;padding:30px 0">${XL('loading')}</p>` : items.length ? `<div class="list">${items.map(x => lstCard(x)).join('')}</div>`
+  : `<div class="empty">${emptyIllus(sec === 'services' ? 'chat' : 'home')}<b>${XL('none_yet')}</b>${XL('none_yet_d')}<div style="margin-top:14px"><button class="btn primary" data-act="lstnew" data-v="${sec}"${deal ? ` data-id="${deal}"` : ''}>${ic('plus')}${XL(postKey(sec, deal))}</button></div></div>`;
+const postBtn = (sec, deal) => `<button class="ibtn" data-act="lstnew" data-v="${sec}"${deal ? ` data-id="${deal}"` : ''} aria-label="${XL(postKey(sec, deal))}">${ic('plus')}</button>`;
+const resBanner = (deal) => `<div class="banner green" style="margin-bottom:12px">${ic('shield')}<div>${XL(deal === 'buy' ? 'buy_banner' : 'res_banner')}</div></div>`;
 function liveHousing(p) {
-  const c = cur(); const term = p.term || 'daily', ht = p.ht || 'all';
-  let items = LST.housing.filter(h => !h.hidden && h.term === term && (ht === 'all' || htKey(h) === ht));
+  const c = cur(); const deal = DEALS.includes(p.deal) ? p.deal : 'rent', term = p.term || 'daily', ht = p.ht || 'all';
+  let items = LST.housing.filter(h => !h.hidden && (deal === 'rent' ? h.term === term : h.term === deal) && (ht === 'all' || htKey(h) === ht));
   if (c.dist) items = items.filter(h => h.dist === c.dist);
   if (c.pmax) items = items.filter(h => h.price != null && h.price <= +c.pmax);
   if (c.furn) items = items.filter(h => (c.furn === 'yes') === !!h.d.furnished);
   if (c.aud === 'families') items = items.filter(h => h.d.aud !== 'singles'); if (c.aud === 'singles') items = items.filter(h => h.d.aud !== 'families');
   if (c.near) items = items.filter(h => h.d.walk && h.d.walk <= 15);
   items = lstSort(items, c.sort);
-  return { tabs: true, html: topbar(t('s_housing'), { right: postBtn('housing') }) + `<div class="wrap">
-    <div class="seg">${['daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${XL(x)}</button>`).join('')}</div>
+  return { tabs: true, html: topbar(t('s_housing'), { right: postBtn('housing', deal) }) + `<div class="wrap">
+    ${dealSeg(deal)}${deal === 'rent' ? `<div class="seg" style="margin-top:10px">${['daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${XL(x)}</button>`).join('')}</div>` : ''}
     <div class="chips hscroll-chips">${HTF.map(k => `<button class="chip ${k === ht ? 'on' : ''}" data-act="adf" data-v="ht:${k}">${k === 'all' ? t('all') : esc(htLabel(k))}</button>`).join('')}</div>
-    ${fBar(c, 'housing')}<div class="count">${cntN(items.length)}</div>${lstList(items, 'housing')}
-    <button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="housing">${ic('plus')}${XL('post_h')}</button>${resBanner()}</div>` };
+    ${fBar(c, 'housing')}<div class="count">${cntN(items.length)}</div>${lstList(items, 'housing', deal)}
+    <button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="housing" data-id="${deal}">${ic('plus')}${XL(postKey('housing', deal))}</button>${resBanner(deal)}</div>` };
 }
 function liveTransport(p) {
-  const c = cur(); const kind = p.kind || 'all', term = p.term || 'all';
-  let items = LST.transport.filter(x => !x.hidden && (kind === 'all' || x.cat === kind) && (term === 'all' || x.term === term));
+  const c = cur(); const deal = DEALS.includes(p.deal) ? p.deal : 'rent', kind = p.kind || 'all', term = p.term || 'all';
+  let items = LST.transport.filter(x => !x.hidden && (kind === 'all' || x.cat === kind) && (deal === 'rent' ? dealOf(x) === 'rent' && (term === 'all' || x.term === term) : x.term === deal));
   if (c.dist) items = items.filter(x => x.dist === c.dist);
   if (c.pmax) items = items.filter(x => x.price != null && x.price <= +c.pmax);
   if (c.yfrom) items = items.filter(x => x.d.year && +x.d.year >= +c.yfrom);
   if (c.gear) items = items.filter(x => x.cat === 'cars' && (c.gear === 'manual') === (x.d.gear === 'manual'));
   items = lstSort(items, c.sort);
-  return { tabs: true, html: topbar(t('s_transport'), { right: postBtn('transport') }) + `<div class="wrap">
-    <div class="chips hscroll-chips" style="padding-top:2px"><button class="chip ${kind === 'all' ? 'on' : ''}" data-act="kind" data-v="all">${t('all')}</button>${VK.map(([k, i, lb]) => `<button class="chip ${k === kind ? 'on' : ''}" data-act="kind" data-v="${k}">${ic(i)}${XL(lb)}</button>`).join('')}</div>
-    <div class="seg" style="margin-top:10px">${['all', 'daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${x === 'all' ? t('all') : t(x)}</button>`).join('')}</div>
-    ${fBar(c, 'transport')}<div class="count">${cntN(items.length)}</div>${lstList(items, 'transport')}
-    <button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="transport">${ic('plus')}${XL('post_t')}</button>${resBanner()}</div>` };
+  return { tabs: true, html: topbar(t('s_transport'), { right: postBtn('transport', deal) }) + `<div class="wrap">
+    ${dealSeg(deal)}
+    <div class="chips hscroll-chips" style="padding-top:2px;margin-top:10px"><button class="chip ${kind === 'all' ? 'on' : ''}" data-act="kind" data-v="all">${t('all')}</button>${VK.map(([k, i, lb]) => `<button class="chip ${k === kind ? 'on' : ''}" data-act="kind" data-v="${k}">${ic(i)}${XL(lb)}</button>`).join('')}</div>
+    ${deal === 'rent' ? `<div class="seg" style="margin-top:10px">${['all', 'daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${x === 'all' ? t('all') : t(x)}</button>`).join('')}</div>` : ''}
+    ${fBar(c, 'transport')}<div class="count">${cntN(items.length)}</div>${lstList(items, 'transport', deal)}
+    <button class="btn soft full" style="margin-top:16px" data-act="lstnew" data-v="transport" data-id="${deal}">${ic('plus')}${XL(postKey('transport', deal))}</button>${resBanner(deal)}</div>` };
 }
 function liveAds(p) {
   const all = LST.ads.filter(x => !x.hidden); const cnt = (k) => all.filter(x => x.cat === k).length;
@@ -625,18 +644,20 @@ function liveServices(p) {
 V.lst = (p) => {
   const x = lstFind(p.id); if (!x) return lstLoading() ? { tabs: true, html: topbar('') + `<p class="note" style="text-align:center;padding:40px">${XL('loading')}</p>` } : V.home();
   const s = x.section, d = x.d;
-  const facts = s === 'housing' ? [['home', esc(htLabel(htKey(x))), XL('htype')], ['bed', d.rooms ? nf(d.rooms) : '—', t('rooms')], ['bath', d.baths ? nf(d.baths) : '—', t('baths')], ['users', d.guests ? nf(d.guests) : '—', t('guests')]]
+  const sb = isSB(x);
+  const facts = s === 'housing' ? [['home', esc(htLabel(htKey(x))), XL('htype')], ['bed', d.rooms ? nf(d.rooms) : '—', t('rooms')], ['bath', d.baths ? nf(d.baths) : '—', t('baths')], sb ? ['layers', d.area ? nf(d.area) + ' m²' : '—', XL('area_l').split(',')[0]] : ['users', d.guests ? nf(d.guests) : '—', t('guests')]]
     : s === 'ads' ? [[adK(x.cat)[1], esc(L(adK(x.cat)[2])), t('category')], ['star', d.cond && COND[d.cond] ? esc(L(COND[d.cond])) : '—', XL('cond_l')], ['calendar', x.at ? new Date(x.at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '—', XL('posted_l')]]
-    : s === 'transport' ? [['car', esc(XL(((VK.find(v => v[0] === x.cat) || VK[0])[2]))), XL('vkind')], ['calendar', d.year ? nfy(d.year) : '—', t('year')], ['seat', d.seats ? nf(d.seats) : '—', t('seats')], ['gear', x.cat === 'cars' ? (d.gear === 'manual' ? XL('manual') : t('auto')) : '—', t('gearbox')]]
+    : s === 'transport' ? [['car', esc(XL(((VK.find(v => v[0] === x.cat) || VK[0])[2]))), XL('vkind')], ['calendar', d.year ? nfy(d.year) : '—', t('year')], sb ? ['clock', d.km ? nf(d.km) : '—', XL('mileage_l')] : ['seat', d.seats ? nf(d.seats) : '—', t('seats')], ['gear', x.cat === 'cars' ? (d.gear === 'manual' ? XL('manual') : t('auto')) : '—', t('gearbox')]]
     : null;
   const head = x.photos.length ? gallery(x.photos, x.id) : `<div class="item-head"><div class="float"><button class="ibtn" data-act="back" aria-label="${t('back')}">${ic('back', 'flip')}</button><span class="fr">${homeBtn()}${heart(x.id).replace('class="heart', 'class="ibtn heart')}</span></div><span class="big-ic">${ic(s === 'services' ? svcK(x.cat)[1] : s === 'ads' ? adK(x.cat)[1] : s === 'transport' ? 'car' : 'home')}</span></div>`;
-  const kv = s === 'housing' ? `<div class="block"><h4>${t('terms')}</h4><div class="kv"><div><span>${XL('term_l')}</span><b>${XL(x.term || 'daily')}</b></div><div><span>${XL('aud_l')}</span><b>${d.aud === 'families' ? t('families') : d.aud === 'singles' ? t('singles') : XL('any')} · ${d.furnished ? t('furnished') : t('unfurnished')}</b></div>${d.walk ? `<div><span>${t('near_haram')}</span><b>${nf(d.walk)} ${t('min_walk')}</b></div>` : ''}</div></div>`
+  const kv = sb ? `<div class="block"><h4>${t('terms')}</h4><div class="kv"><div><span>${XL('deal_kv')}</span><b>${XL('tab_' + dealOf(x))}</b></div>${s === 'housing' ? `${dealOf(x) === 'sale' ? `<div><span>${XL('furn_yes')}</span><b>${d.furnished ? '✓' : '—'}</b></div>` : ''}${d.walk ? `<div><span>${t('near_haram')}</span><b>${nf(d.walk)} ${t('min_walk')}</b></div>` : ''}` : ''}</div></div><div class="block"><div class="banner">${ic('shield')}<div><b>${XL('safe_t')}</b>${XL('safe_d')}</div></div></div>`
+    : s === 'housing' ? `<div class="block"><h4>${t('terms')}</h4><div class="kv"><div><span>${XL('term_l')}</span><b>${XL(x.term || 'daily')}</b></div><div><span>${XL('aud_l')}</span><b>${d.aud === 'families' ? t('families') : d.aud === 'singles' ? t('singles') : XL('any')} · ${d.furnished ? t('furnished') : t('unfurnished')}</b></div>${d.walk ? `<div><span>${t('near_haram')}</span><b>${nf(d.walk)} ${t('min_walk')}</b></div>` : ''}</div></div>`
     : s === 'transport' && x.term ? `<div class="block"><h4>${t('terms')}</h4><div class="kv"><div><span>${XL('term_l')}</span><b>${XL(x.term)}</b></div></div></div>`
     : s === 'services' && d.langs ? `<div class="block"><h4>${XL('langs_l')}</h4><p>${esc(d.langs)}</p></div>`
     : s === 'ads' ? `<div class="block"><div class="banner">${ic('shield')}<div><b>${XL('safe_t')}</b>${XL('safe_d')}</div></div></div>` : '';
   return { raw: true, cta: x.mine && !d.sample ? null : `<div class="p"><b class="num">${esc(lstPrice(x))}</b><small>${esc(unitTxt(x.unit))}</small></div><button class="btn primary" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>`, html: head + `
   <div class="sheetbody wrap">
-    <span class="tag green">${s === 'services' ? esc(L(svcK(x.cat)[2])) : s === 'ads' ? esc(L(adK(x.cat)[2])) : s === 'transport' ? t('s_transport') : t('s_housing')}</span>${x.mine ? ` <span class="tag gold">${XL('my_l')}</span>` : ''}${d.urgent ? ` <span class="tag rose">${XL('urgent_tag')}</span>` : ''}${d.sample ? ` <span class="tag gold">${XL('sample_tag')}</span>` : ''}
+    <span class="tag green">${s === 'services' ? esc(L(svcK(x.cat)[2])) : s === 'ads' ? esc(L(adK(x.cat)[2])) : s === 'transport' ? t('s_transport') : t('s_housing')}</span>${sb ? ` <span class="tag ${dealOf(x) === 'buy' ? 'gold' : 'green'}">${XL('tag_' + dealOf(x))}</span>` : ''}${x.mine ? ` <span class="tag gold">${XL('my_l')}</span>` : ''}${d.urgent ? ` <span class="tag rose">${XL('urgent_tag')}</span>` : ''}${d.sample ? ` <span class="tag gold">${XL('sample_tag')}</span>` : ''}
     <h2 class="d-title" style="margin-top:8px">${esc(otx(x, x.title))}</h2>${trNote(x)}
     <div class="d-sub"><span>${ic('pin')}${esc(loc(x.dist))}</span>${sellerVer(x) ? `<span style="color:var(--palm)">${ic('shield')}${XL('v_owner')}</span>` : ''}</div>
     ${facts ? `<div class="facts">${facts.map(([i, v, l]) => `<div class="fact">${ic(i)}<b class="num" style="font-size:13.5px">${v}</b><small>${esc(l)}</small></div>`).join('')}</div>` : ''}
@@ -662,32 +683,33 @@ async function needVerified(then, purpose) {
   w.querySelector('#nvgo').onclick = () => { w.remove(); verifySheet(false, purpose); };
 }
 function lstSheet(sec, pre) {
-  const pr = LV.profile || {}; const freeOnly = sec === 'ads' && !vfOk(); if (freeOnly && !VF_FREE_ADS.includes(pre)) pre = 'free'; const st = { term: sec === 'housing' ? 'daily' : 'daily', cat: sec === 'transport' ? 'cars' : sec === 'services' ? (pre && SVCK.some(x => x[0] === pre) ? pre : 'translate') : sec === 'ads' ? (pre && ADK.some(x => x[0] === pre) ? pre : 'other') : '', unit: sec === 'housing' ? 'night' : sec === 'transport' ? 'day' : sec === 'ads' ? 'fix' : 'hour', cond: 'used' }; const photos = [];
+  const pr = LV.profile || {}; const freeOnly = sec === 'ads' && !vfOk(); if (freeOnly && !VF_FREE_ADS.includes(pre)) pre = 'free'; const sbSec = sec === 'housing' || sec === 'transport'; const st = { deal: sbSec && DEALS.includes(pre) ? pre : 'rent', term: 'daily', cat: sec === 'transport' ? 'cars' : sec === 'services' ? (pre && SVCK.some(x => x[0] === pre) ? pre : 'translate') : sec === 'ads' ? (pre && ADK.some(x => x[0] === pre) ? pre : 'other') : '', unit: sec === 'housing' ? 'night' : sec === 'transport' ? 'day' : sec === 'ads' ? 'fix' : 'hour', cond: 'used' }; const photos = [];
   const segH = (id, opts, on) => `<div class="seg" id="${id}">${opts.map(([v, lb]) => `<button type="button" class="${v === on ? 'on' : ''}" data-v="${v}">${lb}</button>`).join('')}</div>`;
   const units = sec === 'housing' ? ['night', 'month', 'year', 'neg'] : sec === 'transport' ? ['day', 'month', 'year', 'neg'] : sec === 'ads' ? ['fix', 'neg'] : ['hour', 'job', 'day', 'kg', 'neg'];
   const distSel = `<select id="lsd">${distKeys().map(k => `<option value="${k}" ${k === ((S.me && S.me.dist) || 'central') ? 'selected' : ''}>${esc(loc(k))}</option>`).join('')}</select>`;
   const num = (id, label, ph) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" inputmode="numeric" maxlength="4" placeholder="${ph || ''}"></div>`;
-  const extra = sec === 'housing' ? `<div class="field"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], 'daily')}</div>
+  const dealF = sbSec ? `<div class="field"><label>${XL('deal_l')}</label>${segH('lsdeal', DEALS.map(k => [k, XL('dl_' + k)]), st.deal)}</div><div class="banner" id="lsbuyn" style="font-size:12.5px;margin:0 0 12px">${ic('info')}<div>${XL('buy_note')}</div></div>` : '';
+  const extra = (sec === 'housing' ? `<div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], 'daily')}</div>
       <div class="field"><label for="lsht">${XL('htype')}</label><select id="lsht">${HT.map(k => `<option value="${k}">${esc(XL('h_' + k))}</option>`).join('')}</select></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${num('lsr', t('rooms'), '2')}${num('lsb', t('baths'), '1')}${num('lsg', t('guests'), '4')}</div>
-      <div class="field"><label for="lsa">${XL('aud_l')}</label><select id="lsa"><option value="any">${XL('any')}</option><option value="families">${t('families')}</option><option value="singles">${t('singles')}</option></select></div>
-      ${num('lsw', XL('walk_l'), '10')}<label class="check"><input type="checkbox" id="lsf" checked><span>${XL('furn_yes')}</span></label>`
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${num('lsr', t('rooms'), '2')}${num('lsb', t('baths'), '1')}<div class="rentonly">${num('lsg', t('guests'), '4')}</div><div class="sbonly">${num('lsar', XL('area_l'), '120')}</div></div>
+      <div class="field rentonly"><label for="lsa">${XL('aud_l')}</label><select id="lsa"><option value="any">${XL('any')}</option><option value="families">${t('families')}</option><option value="singles">${t('singles')}</option></select></div>
+      ${num('lsw', XL('walk_l'), '10')}<label class="check nobuy"><input type="checkbox" id="lsf" checked><span>${XL('furn_yes')}</span></label>`
     : sec === 'transport' ? `<div class="field"><label>${XL('vkind')}</label>${segH('lscat', VK.map(([k, , lb]) => [k, XL(lb)]), 'cars')}</div>
-      <div class="field"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], 'daily')}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${num('lsy', t('year'), '2022')}${num('lss', t('seats'), '5')}</div>
+      <div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], 'daily')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${num('lsy', t('year'), '2022')}<div class="rentonly">${num('lss', t('seats'), '5')}</div><div class="sbonly"><div class="field"><label for="lskm">${XL('mileage_l')}</label><input id="lskm" inputmode="numeric" maxlength="7" placeholder="80000"></div></div></div>
       <div class="field" id="lsgearf"><label>${t('gearbox')}</label>${segH('lsgear', [['auto', t('auto')], ['manual', XL('manual')]], 'auto')}</div>`
     : sec === 'ads' ? `<div class="field"><label for="lsac">${t('category')}</label><select id="lsac">${ADK.filter(x => !freeOnly || VF_FREE_ADS.includes(x[0])).map(([k, , n]) => `<option value="${k}" ${k === st.cat ? 'selected' : ''}>${esc(L(n))}</option>`).join('')}</select></div>
       <div class="field"><label>${XL('cond_l')}</label>${segH('lscond', Object.keys(COND).map(k => [k, L(COND[k])]), 'used')}</div>
       ${freeOnly ? `<div class="banner" style="font-size:12.5px;margin:0 0 12px">${ic('info')}<div>${XL('vf_ads_free')} <button type="button" class="btn soft" style="margin-top:8px" id="lsvf">${small('check')}${XL('need_vf_go')}</button></div></div>` : ''}<label class="check"><input type="checkbox" id="lsneg"><span>${XL('neg_l')}</span></label><label class="check"><input type="checkbox" id="lsurg" ${st.cat === 'moving' ? 'checked' : ''}><span>${XL('urgent_l')}</span></label>`
     : `<div class="field"><label for="lscs">${XL('scat')}</label><select id="lscs">${SVCK.map(([k, , n]) => `<option value="${k}" ${k === st.cat ? 'selected' : ''}>${esc(L(n))}</option>`).join('')}</select></div>
-      <div class="field"><label for="lsl">${XL('langs_l')}</label><input id="lsl" maxlength="80" value="${esc((S.me && S.me.langs) || '')}"></div>`;
+      <div class="field"><label for="lsl">${XL('langs_l')}</label><input id="lsl" maxlength="80" value="${esc((S.me && S.me.langs) || '')}"></div>`);
   const w = sheet(`<h3>${XL(sec === 'housing' ? 'new_h' : sec === 'transport' ? 'new_t' : sec === 'ads' ? 'new_a' : 'new_s')}</h3>
-    <div class="field"><label>${XL('photos_l')}${sec === 'services' || (sec === 'ads' && st.cat === 'wanted') ? ` <span class="opt-l">${t('optional')}</span>` : ' *'}</label><div class="lsths" id="lsth"></div><small class="hint">${XL('photos_h')}</small></div>
+    ${dealF}<div class="field"><label>${XL('photos_l')}<span id="lsphreq">${sec === 'services' || (sec === 'ads' && st.cat === 'wanted') ? ` <span class="opt-l">${t('optional')}</span>` : ' *'}</span></label><div class="lsths" id="lsth"></div><small class="hint">${XL('photos_h')}</small></div>
     ${extra}
     <div class="field"><label for="lst">${XL('title_l')} *</label><input id="lst" maxlength="120" placeholder="${XL('title_ph_' + (sec === 'ads' ? 'a' : sec[0]))}"></div>
     <div class="field"><label for="lsx">${XL('desc_l')} *</label><textarea id="lsx" rows="5" maxlength="3000" placeholder="${XL('desc_ph_' + (sec === 'ads' ? 'a' : sec[0]))}"></textarea></div>
     <div class="field"><label for="lsd">${t('district_l')}</label>${distSel}</div>
-    <div class="field"><label for="lsp">${XL('price_l')}, ${t('sar')}</label><div style="display:flex;gap:8px"><input id="lsp" inputmode="decimal" maxlength="9" placeholder="0" style="flex:1"><select id="lsu" style="flex:1">${units.map(u => `<option value="${u}" ${u === st.unit ? 'selected' : ''}>${esc(u === 'neg' ? XL('u_neg') : XL('u_' + u))}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="lsp"><span id="lsplbl">${XL('price_l')}</span>, ${t('sar')}</label><div style="display:flex;gap:8px"><input id="lsp" inputmode="decimal" maxlength="9" placeholder="0" style="flex:1"><select id="lsu" style="flex:1">${units.map(u => `<option value="${u}" ${u === st.unit ? 'selected' : ''}>${esc(u === 'neg' ? XL('u_neg') : XL('u_' + u))}</option>`).join('')}</select></div></div>
     <div class="banner" style="font-size:12.5px;margin-top:6px">${ic('info')}<div>${XL('rules_note')}</div></div>
     <p class="ferr" id="lserr" hidden></p><button class="btn green full" style="margin-top:14px" id="lsgo">${XL('publish')}</button>`);
   const thumbs = () => { w.querySelector('#lsth').innerHTML = photos.map((u, i) => `<span class="lsth" style="background-image:${cu(u)}"><button type="button" data-rm="${i}" aria-label="x">${small('x')}</button></span>`).join('') + (photos.length < 8 ? `<button type="button" class="lsth add" id="lsadd">${ic('camera')}<small class="num">${photos.length}/8</small></button>` : '');
@@ -697,6 +719,15 @@ function lstSheet(sec, pre) {
   const wireSeg = (id, key, after) => { const box = w.querySelector('#' + id); if (!box) return; box.querySelectorAll('button').forEach(b => b.onclick = () => { st[key] = b.dataset.v; box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (after) after(); }); };
   const unitFor = { daily: sec === 'housing' ? 'night' : 'day', monthly: 'month', yearly: 'year' };
   wireSeg('lsterm', 'term', () => { const u = w.querySelector('#lsu'); if (u && u.value !== 'neg') u.value = unitFor[st.term]; });
+  // v105: rent / sell / buy changes which fields show, the units and whether photos are required
+  const applyDeal = () => { if (!sbSec) return; const rent = st.deal === 'rent', buy = st.deal === 'buy';
+    w.querySelectorAll('.rentonly').forEach(e => { e.hidden = !rent; }); w.querySelectorAll('.sbonly').forEach(e => { e.hidden = rent; }); w.querySelectorAll('.nobuy').forEach(e => { e.hidden = buy; }); w.querySelector('#lsbuyn').hidden = !buy;
+    const u = w.querySelector('#lsu'); const us = rent ? units : ['fix', 'neg']; const keep = u.value === 'neg' ? 'neg' : rent ? unitFor[st.term] : 'fix';
+    u.innerHTML = us.map(x => `<option value="${x}" ${x === keep ? 'selected' : ''}>${esc(x === 'neg' ? XL('u_neg') : XL('u_' + x))}</option>`).join('');
+    w.querySelector('#lsplbl').textContent = XL(buy ? 'budget_l' : 'price_l');
+    w.querySelector('#lsphreq').innerHTML = buy ? ` <span class="opt-l">${t('optional')}</span>` : ' *';
+    const ti = w.querySelector('#lst'); ti.placeholder = XL(buy ? (sec === 'housing' ? 'title_ph_hb' : 'title_ph_tb') : st.deal === 'sale' && sec === 'housing' ? 'title_ph_hs' : 'title_ph_' + sec[0]); };
+  wireSeg('lsdeal', 'deal', applyDeal); applyDeal();
   wireSeg('lscat', 'cat', () => { const g = w.querySelector('#lsgearf'); if (g) g.hidden = st.cat !== 'cars'; });
   st.gear = 'auto'; wireSeg('lsgear', 'gear'); wireSeg('lscond', 'cond');
   const vfb = w.querySelector('#lsvf'); if (vfb) vfb.onclick = () => { w.remove(); needVerified(() => lstSheet('ads'), 'ads'); };
@@ -705,16 +736,19 @@ function lstSheet(sec, pre) {
   w.querySelector('#lsgo').onclick = async (ev) => { const er = w.querySelector('#lserr'); const fail = (k) => { er.hidden = true; fieldBad(w, w.querySelector({ err_photo: '#lsth', err_title: '#lst', err_desc: '#lsx', err_price: '#lsp' }[k] || '#lst'), XL(k)); };
     const title = val('lst'), desc = val('lsx'), unit = val('lsu'), pv = val('lsp').replace(',', '.'); const price = pv === '' ? null : +pv;
     const freeAd = sec === 'ads' && st.cat === 'free';
-    if (!vfOk() && !(sec === 'ads' && VF_FREE_ADS.includes(val('lsac')))) { w.remove(); return needVerified(() => lstSheet(sec), sec); }
-    if (sec !== 'services' && !(sec === 'ads' && st.cat === 'wanted') && !photos.length) return fail('err_photo'); if (title.length < 3) return fail('err_title'); if (desc.length < (sec === 'ads' ? 10 : 20)) return fail('err_desc');
+    const buyAd = sbSec && st.deal === 'buy';
+    if (!vfOk() && !(sec === 'ads' && VF_FREE_ADS.includes(val('lsac'))) && !buyAd) { w.remove(); return needVerified(() => lstSheet(sec, st.deal), sec); }
+    if (sec !== 'services' && !(sec === 'ads' && st.cat === 'wanted') && !buyAd && !photos.length) return fail('err_photo'); if (title.length < 3) return fail('err_title'); if (desc.length < (sec === 'ads' ? 10 : 20)) return fail('err_desc');
     if (!freeAd && unit !== 'neg' && (price == null || isNaN(price) || price <= 0)) return fail('err_price');
-    const details = sec === 'housing' ? { htype: val('lsht'), rooms: int('lsr'), baths: int('lsb'), guests: int('lsg'), aud: val('lsa'), walk: int('lsw'), furnished: !!(w.querySelector('#lsf') || {}).checked }
-      : sec === 'transport' ? { year: int('lsy'), seats: int('lss'), gear: st.cat === 'cars' ? st.gear : null }
+    const rentD = st.deal === 'rent';
+    const details = sec === 'housing' ? (rentD ? { htype: val('lsht'), rooms: int('lsr'), baths: int('lsb'), guests: int('lsg'), aud: val('lsa'), walk: int('lsw'), furnished: !!(w.querySelector('#lsf') || {}).checked }
+        : { htype: val('lsht'), rooms: int('lsr'), baths: int('lsb'), area: int('lsar'), walk: int('lsw'), furnished: st.deal === 'sale' ? !!(w.querySelector('#lsf') || {}).checked : null })
+      : sec === 'transport' ? (rentD ? { year: int('lsy'), seats: int('lss'), gear: st.cat === 'cars' ? st.gear : null } : { year: int('lsy'), km: int('lskm'), gear: st.cat === 'cars' ? st.gear : null })
       : sec === 'ads' ? { cond: st.cond, neg: !!(w.querySelector('#lsneg') || {}).checked, urgent: !!(w.querySelector('#lsurg') || {}).checked } : { langs: val('lsl') };
     const cat = sec === 'services' ? val('lscs') : sec === 'ads' ? val('lsac') : sec === 'transport' ? st.cat : (details.htype || 'apt');
     const b = ev.currentTarget; b.disabled = true; b.textContent = '…';
     try { const urls = []; for (const d of photos) urls.push(await LV.upload(d, 'item'));
-      const row = await LV.addItem({ kind: 'ad', section: sec, cat, term: sec === 'services' || sec === 'ads' ? null : st.term, title, descr: desc, photos: urls, dist: val('lsd') || 'central', price_num: freeAd ? 0 : unit === 'neg' ? null : price, unit: freeAd ? 'fix' : unit, price: freeAd ? '0 SAR' : unit === 'neg' ? '' : price + ' SAR', details, lang });
+      const row = await LV.addItem({ kind: 'ad', section: sec, cat, term: sec === 'services' || sec === 'ads' ? null : st.deal === 'rent' ? st.term : st.deal, title, descr: desc, photos: urls, dist: val('lsd') || 'central', price_num: freeAd ? 0 : unit === 'neg' ? null : price, unit: freeAd ? 'fix' : unit, price: freeAd ? '0 SAR' : unit === 'neg' ? '' : price + ' SAR', details, lang });
       w.remove(); toast(XL('published')); dropData('c:items'); go('lst', { id: row.id });
     } catch (e) { console.warn(e); b.disabled = false; b.textContent = XL('publish'); er.hidden = false; er.textContent = /verify_required/.test(String(e && (e.message || e))) ? XL('need_vf_d') : FXL('send_fail'); } };
 }
@@ -1936,11 +1970,12 @@ root.addEventListener('click', (e) => {
     case 'back': back(); break;
     case 'tab': tab(v); break;
     case 'term': cur().term = v; render(); break;
+    case 'deal': cur().deal = v; render(); break;
     case 'svcc': cur().c = v; render(); break;
     case 'adf': { const [fk, fv] = v.split(':'); cur()[fk] = fv; render(); break; }
     case 'sharesite': { const url = 'https://nakhlio.com/', text = XL('share_site_text'); const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + url) : Promise.reject()).then(() => toast(XL('copied'))).catch(() => {});
       if (navigator.share) navigator.share({ title: 'Nakhlio', text, url }).catch(e => { if (e && e.name === 'NotAllowedError') copy(); }); else copy(); break; }
-    case 'lstnew': if (v === 'ads') adsNew(id); else needVerified(() => lstSheet(v, id), v); break;
+    case 'lstnew': if (v === 'ads') adsNew(id); else if (id === 'buy' && (v === 'housing' || v === 'transport')) { if (!LV || !LV.user) authSheet(); else lstSheet(v, id); } else needVerified(() => lstSheet(v, id), v); break;
     case 'lstdel': { if (!confirm(XL('del_q'))) break; LV.delItem(v).then(() => { toast(FXL('act_delete') + ' ✓'); dropData('c:items'); back(); }).catch(() => toast(FXL('send_fail'))); break; }
     case 'kind': cur().kind = v; render(); break;
     case 'filter': cur().f = v; render(); break;

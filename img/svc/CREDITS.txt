@@ -24,3 +24,4 @@ design.jpg     Andy Brown                 unsplash.com/photos/8dgFq8Vbelo
 events.jpg     Adi Goldstein              unsplash.com/photos/Hli3R6LKibo
 fitness.jpg    VD Photography             unsplash.com/photos/H-qxKCedhcc
 other.jpg      Matthew Moloney            unsplash.com/photos/vixOyR6N6wM
+aiskills.jpg   Etienne Boulanger          unsplash.com/photos/aafOjsh-9jU

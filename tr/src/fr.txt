@@ -4,8 +4,8 @@ u:copy_link|Copier le lien
 u:copied|Lien copié
 u:install_menu|Pas de fenêtre d’installation ? Ouvrez le menu ⋮ du navigateur et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».
 u:prayer_note|Calendrier Umm al-Qura · Médine
-u:s_housing_d|À la nuit, au mois, à l’année
-u:s_transport_d|Voitures, scooters, trottinettes
+u:s_housing_d|Location, vente, achat
+u:s_transport_d|Location et vente : voitures, scooters
 u:s_ads_d|Objets, livres, cuisine
 u:s_parcels_d|Qui voyage, qui envoie
 u:s_help_d|Aéroport, traduction, démarches
@@ -1473,3 +1473,24 @@ u:client_lang|Langue du client
 u:pro|PRO
 u:open_maps|Emplacement sur la carte
 u:phone_ph|5X XXX XXXX
+c1197|Location
+c1198|À vendre
+c1199|Recherche à acheter
+c1200|Je veux
+c1201|Louer
+c1202|Acheter
+c1203|Transaction
+c1204|Recherché
+c1205|Budget
+c1206|Surface, m²
+c1207|Kilométrage, km
+c1208|Vendre un logement
+c1209|Je veux acheter un logement
+c1210|Vendre un véhicule
+c1211|Je veux acheter un véhicule
+c1212|Pas besoin de passeport pour une annonce « Recherché », les photos sont facultatives. Écrivez ce que vous cherchez et votre budget : les vendeurs vous écriront.
+c1213|Tout le monde peut publier « Recherché ». Les vendeurs et bailleurs passent une vérification d’identité ✓
+c1214|Par exemple : appartement 3 chambres à vendre à Al Aziziyah
+c1215|Par exemple : je cherche à acheter un 2 chambres près du Haram
+c1216|Par exemple : je cherche une Toyota de 2018 ou plus récente
+c1217|Formation IA et plateformes en ligne
