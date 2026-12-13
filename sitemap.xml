@@ -188,24 +188,28 @@
   <!-- guides:start -->
   <url>
     <loc>https://nakhlio.com/ru/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
   </url>
   <url>
     <loc>https://nakhlio.com/ar/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
   </url>
   <url>
     <loc>https://nakhlio.com/en/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ar/ramadan-fi-almadinah-1448/</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://nakhlio.com/ru/rabota-v-medine-dlya-inostrancev/</loc>

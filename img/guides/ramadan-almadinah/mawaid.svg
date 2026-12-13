@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" font-family="-apple-system,'Segoe UI',Tahoma,Arial,sans-serif" direction="rtl">
+<rect width="1200" height="420" rx="28" fill="#E2EFEA"/>
+<text x="600" y="66" text-anchor="middle" font-size="27" font-weight="700" fill="#0A4538">رمضان 1448 هـ: مواعيد متوقعة فلكيًا</text>
+<line x1="200" y1="200" x2="1000" y2="200" stroke="#0F5C4C" stroke-width="6" stroke-linecap="round"/>
+<circle cx="1000" cy="200" r="28" fill="#0F5C4C"/><circle cx="1000" cy="200" r="11" fill="#fff"/>
+<circle cx="600" cy="200" r="30" fill="#E3A23B"/><circle cx="600" cy="200" r="12" fill="#fff"/>
+<circle cx="200" cy="200" r="28" fill="#0F5C4C"/><circle cx="200" cy="200" r="11" fill="#fff"/>
+<text x="1000" y="270" text-anchor="middle" font-size="27" font-weight="800" fill="#13251F">أول رمضان</text>
+<text x="1000" y="306" text-anchor="middle" font-size="22" fill="#5B6C66">الاثنين 8 فبراير 2027</text>
+<text x="600" y="270" text-anchor="middle" font-size="27" font-weight="800" fill="#13251F">العشر الأواخر</text>
+<text x="600" y="306" text-anchor="middle" font-size="22" fill="#5B6C66">تبدأ قرابة آخر فبراير</text>
+<text x="200" y="270" text-anchor="middle" font-size="27" font-weight="800" fill="#13251F">عيد الفطر</text>
+<text x="200" y="306" text-anchor="middle" font-size="22" fill="#5B6C66">9 أو 10 مارس 2027</text>
+<text x="600" y="380" text-anchor="middle" font-size="19" fill="#5B6C66">تقديرات فلكية، والمعتمد رسميًا هو ما تعلنه الجهات الرسمية في المملكة بعد تحري الهلال</text>
+</svg>
