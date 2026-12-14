@@ -245,7 +245,7 @@ u:women_only_m|Bu alan sadece kadınlar içindir
 u:main_photo|ana
 u:remove|Kaldır
 u:auth_t|Devam etmek için profil oluşturun
-u:auth_d|Kayıt olmadan gezinebilirsiniz. Yazmak, yanıtlamak, yorum yapmak ve ilan vermek için 1 dakikada profil oluşturun. Şifre yok.
+u:auth_d|Kayıt olmadan gezinebilirsiniz. Yazmak, yanıtlamak, yorum yapmak ve ilan vermek için 1 dakikada profil oluşturun.
 u:create_profile|Giriş yap veya kaydol
 u:later|Sonra
 u:guest_d|Serbestçe gezinin. Mesaj yazmak, yorum yapmak ve ilan vermek için profil oluşturun.
@@ -1621,3 +1621,127 @@ c1342|Yüzünüzün net göründüğü tek bir fotoğraf.
 c1343|Düzenle
 c1344|İlanı düzenle
 c1345|Profil fotoğrafı
+c1346|Yalnızca Suudi Arabistan'dan
+c1347|Üzgünüz, doğrulamayı (✓ işareti) yalnızca Suudi Arabistan'dayken alabilirsiniz. Doğrulandıktan sonra ilanları ve fotoğrafları herhangi bir ülkeden yayınlayabilirsiniz. Okuma ve sohbet her yerden çalışır.
+c1348|Fotoğraflar ve hikâyeler
+c1349|Bu bir örnek. Alıcı burada “Mesaj”a dokunur ve ilan sahibi bunu Magaam'da alır.
+c1350|Profilim
+c1351|Çıkış yap
+c1352|Çıkış yapılsın mı? İstediğiniz zaman yeniden giriş yapabilirsiniz.
+c1353|Kayıt ol
+c1354|Kayıt olurken kullandığınız e-posta ve şifreyi girin.
+c1355|Hesap oluştur
+c1356|E-postanızı girin ve bir şifre oluşturun. E-postanın size ait olduğundan emin olmak için bir kod göndereceğiz.
+c1357|Şifrenizi mi unuttunuz? E-posta koduyla giriş yapın
+c1358|Henüz hesabınız yok mu?
+c1359|Zaten hesabınız var mı?
+c1360|E-posta veya şifre yanlış. Hesabınız yok mu? “Kayıt ol”a dokunun. Şifrenizi mi unuttunuz? E-posta koduyla giriş yapın.
+c1361|Fotoğraf seç
+c1362|Kullanıcılar sizi yalnızca “Yönetici” olarak görür — adınız veya fotoğrafınız olmadan.
+c1363|Kişisel
+c1364|Yönetici modu: destek talepleri burada. Kullanıcılar yanıtları “Yönetici”den görür; adınız, fotoğrafınız ve cinsiyetiniz görünmez. Kendi sohbetleriniz “Kişisel” altında.
+c1365|Destek talebi yok
+c1366|Fotoğraf ekle
+c1367|Fotoğrafı sil
+c1368|Herkes
+c1369|Yakınınızdaki kişilerin fotoğrafları burada görünecek. İlkini siz ekleyin!
+c1370|Kişileriniz henüz bir şey paylaşmadı.
+c1371|Kişiler: ad veya @id
+c1372|Akışa fotoğraf
+c1373|Herkes görür, profilinizde kalır
+c1374|Kişileriniz 24 saat boyunca görür
+c1375|Merhaba! Fotoğrafınız hakkında yazıyorum.
+c1376|Yorumunuz…
+c1377|Henüz yorum yok
+c1378|Videolar
+c1379|gönderi
+c1380|hikâye
+c1381|bizimle
+c1382|İlk fotoğrafınızı ekleyin
+c1383|Mesajlar
+c1384|Tüm sohbetler
+c1385|Henüz konuşma yok
+c1386|Soldan bir sohbet seçin
+c1387|Kendi dilinizde yazın — onlar kendi dillerinde okur.
+c1388|Kişi istekleri
+c1389|Video
+c1390|60 saniyeye kadar kısa video
+c1391|Medine'deki kişilerin kısa videoları burada görünecek. İlkini siz çekin!
+c1392|Ses için dokunun
+c1393|Video yayınlandı
+c1394|Video 60 saniyeden uzun
+c1395|Yakında işe yarar
+c1396|Tümünü izle
+c1397|Ek işler ve hizmetler
+c1398|Seri ilanlar
+c1399|Konut
+c1400|Merhaba! Videonuz hakkında yazıyorum.
+c1401|İlanlar
+c1402|Nakhlio'daki adla aynı. Nakhlio profilinizden değiştirebilirsiniz.
+c1403|takipçi
+c1404|takip edilen
+c1405|Kendiniz hakkında birkaç kelime ekleyin
+c1406|Yorumu sil
+c1407|Alışveriş nasıl geçti? Diğer alıcılar için birkaç kelime
+c1408|Mağaza size Magaam'da yanıt verdikten sonra değerlendirme yapabilirsiniz.
+c1409|Rozeti kaldır
+c1410|Rozeti geri yükle
+c1411|Bir yönetici tarafından kaldırıldı
+c1412|Bu rozet, kişinin sitedeki etkinliğine göre otomatik verilir.
+c1413|Şu an:
+c1414|“Faydalı” işaretleri
+c1415|yorum, puan
+c1416|Henüz kimse yok
+c1417|İlan hakkında
+c1418|Profil ve ayarlar
+c1419|Konuşmalarınız burada olacak
+c1420|Nakhlio'da bir ilan açın ve “Yaz”a dokunun — konuşma burada görünecek.
+c1421|İlanlara göz at
+c1422|Yaz
+c1423|Mesaj istekleri
+c1424|Kişilerinizde olmayan kişilerden
+c1425|Bağlantım ve QR kodum
+c1426|İnsanların sizi bulabilmesi için QR kodu gösterin veya bağlantıyı gönderin
+c1427|Beni nasıl bulursunuz
+c1428|Bu QR kodu gösterin veya bağlantıyı gönderin. Sizi yalnızca buna sahip olanlar bulabilir: size yazarlar, kabul edip etmemeye siz karar verirsiniz.
+c1429|Yeni bağlantı oluştur
+c1430|Eski bağlantı ve QR kod artık çalışmayacak. Kişileriniz kalır. Devam edilsin mi?
+c1431|Tamam: yeni bağlantınız bu
+c1432|Magaam kişim:
+c1433|Kişilerde ara
+c1434|Kişileriniz burada olacak
+c1435|QR kodunuzu gösterin veya bağlantınızı gönderin. Birbirinizi kabul ettiğinizde kişi burada görünür.
+c1436|Sohbeti aç
+c1437|{n} kişilerden kaldırılsın mı? Sohbet kalır.
+c1438|{n} sizinle sohbet etmek istiyor
+c1439|Bu kişi kişilerinizde değil. Yanıtlamak için kabul edin ya da silin: kendisine bildirilmez.
+c1440|Şikâyet et
+c1441|Tamam: artık birbirinizin kişilerindesiniz
+c1442|İstek silindi
+c1443|Bu bir istek. {n} görecek ve kabul edip etmemeye karar verecek. O zamana kadar {k} mesaj daha gönderebilirsiniz.
+c1444|İstek gönderildi. {n} adlı kişinin yanıtı bekleniyor.
+c1445|Yanıt verene kadar en fazla 3 mesaj gönderebilirsiniz
+c1446|Bu bağlantı çalışmıyor
+c1447|Yeni bir bağlantı oluşturmuş olabilir. Tekrar göndermesini isteyin.
+c1448|Bu sizin bağlantınız
+c1449|Kişi bilginizi vermek istediğiniz kişilere gönderin.
+c1450|İlk mesajınız istek olarak gider. {n} kabul edip etmemeye karar verir.
+c1451|Kişilerinizde
+c1452|Baş yönetici görünümü. Burada yalnızca “Yönetici” olarak yazarsınız ve ihlalleri silebilirsiniz.
+c1453|Ayrı bir “Yönetici” profili: talepler, şikâyetler, kullanıcılar. Adınız gizlidir.
+c1454|Yönetici olarak görüntülüyorsunuz. Siz yazana kadar kimse sizi görmez. Mesajlarınız “Yönetici” imzasıyla gider.
+c1455|“Yönetici” olarak yazıyorsunuz
+c1456|Pasaportunuzu telefonla fotoğraflayın
+c1457|1. Telefonunuzun kamerasını bu koda tutun.<br>2. Buradaki e-postayla Nakhlio'ya giriş yapın.<br>3. Pasaportun veya ikametin fotoğraflı ve adlı sayfasını çekin, ardından “İncelemeye gönder”e dokunun.<br>Telefondan gönderdikten sonra bu pencereyi kapatabilirsiniz.
+c1458|Bilgisayardaki e-postayla Nakhlio'ya giriş yapın. Pasaport fotoğrafı adımı girişten hemen sonra açılır.
+c1459|Bu bilgisayarın kamerasını kullan
+c1460|Bilgisayardan geldiniz. Pasaportun veya ikametin fotoğraflı ve adlı sayfasını burada, telefonda çekin, ardından “İncelemeye gönder”e dokunun.
+c1461|Pasaportu kontrol edin: kişi 18 yaşında veya daha büyük
+c1462|doğum yılı yok — onaylanamaz
+c1463|✓ işareti yalnızca 18 yaşından itibaren verilir.
+c1464|Bir belge Nakhlio ekibi tarafından kontrol edildi.
+c1465|Diğerleri Meclis'teki gönderi ve yanıtlarını 10+ kez “Faydalı” olarak işaretledi. Otomatik verilir.
+c1466|Diğerleri 30+ kez “Faydalı” olarak işaretledi. Otomatik verilir.
+c1467|Kendisine yazan kişilerden 3+ yorum, ortalama 4,5+. Otomatik verilir.
+c1468|Çeviriyi görmek için giriş yapın
+c1469|Bu bağlantıyı açmak için giriş yapın

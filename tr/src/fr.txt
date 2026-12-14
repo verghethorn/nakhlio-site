@@ -245,7 +245,7 @@ u:women_only_m|Cet espace est réservé aux femmes
 u:main_photo|principale
 u:remove|Retirer
 u:auth_t|Créez un profil pour continuer
-u:auth_d|Vous pouvez parcourir sans inscription. Pour écrire, répondre, commenter et publier — créez un profil en 1 minute. Sans mot de passe.
+u:auth_d|Vous pouvez parcourir sans inscription. Pour écrire, répondre, commenter et publier — créez un profil en 1 minute.
 u:create_profile|Se connecter ou s’inscrire
 u:later|Plus tard
 u:guest_d|Parcourez librement. Créez un profil pour écrire, commenter et publier des annonces.
@@ -1621,3 +1621,127 @@ c1342|Une photo où l’on voit bien votre visage.
 c1343|Modifier
 c1344|Modifier l’annonce
 c1345|Photo de profil
+c1346|Uniquement depuis l’Arabie saoudite
+c1347|Désolé, vous ne pouvez obtenir la vérification (le ✓) que lorsque vous êtes en Arabie saoudite. Une fois vérifié, vous pouvez publier des annonces et des photos depuis n’importe quel pays. Lire et discuter fonctionne partout.
+c1348|Photos et stories
+c1349|Ceci est un exemple. Un acheteur appuie ici sur « Message » et l’auteur le reçoit dans Magaam.
+c1350|Mon profil
+c1351|Se déconnecter
+c1352|Se déconnecter ? Vous pourrez vous reconnecter à tout moment.
+c1353|S’inscrire
+c1354|Saisissez l’e-mail et le mot de passe utilisés lors de votre inscription.
+c1355|Créer un compte
+c1356|Saisissez votre e-mail et créez un mot de passe. Nous enverrons un code à votre e-mail pour vérifier qu’il vous appartient.
+c1357|Mot de passe oublié ? Connectez-vous avec un code par e-mail
+c1358|Pas encore de compte ?
+c1359|Vous avez déjà un compte ?
+c1360|E-mail ou mot de passe incorrect. Pas de compte ? Appuyez sur « S’inscrire ». Mot de passe oublié ? Connectez-vous avec un code par e-mail.
+c1361|Choisir une photo
+c1362|Les utilisateurs vous voient seulement comme « Administrateur » — sans nom ni photo.
+c1363|Personnel
+c1364|Mode administrateur : les demandes d’assistance sont ici. Les utilisateurs voient les réponses de « Administrateur », sans votre nom, photo ni genre. Vos propres discussions sont dans « Personnel ».
+c1365|Aucune demande d’assistance
+c1366|Ajouter une photo
+c1367|Supprimer la photo
+c1368|Tout le monde
+c1369|Les photos des personnes près de chez vous apparaîtront ici. Ajoutez la première !
+c1370|Vos contacts n’ont encore rien publié.
+c1371|Personnes : nom ou @id
+c1372|Photo dans le fil
+c1373|Visible par tous, reste sur votre profil
+c1374|Visible par vos contacts pendant 24 heures
+c1375|Bonjour ! Je vous écris au sujet de votre photo.
+c1376|Votre commentaire…
+c1377|Pas encore de commentaires
+c1378|Vidéos
+c1379|publications
+c1380|stories
+c1381|avec nous
+c1382|Ajoutez votre première photo
+c1383|Messages
+c1384|Toutes les discussions
+c1385|Pas encore de conversations
+c1386|Choisissez une discussion à gauche
+c1387|Écrivez dans votre langue — ils la lisent dans la leur.
+c1388|Demandes de contact
+c1389|Vidéo
+c1390|Une courte vidéo jusqu’à 60 secondes
+c1391|Les courtes vidéos des habitants de Médine apparaîtront ici. Faites la première !
+c1392|Appuyez pour le son
+c1393|Vidéo publiée
+c1394|La vidéo dure plus de 60 secondes
+c1395|Utile à proximité
+c1396|Tout voir
+c1397|Petits boulots et services
+c1398|Petites annonces
+c1399|Logement
+c1400|Bonjour ! Je vous écris au sujet de votre vidéo.
+c1401|Annonces
+c1402|Même nom que dans Nakhlio. Vous pouvez le modifier dans votre profil Nakhlio.
+c1403|abonnés
+c1404|abonnements
+c1405|Ajoutez quelques mots sur vous
+c1406|Supprimer l’avis
+c1407|Comment s’est passée la transaction ? Quelques mots pour les autres acheteurs
+c1408|Vous pouvez évaluer une boutique après qu’elle vous a répondu dans Magaam.
+c1409|Retirer le badge
+c1410|Rétablir le badge
+c1411|Retiré par un administrateur
+c1412|Ce badge est attribué automatiquement, selon ce que la personne fait sur le site.
+c1413|Actuellement :
+c1414|Mentions « Utile »
+c1415|avis, note
+c1416|Personne pour l’instant
+c1417|À propos de l’annonce
+c1418|Profil et paramètres
+c1419|Vos conversations apparaîtront ici
+c1420|Ouvrez une annonce sur Nakhlio et appuyez sur « Écrire » — la conversation apparaîtra ici.
+c1421|Parcourir les annonces
+c1422|Écrire
+c1423|Demandes de message
+c1424|De personnes qui ne sont pas dans vos contacts
+c1425|Mon lien et QR
+c1426|Montrez le QR ou envoyez le lien pour qu’on vous trouve
+c1427|Comment me trouver
+c1428|Montrez ce QR ou envoyez le lien. Seules les personnes qui l’ont peuvent vous trouver : elles vous écrivent et vous décidez d’accepter ou non.
+c1429|Créer un nouveau lien
+c1430|L’ancien lien et le QR ne fonctionneront plus. Vos contacts restent. Continuer ?
+c1431|C’est fait : voici votre nouveau lien
+c1432|Mon contact Magaam :
+c1433|Rechercher des contacts
+c1434|Vos proches apparaîtront ici
+c1435|Montrez votre QR ou envoyez votre lien. Une fois acceptés mutuellement, la personne apparaît ici.
+c1436|Ouvrir la discussion
+c1437|Retirer {n} de vos contacts ? La discussion reste.
+c1438|{n} veut discuter avec vous
+c1439|Cette personne n’est pas dans vos contacts. Acceptez pour répondre, ou supprimez : elle ne sera pas prévenue.
+c1440|Signaler
+c1441|C’est fait : vous êtes maintenant dans les contacts l’un de l’autre
+c1442|Demande supprimée
+c1443|Ceci est une demande. {n} la verra et décidera de l’accepter. D’ici là, vous pouvez encore envoyer {k} messages.
+c1444|Demande envoyée. En attente de la réponse de {n}.
+c1445|Vous pouvez envoyer jusqu’à 3 messages avant sa réponse
+c1446|Ce lien ne fonctionne pas
+c1447|La personne en a peut-être créé un nouveau. Demandez-lui de le renvoyer.
+c1448|C’est votre lien
+c1449|Envoyez-le aux personnes à qui vous voulez donner votre contact.
+c1450|Votre premier message arrive comme une demande. {n} décide de l’accepter ou non.
+c1451|Dans vos contacts
+c1452|Vue de l’administrateur principal. Ici, vous écrivez uniquement en tant qu’« Administrateur » et pouvez supprimer les infractions.
+c1453|Un profil « Administrateur » séparé : demandes, signalements, utilisateurs. Votre nom est masqué.
+c1454|Vous consultez en tant qu’administrateur. Personne ne vous voit tant que vous n’écrivez pas. Vos messages sont signés « Administrateur ».
+c1455|Vous écrivez en tant qu’« Administrateur »
+c1456|Photographiez votre passeport avec votre téléphone
+c1457|1. Pointez l’appareil photo de votre téléphone vers ce code.<br>2. Connectez-vous à Nakhlio avec le même e-mail qu’ici.<br>3. Photographiez la page du passeport ou de l’iqama avec votre photo et votre nom, puis appuyez sur « Envoyer pour vérification ».<br>Une fois envoyé depuis le téléphone, vous pouvez fermer cette fenêtre.
+c1458|Connectez-vous à Nakhlio avec le même e-mail que sur l’ordinateur. L’étape de la photo du passeport s’ouvre juste après la connexion.
+c1459|Utiliser la caméra de cet ordinateur
+c1460|Vous venez de l’ordinateur. Photographiez ici, sur le téléphone, la page du passeport ou de l’iqama avec votre photo et votre nom, puis appuyez sur « Envoyer pour vérification ».
+c1461|Vérifiez le passeport : la personne a 18 ans ou plus
+c1462|pas d’année de naissance — impossible d’approuver
+c1463|Le ✓ n’est attribué qu’à partir de 18 ans.
+c1464|Un document a été vérifié par l’équipe Nakhlio.
+c1465|D’autres ont marqué « Utile » 10 fois ou plus ses publications et réponses dans le Majlis. Attribué automatiquement.
+c1466|D’autres ont marqué « Utile » 30 fois ou plus. Attribué automatiquement.
+c1467|3 avis ou plus de personnes qui lui ont écrit, moyenne de 4,5 ou plus. Attribué automatiquement.
+c1468|Connectez-vous pour voir la traduction
+c1469|Connectez-vous pour ouvrir ce lien

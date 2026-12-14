@@ -317,5 +317,7 @@ window.FX = {
   edit_b: D("Изменить", "Edit", "تعديل"),
   edit_t: D("Изменить объявление", "Edit listing", "تعديل الإعلان"),
   vf_s1a: D("Фото в профиле", "Profile photo", "صورة الملف الشخصي"),
+  tr_login: D("Войдите, чтобы увидеть перевод", "Sign in to see the translation", "سجّل الدخول لرؤية الترجمة"),
+  link_login: D("Войдите, чтобы открыть эту ссылку", "Sign in to open this link", "سجّل الدخول لفتح هذا الرابط"),
 };
 })();

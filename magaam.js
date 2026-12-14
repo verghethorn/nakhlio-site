@@ -288,7 +288,7 @@ const likeN = (p) => (p.likes || 0) + (st().likes[p.id] ? 1 : 0);
 const agoTxt = (h) => (h == null ? '' : h < 24 ? nf(h) + ' ' + (NK.lang === 'ru' ? 'ч' : NK.lang === 'ar' ? 'س' : 'h') : nf(Math.round(h / 24)) + ' ' + (NK.lang === 'ru' ? 'д' : NK.lang === 'ar' ? 'ي' : 'd'));
 const nameOf = (n) => (n === '@me' ? (NK.S.me ? NK.S.me.name : t('you')) : n);
 const mgAv = (n, sz) => `<span class="mgav ${sz || ''}">${avatar(n)}</span>`;
-const pLink = (n, inner) => `<button class="pbtn" data-act="mgp" data-v="${esc(n)}" aria-label="${esc(t('profile'))}">${inner}</button>`;
+const pLink = (n, inner) => `<button class="pbtn" data-act="mgp" data-v="${esc(n)}" aria-label="${esc(t('profile_l'))}">${inner}</button>`;
 const capHtml = (p) => { const tr = p.who !== '@me' && LANG_OF[p.who] && LANG_OF[p.who] !== NK.lang; return `${esc(txt(p.cap || ''))}${tr ? `<span class="mgtr">${small('translate')}${t('auto_tr')}</span>` : ''}`; };
 
 const ROOTS = ['mg', 'mgfeed', 'mgexplore', 'mgreels', 'mgchats', 'mgcontacts', 'mgme'];
@@ -301,10 +301,12 @@ const _navOld = (on) => `<nav class="mgnav">${[['mg', 'home', 'feed'], window.LI
   v === 'mgnew' ? `<button class="mgplus" data-act="mgnew" aria-label="${M('create')}">${ic('plus')}</button>`
   : `<button class="${on === v || (v === 'mgchats' && on === 'mgfriends') ? 'on' : ''}" data-act="mggo" data-v="${v}">${v === 'mgme' && NK.S.me ? (window.__mgMeAv ? window.__mgMeAv() : mgAv('@me', 'xs')) : ic(i)}${v === 'mgchats' && window.__mgUnread ? `<em class="mgbadge num">${window.__mgUnread > 99 ? '99+' : window.__mgUnread}</em>` : ''}<span>${k ? M(k) : t('profile_l')}</span></button>`).join('')}</nav>`;
 function rulesModal() {
-  const g = st(); if (g.rulesOk || document.querySelector('.tmodal')) return;
+  const g = st(); const LP = window.LIVE && window.LIVE.profile; /* v124: acceptance is kept in the profile, not only on this device */
+  if (!g.rulesOk && !g.rulesAsk && LP && LP.mg_rules_at) { g.rulesOk = true; save(); }
+  if (g.rulesOk || document.querySelector('.tmodal')) return;
   const host = document.querySelector('.app') || document.body; const w = document.createElement('div'); w.className = 'tmodal';
   w.innerHTML = `<div class="tbox mgrbox" role="dialog" aria-modal="true">${mgLogo('big')}<h3>${M('r_t')}</h3><p>${M('r_intro')}</p><ul>${['r5', 'r3', 'r6', 'r4'].map(k => `<li>${M(k)}</li>`).join('')}</ul><button class="btn primary full mgbtn">${M('r_ok')}</button></div>`;
-  w.querySelector('button').onclick = () => { g.rulesOk = true; save(); w.remove(); };
+  w.querySelector('button').onclick = () => { g.rulesOk = true; g.rulesAsk = false; save(); w.remove(); const L = window.LIVE; if (L && L.profile && !L.profile.mg_rules_at) L.updateProfile({ mg_rules_at: new Date().toISOString() }).catch(() => {}); };
   host.appendChild(w);
 }
 const wrapView = (on, body, title) => (setTimeout(rulesModal, 60), { html: `<div class="mg">${top(title, on)}${body}</div>${nav(on)}` });
@@ -462,7 +464,7 @@ if (LV) {
   const av = (uid, sz) => { const ph = mphoto(uid); return `<span class="mgav ${sz || ''}">${ph ? `<span class="av" style="background:${cu(ph)} center/cover"></span>` : liveAv(uid)}</span>`; };
   window.__mgMeAv = () => av(meId(), 'xs');
   const vm = (uid) => uid === LV.SYS ? `<span class="vmk" title="Nakhlio">${small('shield')}</span>` : prof(uid).verified ? vmark(window.VERIFIED[0]) : ''; // the shield only on the real system Administrator
-  const link = (uid, inner) => LV.isSys && LV.isSys(uid) ? `<span class="pbtn">${inner}</span>` : `<button class="pbtn" data-act="mgp" data-v="${uid}" aria-label="${esc(t('profile') + ': ' + mname(uid))}">${inner}</button>`; /* v108: no page for the Administrator or a deleted account */
+  const link = (uid, inner) => LV.isSys && LV.isSys(uid) ? `<span class="pbtn">${inner}</span>` : `<button class="pbtn" data-act="mgp" data-v="${uid}" aria-label="${esc(t('profile_l') + ': ' + mname(uid))}">${inner}</button>`; /* v108: no page for the Administrator or a deleted account */
   const TRC = {};
   const ORIG = {};
   const langName = (c) => { try { const n = new Intl.DisplayNames([NK.lang || 'en'], { type: 'language' }).of(c); if (n && n !== c) return n.charAt(0).toLocaleUpperCase(NK.lang) + n.slice(1); } catch (e) {} return ((window.LANGS || []).find(l => l.code === c) || {}).name || c; };
@@ -534,7 +536,7 @@ if (LV) {
     const rq = m.reply_to ? list.find(x => x.id === m.reply_to) : null;
     const txtv = mine ? m.body : trText('mg' + m.id, m.body, m.lang);
     return `<div class="mgb ${mine ? 'me' : ''} ${m.media_url && !m.body && m.media_kind !== 'audio' ? 'media' : ''}" data-act="${W_ ? 'noop' : 'mgbtap'}" data-v="${m.id}" data-mid="${m.id}">${W_ ? `<b class="mgwho">${esc(mname(m.sender))}</b>` : `<b class="m8who">${esc(mname(m.sender))}</b>`}${rq ? `<span class="mgq"><b>${esc(mname(rq.sender))}</b>${esc(rq.deleted ? M('deleted') : rq.body || kindTxt(rq))}</span>` : ''}${m.product_id ? prodCardMsg(m) : ''}${mediaInBubble(m)}${m.body && !(m.product_id && PRODS[m.product_id] && m.body.startsWith('🛍')) ? `<span class="mgtx" dir="auto">${esc(txtv)}</span>` : ''}${!mine ? trBadge('mg' + m.id) : ''}<small>${hm(m.created_at)}${mine && !W_ ? ticks(m, chatId) : ''}</small></div>`; };
-  const threadHtml = (chatId) => { const list = MGM[chatId] || []; let last = ''; return list.map(m => { const d = new Date(m.created_at).toDateString(); const sep = d !== last ? `<div class="mgday"><span>${dayLabel(m.created_at)}</span></div>` : ''; last = d; const W_ = WATCH[chatId]; const mine = m.sender === (W_ ? W_.a : meId()); return sep + `<div class="mgbrow ${mine ? 'me' : ''}"><button class="pbtn m8bav" data-act="mgp" data-v="${m.sender}" aria-label="${esc(t('profile') + ': ' + mname(m.sender))}">${av(m.sender, 'bb')}</button>${bubble(m, chatId)}</div>`; }).join(''); };
+  const threadHtml = (chatId) => { const list = MGM[chatId] || []; let last = ''; return list.map(m => { const d = new Date(m.created_at).toDateString(); const sep = d !== last ? `<div class="mgday"><span>${dayLabel(m.created_at)}</span></div>` : ''; last = d; const W_ = WATCH[chatId]; const mine = m.sender === (W_ ? W_.a : meId()); return sep + `<div class="mgbrow ${mine ? 'me' : ''}"><button class="pbtn m8bav" data-act="mgp" data-v="${m.sender}" aria-label="${esc(t('profile_l') + ': ' + mname(m.sender))}">${av(m.sender, 'bb')}</button>${bubble(m, chatId)}</div>`; }).join(''); };
   const paintThread = () => { if (!openChat) return; const th = document.getElementById('mgthread'); if (!th) return; const rb = document.getElementById('mgreqbox'); if (rb) rb.innerHTML = reqBanner(openChat.u, openChat.id); const atEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 120; th.innerHTML = threadHtml(openChat.id); if (atEnd) scrollEnd(); };
   const scrollEnd = () => setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 20);
   const markRead = (chatId) => { LV.mgRead(chatId).catch(() => {}); };
@@ -828,7 +830,7 @@ if (LV) {
       case 'mgattach': attachSheet(); return true;
       case 'mgplusmenu': plusMenu(); return true;
       case 'mglangs': langsSheet(); return true;
-      case 'mgrules': NK.S.mg && (NK.S.mg.rulesOk = false); save(); render(); return true;
+      case 'mgrules': NK.S.mg && (NK.S.mg.rulesOk = false, NK.S.mg.rulesAsk = true); save(); render(); return true;
       case 'mgback': NK.back(); return true;
       case 'mgorig': ORIG[v] = !ORIG[v]; if (cur().v === 'mgchat' && document.getElementById('mgthread')) paintThread(); else render(); return true;
       case 'mgumenu': { const rel = R(); const inC = rel.contacts && rel.contacts.has(v); const bl = rel.blocked && rel.blocked.has(v);
@@ -1253,7 +1255,14 @@ if (LV) {
   V.mg = () => V.mgchats();
   /* the listing a chat is about: kept on the first message sent from a listing (media_meta.ref), shown as a card on top of the chat */
   const PREF21 = {}; const SENT21 = {}; let PEND21 = null;
-  const refOf21 = (id) => { if (PREF21[id]) return PREF21[id]; const l = MGM[id] || []; for (let i = l.length - 1; i >= 0; i--) { const mm = l[i].media_meta; if (mm && mm.ref && mm.ref.id) return mm.ref; } return null; };
+  const DBREF21 = {}; /* v124: the listing a chat is about, read from mg_chat_refs when no message carries the card */
+  const dbRef21 = (id) => { if (DBREF21[id] !== undefined || !LV || !LV.sb) return; DBREF21[id] = null;
+    LV.sb.from('mg_chat_refs').select('item_id,first_at').eq('chat_id', id).order('first_at', { ascending: false }).limit(1).then(r => { const it = r.data && r.data[0]; if (!it || !it.item_id) return;
+      return LV.sb.from('items').select('id,title,price,photos,section,cat,unit,term,details,price_num').eq('id', it.item_id).maybeSingle().then(q => { const x = q.data; if (!x) return;
+        const ph = x.photos && x.photos[0] ? new URL(NK.img(x.photos[0]), location.href).href : '';
+        const o = { section: x.section, cat: x.cat || '', unit: x.unit || 'neg', price: x.price_num, term: x.term || '', d: x.details || {} }; /* same shape as app.js lstFromRow */
+        DBREF21[id] = { k: 'lst', id: x.id, t: NK.txt(x.title), p: NK.lstPrice(o), pv: Object.assign({}, o, { d: { neg: !!o.d.neg } }), ph }; }); }).catch(() => {}); };
+  const refOf21 = (id) => { if (PREF21[id]) return PREF21[id]; const l = MGM[id] || []; for (let i = l.length - 1; i >= 0; i--) { const mm = l[i].media_meta; if (mm && mm.ref && mm.ref.id) return mm.ref; } if (DBREF21[id]) return DBREF21[id]; dbRef21(id); return null; };
   const refHtml21 = (id) => { const x = refOf21(id); if (!x) return ''; return '<button class="m21ref" data-act="mgref" data-v="' + esc(x.k + '|' + x.id) + '">' + (x.ph ? '<img src="' + esc(x.ph) + '" alt="" loading="lazy">' : '<i>' + ic('tag') + '</i>') + '<span class="grow"><small>' + L(P21.about) + '</small><b>' + esc(x.t || '') + '</b>' + (x.p ? '<em class="num">' + esc(x.pv && NK.lstPrice ? NK.lstPrice(x.pv) : x.p) + '</em>' : '') + '</span>' + ic('chev', 'flip chev') + '</button>'; };
   const fill21 = (id, n) => { const s = document.getElementById('m21slot'); if (!s || s.dataset.c !== id) return; const h = refHtml21(id); if (h && !s.innerHTML) s.innerHTML = h; else if (!h && n < 20) setTimeout(() => fill21(id, n + 1), 300); };
   const C21 = V.mgchat;

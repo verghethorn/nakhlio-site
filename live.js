@@ -225,7 +225,7 @@ L.supportChatFor = async (userId) => {
 L.chat = async (id) => ok(await sb.from('chats').select('*').eq('id', id).maybeSingle());
 L.messages = async (chatId) => ok(await sb.from('messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: true }).limit(500));
 L.send = async (chatId, body, lang) => (guard(body, false), L.asAdmin()) ? ok(await sb.rpc('adm_send', { p_chat: chatId, p_body: body, p_lang: L.detectLang(body, lang) })) : ok(await sb.from('messages').insert({ chat_id: chatId, sender: L.user.id, body, lang: L.detectLang(body, lang) }).select().single());
-L.deleteMessage = async (id) => ok(await sb.from('messages').delete().eq('id', id));
+L.deleteMessage = async (id) => { const r = ok(await sb.from('messages').delete().eq('id', id).select('id')); if (!r || !r.length) throw new Error('not_deleted'); return r; }; /* v124: 0 rows = not deleted */
 let chan = null;
 L.onMessage = (cb) => { L.listeners.push(cb); if (chan) return; chan = sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p) => L.listeners.forEach(f => { try { f(p.new); } catch (e) {} })).subscribe(); };
 
@@ -367,6 +367,7 @@ L.searchUsers = async (q, f, n) => { let s = sb.from('profiles').select('*', { c
   const r = await s.order('created_at', { ascending: false }).range(0, (n || 50) - 1); if (r.error) throw r.error; r.data.forEach(p => PC[p.id] = p); return { rows: r.data, count: r.count || 0 }; };
 L.userDms = async (uid) => { const rows = ok(await sb.from('chats').select('*').eq('kind', 'dm').or(`user1.eq.${uid},user2.eq.${uid}`).order('last_at', { ascending: false }).limit(100)); await L.prof(rows.flatMap(c => [c.user1, c.user2]));
   const last = await Promise.all(rows.map(c => sb.from('messages').select('*').eq('chat_id', c.id).order('created_at', { ascending: false }).limit(1).then(r => (r.data || [])[0] || null))); rows.forEach((c, i) => c.last = last[i]); return rows; };
+L.delReported = async (rid) => ok(await sb.rpc('adm_del_reported', { p_report: +rid })); /* v124: delete the reported message, close its reports */
 L.closeReport = async (id) => ok(await sb.from('reports').update({ status: 'done' }).eq('id', id));
 L.hidePost = async (id, hidden) => ok(await sb.from('mg_posts').update({ hidden }).eq('id', id));
 L.deletePost = async (id) => ok(await sb.from('mg_posts').delete().eq('id', id));
@@ -406,12 +407,13 @@ const rmOwnMedia = async (urls) => { const me = L.user && L.user.id; if (!me) re
 L.updItem = async (id, f, oldPhotos) => { guardF(f, true);
   const row = ok(await sb.from('items').update(Object.assign({}, f, f.title || f.descr ? { lang: L.detectLang((f.title || '') + ' ' + (f.descr || ''), f.lang) } : {})).eq('id', id).select().single());
   await rmOwnMedia((oldPhotos || []).filter(u => !(row.photos || []).includes(u))); return row; };
-L.delItem = async (id) => { const was = await sb.from('items').select('photos,author').eq('id', id).maybeSingle(); ok(await sb.from('items').delete().eq('id', id));
+const gone = (r) => { if (!r || !r.length) throw new Error('not_deleted'); return r; }; /* v124: 0 rows = nothing was deleted, never show ✓ */
+L.delItem = async (id) => { const was = await sb.from('items').select('photos,author').eq('id', id).maybeSingle(); gone(ok(await sb.from('items').delete().eq('id', id).select('id')));
   if (was.data && L.user && was.data.author === L.user.id) await rmOwnMedia(was.data.photos); return null; };
-L.delForum = async (id) => ok(await sb.from('forum_posts').delete().eq('id', id));
+L.delForum = async (id) => gone(ok(await sb.from('forum_posts').delete().eq('id', id).select('id')));
 L.comments = async (prefix) => { const rows = ok(await sb.from('comments').select('*').like('target', prefix + '%').order('created_at').limit(2000)); await L.prof(rows.map(r => r.author)); return rows; };
 L.addComment = async (target, body, lang, to_name, as_admin) => (as_admin || guard(body, true), as_admin) ? ok(await sb.rpc('adm_comment', { p_target: target, p_body: body, p_lang: L.detectLang(body, lang), p_to_name: to_name || '' })) : ok(await sb.from('comments').insert({ target, author: L.user.id, body, lang: L.detectLang(body, lang), to_name: to_name || '', as_admin: !!as_admin }).select().single());
-L.delComment2 = async (id) => ok(await sb.from('comments').delete().eq('id', id));
+L.delComment2 = async (id) => gone(ok(await sb.from('comments').delete().eq('id', id).select('id')));
 L.badgeStats = async (uids) => ok(await sb.rpc('badge_stats', { uids }));
 /* v112: reviews on listings. Reading goes through server functions only (no author ids), writing is checked by RLS. */
 const RSC = {}; // review stats cache: 'i:<item>' / 's:<seller>' -> {n, avg, d5..d1}
@@ -439,10 +441,10 @@ L.helpful = async (prefix) => ok(await sb.rpc('helpful_counts', { prefix: prefix
 L.setHelpful = async (target, on) => { if (on) await sb.from('helpful').insert({ target, user_id: L.user.id }); else await sb.from('helpful').delete().eq('target', target).eq('user_id', L.user.id); };
 L.roomMsgs = async (space) => { const rows = ok(await sb.from('room_messages').select('*').like('room', space + ':%').order('created_at').limit(2000)); await L.prof(rows.map(r => r.author)); return rows; };
 L.roomSend = async (room, body, lang, to_name, as_admin) => (as_admin || guard(body, true), as_admin) ? ok(await sb.rpc('adm_room', { p_room: room, p_body: body, p_lang: L.detectLang(body, lang), p_to_name: to_name || '' })) : ok(await sb.from('room_messages').insert({ room, author: L.user.id, body, lang: L.detectLang(body, lang), to_name: to_name || '', as_admin: !!as_admin }).select().single());
-L.delRoomMsg = async (id) => ok(await sb.from('room_messages').delete().eq('id', id));
+L.delRoomMsg = async (id) => gone(ok(await sb.from('room_messages').delete().eq('id', id).select('id')));
 L.events = async () => { const rows = ok(await sb.from('events').select('*, event_going(user_id)').order('created_at', { ascending: false }).limit(200)); await L.prof(rows.map(r => r.author)); return rows; };
 L.addEvent = async (f) => (guardF(f, true), ok(await sb.from('events').insert(Object.assign({ author: L.user.id }, f)).select().single()));
-L.delEvent = async (id) => ok(await sb.from('events').delete().eq('id', id));
+L.delEvent = async (id) => gone(ok(await sb.from('events').delete().eq('id', id).select('id')));
 L.going = async (id, on) => { if (on) await sb.from('event_going').insert({ event_id: id, user_id: L.user.id }); else await sb.from('event_going').delete().eq('event_id', id).eq('user_id', L.user.id); };
 let rchan = null; L.roomListeners = [];
 L.onRoom = (cb) => { L.roomListeners.push(cb); if (rchan) return; rchan = sb.channel('rooms').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_messages' }, (p) => L.roomListeners.forEach(f => { try { f(p.new); } catch (e) {} })).subscribe(); };
