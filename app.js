@@ -279,10 +279,12 @@ const topbar = (title, opts) => `<div class="topbar">${opts && opts.noBack ? '' 
 /* approximate district centres — the map shows the district, never the exact building */
 const GEO = { central: [24.4686, 39.6111], ranuna: [24.4575, 39.6195], fath: [24.4935, 39.5995], sultanah: [24.4795, 39.5860], rayah: [24.5290, 39.5615], jamiah: [24.4810, 39.5480], qaswa: [24.4410, 39.6480], salam: [24.4905, 39.5660], iskan: [24.5095, 39.6215], aziziyah: [24.4245, 39.6150] };
 function mapBlock(dk, capHtml) {
-  const g = GEO[dk] || GEO.central; const name = loc(dk) + ', Medina';
-  const gm = `https://www.google.com/maps/search/?api=1&query=${g[0]},${g[1]}`;
-  const am = `https://maps.apple.com/?ll=${g[0]},${g[1]}&q=${encodeURIComponent(name)}&z=14`;
-  return `<div class="map real"><iframe src="https://maps.google.com/maps?q=${g[0]},${g[1]}&z=14&hl=${lang}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${esc(name)}"></iframe></div>
+  /* v115: only some districts have a centre point; for the rest the map searches the district by name (it used to show the city centre) */
+  const g = GEO[dk]; const name = loc(dk) + ', Medina'; const en = ((window.DIST || {})[dk] || {}).en; const qn = encodeURIComponent((en || loc(dk)) + ', Medina, Saudi Arabia');
+  const q = g ? `${g[0]},${g[1]}` : qn;
+  const gm = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  const am = g ? `https://maps.apple.com/?ll=${g[0]},${g[1]}&q=${encodeURIComponent(name)}&z=14` : `https://maps.apple.com/?q=${qn}`;
+  return `<div class="map real"><iframe src="https://maps.google.com/maps?q=${q}&z=14&hl=${lang}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${esc(name)}"></iframe></div>
     <div class="map-cap">${capHtml}</div>
     <div class="maplinks"><a class="btn sm soft" href="${gm}" target="_blank" rel="noopener">${small('pin')}Google Maps</a><a class="btn sm soft" href="${am}" target="_blank" rel="noopener">${small('pin')}Apple Maps</a></div>`;
 }
@@ -572,6 +574,10 @@ const secTag = (x) => { const s = x.section; const lbl = s === 'services' ? L(sv
 // v112: «★ 4,8 (12)» on cards of rent and services (not on things: price and condition matter more there)
 const lstChip = (x) => { if (!LV || !x.live || x.section === 'ads' || isSB(x)) return ''; const st = LV.rstat('item', x.id); return st && st.n ? rateChip(st.n, st.avg) : ''; };
 const lstStats = (items) => { if (!LV) return; const ids = items.filter(x => x.live && x.section !== 'ads' && !isSB(x)).map(x => x.id); if (ids.length) want('rs:l:' + ids.length + ':' + ids.slice(0, 3).join(','), () => LV.reviewStats(ids, [])); };
+/* v115: the photo rule (min 320 px, max 25 MB) under every photo picker */
+/* v115: complaints come in any language: the admin reads them in his own (Gemini), original underneath */
+const admTx = (s) => { const tr = LV && LV.detectLang ? liveTx({ t: s, lang: LV.detectLang(s, '') }) : s; return tr && tr !== s ? `${esc(tr)}<br><small style="opacity:.6">${esc(s)}</small>` : esc(s); };
+const phHint = () => (LV && LV.photoHint ? `<small class="hint phh">${esc(LV.photoHint())}</small>` : '');
 function lstCard(x, tag) {
   const ph = x.photos[0]; const s = x.section;
   const meta = s === 'housing' ? `<span>${ic('bed')}${esc(htLabel(htKey(x)))}</span>${x.d.area ? `<span>${ic('layers')}${nf(x.d.area)} m²</span>` : ''}<span>${ic('pin')}${esc(loc(x.dist))}</span>${x.d.walk ? `<span>${ic('walk')}${nf(x.d.walk)} ${t('min')}</span>` : ''}`
@@ -732,7 +738,7 @@ function lstSheet(sec, pre) {
     : `<div class="field"><label for="lscs">${XL('scat')}</label><select id="lscs">${SVCK.map(([k, , n]) => `<option value="${k}" ${k === st.cat ? 'selected' : ''}>${esc(L(n))}</option>`).join('')}</select></div>
       <div class="field"><label for="lsl">${XL('langs_l')}</label><input id="lsl" maxlength="80" value="${esc((S.me && S.me.langs) || '')}"></div>`);
   const w = sheet(`<h3>${XL(sec === 'housing' ? 'new_h' : sec === 'transport' ? 'new_t' : sec === 'ads' ? 'new_a' : 'new_s')}</h3>
-    ${dealF}<div class="field"><label>${XL('photos_l')}<span id="lsphreq">${sec === 'services' || (sec === 'ads' && st.cat === 'wanted') ? ` <span class="opt-l">${t('optional')}</span>` : ' *'}</span></label><div class="lsths" id="lsth"></div><small class="hint">${XL('photos_h')}</small></div>
+    ${dealF}<div class="field"><label>${XL('photos_l')}<span id="lsphreq">${sec === 'services' || (sec === 'ads' && st.cat === 'wanted') ? ` <span class="opt-l">${t('optional')}</span>` : ' *'}</span></label><div class="lsths" id="lsth"></div><small class="hint">${XL('photos_h')}</small>${phHint()}</div>
     ${extra}
     <div class="field"><label for="lst">${XL('title_l')} *</label><input id="lst" maxlength="120" placeholder="${XL('title_ph_' + (sec === 'ads' ? 'a' : sec[0]))}"></div>
     <div class="field"><label for="lsx">${XL('desc_l')} *</label><textarea id="lsx" rows="5" maxlength="3000" placeholder="${XL('desc_ph_' + (sec === 'ads' ? 'a' : sec[0]))}"></textarea></div>
@@ -1452,7 +1458,7 @@ function profileForm(d, forEdit) {
     ${forEdit ? '' : `<div class="field"><label>${t('gender_l')} *</label><div class="seg gsel"><button type="button" class="${d.gender === 'm' ? 'on' : ''}" data-g="m">${t('male')}</button><button type="button" class="${d.gender === 'f' ? 'on' : ''}" data-g="f">${t('female')}</button></div><small class="hint">${t('gender_note')}</small>${fieldErr('gender')}</div>`}
     <div class="field"><label>${t('photos_l')} <span class="opt-l">${t('optional')}</span></label>
       <div class="pgrid">${[0].map(i => photos[i] ? `<div class="pslot" style="background-image:${cu(photos[i])}">${i === 0 ? `<span class="pmain">${t('main_photo')}</span>` : ''}<button type="button" class="prm" data-rm="${i}" aria-label="${t('remove')}">${ic('x')}</button></div>` : `<label class="pslot empty">${ic('camera')}<span>${t('add')}</span><input type="file" accept="image/*" data-pi="${i}" hidden></label>`).join('')}</div>
-      <small class="hint">${t('photos_hint')}</small></div>
+      <small class="hint">${t('photos_hint')}</small>${phHint()}</div>
     <div class="field"><label for="rjob">${t('job_l')} <span class="opt-l">${t('optional')}</span></label><input id="rjob" value="${esc(d.job || '')}" placeholder="${t('job_ph')}"></div>
     <div class="field"><label for="rabout">${t('about_l')} <span class="opt-l">${t('optional')}</span></label><textarea id="rabout" rows="3" placeholder="${t('about_ph')}">${esc(d.about || '')}</textarea></div>
     <div class="field"><label for="rdist">${t('district_l')} <span class="opt-l">${t('optional')}</span></label><select id="rdist"><option value="">—</option>${distKeys().map(k => `<option value="${k}" ${d.dist === k ? 'selected' : ''}>${esc(loc(k))}</option>`).join('')}</select></div>`;
@@ -1705,7 +1711,7 @@ function gateRegLive() {
     body = `<h1>${t('reg_title')}</h1><p class="lead">${t('reg_sub')}</p><div id="pform">
     <div class="field"><label>${FXL('avatar_l')} <span class="opt-l">${t('optional')}</span></label>
       <div class="pgrid">${ph ? `<div class="pslot" style="background-image:${cu(ph)}"><button type="button" class="prm" data-rm="0" aria-label="${t('remove')}">${ic('x')}</button></div>` : `<label class="pslot empty">${ic('camera')}<span>${t('add')}</span><input type="file" accept="image/*" data-pi="0" hidden></label>`}</div>
-      <small class="hint">${FXL('avatar_hint')}</small></div>
+      <small class="hint">${FXL('avatar_hint')}</small>${phHint()}</div>
     <div class="field"><label for="rname">${FXL('full_name_l')} *</label><input id="rname" maxlength="60" value="${esc(lreg.name || '')}" autocomplete="name">${err('name')}</div>
     <div class="field"><label for="rlogin">${FXL('login_l')} *</label><input id="rlogin" maxlength="24" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ahmed.k" value="${esc(lreg.login || '')}"><small class="hint">${FXL('login_hint')}</small>${err('login')}</div>
     <div class="field"><label>${t('gender_l')} *</label><div class="seg gsel"><button type="button" class="${lreg.gender === 'm' ? 'on' : ''}" data-g="m">${t('male')}</button><button type="button" class="${lreg.gender === 'f' ? 'on' : ''}" data-g="f">${t('female')}</button></div><small class="hint">${FXL('gender_lock')}</small>${err('gender')}</div>
@@ -2189,7 +2195,7 @@ const operatorView = (p) => {
       body = reps === undefined ? `<p class="note">…</p>` : !reps || !reps.length ? `<p class="note">${FXL('no_reports')}</p>` : `<div class="list one">${reps.map(r => { const au = r.target_type === 'user' ? r.target_id : r.target_author;
         return `<div class="card rep ${r.status}"><div class="sub" style="margin:0 0 6px">${new Date(r.created_at).toLocaleString(locale())} · ${FXL('reported_by')}: ${esc(pname(r.reporter))}</div>
         ${au ? `<b>${FXL('violator')}: ${esc(pname(au))}</b>` : ''}${r.place ? `<div class="sub">${esc(r.place.startsWith('dm:') || r.place.startsWith('mg:') ? FXL('in_dm') + (r.place.startsWith('mg:') ? ' · Magaam' : '') : r.place)}</div>` : ''}
-        ${r.snapshot ? `<p style="margin:8px 0 0;padding:8px 10px;background:var(--sand);border-radius:10px;white-space:pre-wrap">${esc(r.snapshot)}</p>` : ''}${r.reason ? `<p style="margin:6px 0 0">${esc(r.reason)}</p>` : ''}
+        ${r.snapshot ? `<p style="margin:8px 0 0;padding:8px 10px;background:var(--sand);border-radius:10px;white-space:pre-wrap">${admTx(r.snapshot)}</p>` : ''}${r.reason ? `<p style="margin:6px 0 0">${admTx(r.reason)}</p>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${openBtn(r)}${r.status === 'open' ? delBtn(r) : ''}${au && r.status === 'open' ? `<button class="btn sm soft" data-act="admuser" data-v="${au}">${FXL('act_ban')} / ${FXL('act_warn')}</button>` : ''}${r.status === 'open' ? `<button class="btn sm green" data-act="admdone" data-v="${r.id}">${FXL('act_done')}</button>` : `<span class="tag green">${FXL('act_done')}</span>`}</div></div>`; }).join('')}</div>`; }
     return { tabs: true, html: topbar(t('operator_panel')) + `<div class="wrap">${strip}${seg}${body}</div>` };
   }
@@ -2374,7 +2380,7 @@ function adSheetLive() {
     <div class="field"><label for="adt">${t('title_f')}</label><input id="adt" maxlength="120"></div>
     <div class="field"><label for="adp">${t('price_from')}, ${t('sar')}</label><input id="adp" inputmode="numeric" placeholder="300"></div>
     <div class="field"><label for="add">${t('description')}</label><textarea id="add" rows="3" maxlength="2000"></textarea></div>
-    <div class="field"><label>${t('photo')}</label><label class="mgpick" style="height:140px"><input type="file" id="adf" accept="image/*" hidden><span id="adprev">${ic('camera')}<b>${t('add_photo')}</b></span></label></div>
+    <div class="field"><label>${t('photo')}</label><label class="mgpick" style="height:140px"><input type="file" id="adf" accept="image/*" hidden><span id="adprev">${ic('camera')}<b>${t('add_photo')}</b></span></label>${phHint()}</div>
     <div class="field"><label for="adds">${t('district_l')}</label><select id="adds">${distKeys().map(k => `<option value="${k}" ${k === (S.me.dist || 'central') ? 'selected' : ''}>${esc(loc(k))}</option>`).join('')}</select></div>
     <button class="btn green full" style="margin-top:16px" id="adgo">${t('publish')}</button>`);
   w.querySelector('#adf').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; photo = await resizeImg(f); w.querySelector('#adprev').innerHTML = `<img loading="lazy" decoding="async" src="${photo}" alt="" style="width:100%;height:140px;object-fit:cover">`; };
@@ -2547,7 +2553,7 @@ if (LV) {
 }
 if (LV) { const t0 = LV.mgTyping; LV.asAdmin = () => isAdmin(); LV.sysLabel = () => FXL('nk_admin'); LV.delLabel = () => FXL('acc_deleted');
   if (t0) LV.mgTyping = function () { const h = t0.apply(this, arguments); if (h && h.send) { const s0 = h.send; h.send = function () { if (isAdmin()) return; return s0.apply(this, arguments); }; } return h; }; }
-window.NK = { cu, lt, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
+window.NK = { phHint, cu, lt, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
   get S() { return S; }, get lang() { return lang; }, get stack() { return stack; } };
 boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !DEMO) {
