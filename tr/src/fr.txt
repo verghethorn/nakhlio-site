@@ -1595,3 +1595,10 @@ c1316|Vente uniquement : ajoutez des photos, une description et un prix. Les ach
 c1317|Sans vérification du passeport, vous pouvez donner des objets gratuitement. Pour vendre, il faut être vérifié.
 c1318|Par exemple : miel de montagne du pays, 1 kg
 c1319|Ce que c’est et d’où ça vient, poids ou taille, date de péremption, lieu de retrait
+c1320|{n} sur {t} affichées. Les autres apparaîtront au fur et à mesure.
+c1321|Coche attribuée, la personne a été prévenue
+c1322|Refusé, le motif a été envoyé à la personne
+c1323|Décision enregistrée, mais le message n’est pas parti. Écrivez à la personne depuis l’Assistance.
+c1324|Passeport en cours de vérification
+c1325|En général 24 à 48 h. La réponse arrivera dans l’Assistance.
+c1326|Zone centrale
