@@ -1531,7 +1531,7 @@ function liveCommunity() {
   if (!LV) return;
   want('c:forum', async () => {
     const [posts, cms, hl] = await Promise.all([LV.forum(), LV.comments('forum:'), LV.helpful()]);
-    const hc = {}, mine = {}; hl.forEach(h => { hc[h.target] = (hc[h.target] || 0) + 1; if (h.user_id === meU()) mine[h.target] = 1; });
+    const hc = {}, mine = {}; hl.forEach(h => { hc[h.target] = h.n || 0; if (h.mine) mine[h.target] = 1; });
     const byT = cmMap(cms, hc, mine);
     Object.keys(POSTS).forEach(k => { POSTS[k] = []; }); TOPICS.forEach(k => { POSTS[k] = []; }); FAMILY.length = 0;
     posts.forEach(x => { const o = { id: x.id, q: x.kind === 'q', who: nm(x.author), uid: x.author, date: ym(x.created_at), text: lt(x.body, x.lang), helped: hc['forum:' + x.id] || 0, mineH: !!mine['forum:' + x.id], a: byT['forum:' + x.id] || [], hidden: x.hidden };

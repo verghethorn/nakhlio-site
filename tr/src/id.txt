@@ -4,7 +4,7 @@ u:copy_link|Salin tautan
 u:copied|Tautan disalin
 u:install_menu|Jendela pemasangan tidak muncul? Buka menu browser ⋮ lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.
 u:prayer_note|Kalender Ummul Qura · Madinah
-u:s_housing_d|Sewa, jual, beli
+u:s_housing_d|Sewa dan jual
 u:s_transport_d|Sewa dan jual: mobil, skuter
 u:s_ads_d|Barang, buku, makanan
 u:s_parcels_d|Siapa terbang, siapa titip
@@ -1509,3 +1509,4 @@ c1229|Pertama, verifikasi identitas Anda
 c1230|Hanya orang terverifikasi yang bisa menjual, menyewakan hunian atau kendaraan, menawarkan jasa, atau membawa titipan. Ini melindungi semua orang dari penipuan: Anda selalu tahu ada orang sungguhan di balik setiap iklan.
 c1231|Melihat iklan, mengobrol, dan memberi barang gratis tidak perlu verifikasi dan bisa dari negara mana pun.
 c1232|Untuk menjual, menyewakan, atau menawarkan jasa, perlu verifikasi paspor: pertama kali saat berada di Arab Saudi, lalu dari negara mana pun.
+c1233|Foto dan story dari warga Madinah

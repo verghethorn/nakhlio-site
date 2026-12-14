@@ -327,8 +327,8 @@ L.counts = async (id) => {
 };
 
 /* Magaam */
-const POSTSEL = '*, mg_likes(user_id), mg_comments(count)';
-const norm = (p) => { const me = L.user && L.user.id; return Object.assign(p, { likes: (p.mg_likes || []).length, liked: (p.mg_likes || []).some(x => x.user_id === me), ncm: ((p.mg_comments || [])[0] || {}).count || 0 }); };
+const POSTSEL = '*, like_count, mg_likes(user_id), mg_comments(count)'; /* v111: mg_likes returns only my own row; count via like_count */
+const norm = (p) => { const me = L.user && L.user.id; return Object.assign(p, { likes: p.like_count != null ? p.like_count : (p.mg_likes || []).length, liked: (p.mg_likes || []).some(x => x.user_id === me), ncm: ((p.mg_comments || [])[0] || {}).count || 0 }); };
 L.posts = async (type, author) => { if (type === 'story') return [];
   let q = sb.from('mg_posts').select(POSTSEL); q = type === 'grid' ? q.in('type', ['post', 'reel']) : q.eq('type', type || 'post'); q = q.neq('media_type', 'video').order('created_at', { ascending: false }).limit(60);
   if (author) q = q.eq('author', author);
@@ -395,7 +395,8 @@ L.reviews = async (seller) => { const rows = ok(await sb.from('reviews').select(
 L.saveReview = async (seller, stars, body, lang) => ok(await sb.from('reviews').upsert({ seller, author: L.user.id, stars, body: body || null, lang: lang || null }, { onConflict: 'seller,author' }));
 L.delReview = async (id) => ok(await sb.from('reviews').delete().eq('id', id));
 L.badgeOff = async (uid, badge, off) => ok(await sb.rpc('badge_off', { uid, badge, off }));
-L.helpful = async () => ok(await sb.from('helpful').select('*').limit(5000));
+/* v111: counts only, no user ids (helpful_counts RPC) */
+L.helpful = async (prefix) => ok(await sb.rpc('helpful_counts', { prefix: prefix || '' }));
 L.setHelpful = async (target, on) => { if (on) await sb.from('helpful').insert({ target, user_id: L.user.id }); else await sb.from('helpful').delete().eq('target', target).eq('user_id', L.user.id); };
 L.roomMsgs = async (space) => { const rows = ok(await sb.from('room_messages').select('*').like('room', space + ':%').order('created_at').limit(2000)); await L.prof(rows.map(r => r.author)); return rows; };
 L.roomSend = async (room, body, lang, to_name, as_admin) => (as_admin || guard(body, true), as_admin) ? ok(await sb.rpc('adm_room', { p_room: room, p_body: body, p_lang: L.detectLang(body, lang), p_to_name: to_name || '' })) : ok(await sb.from('room_messages').insert({ room, author: L.user.id, body, lang: L.detectLang(body, lang), to_name: to_name || '', as_admin: !!as_admin }).select().single());

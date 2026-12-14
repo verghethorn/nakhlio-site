@@ -4,7 +4,7 @@ u:copy_link|Bağlantıyı kopyala
 u:copied|Bağlantı kopyalandı
 u:install_menu|Yükleme penceresi çıkmadı mı? Tarayıcı menüsünü ⋮ açın ve “Uygulamayı yükle” veya “Ana ekrana ekle” seçin.
 u:prayer_note|Ümmül Kura takvimi · Medine
-u:s_housing_d|Kiralık, satılık, alınacak
+u:s_housing_d|Kiralık ve satılık
 u:s_transport_d|Kiralık ve satılık: araba, scooter
 u:s_ads_d|Eşya, kitap, yemek
 u:s_parcels_d|Kim uçuyor, kim gönderiyor
@@ -1509,3 +1509,4 @@ c1229|Önce kimliğinizi doğrulayın
 c1230|Satış yapmak, konut veya araç kiralamak, hizmet sunmak ve emanet taşımak yalnızca doğrulanmış kişilere açıktır. Böylece herkesi dolandırıcılıktan koruyoruz: her ilanın arkasında gerçek bir kişi olduğunu bilirsiniz.
 c1231|İlanlara bakmak, sohbet etmek ve eşya bağışlamak doğrulama gerektirmez, her ülkeden yapılabilir.
 c1232|Satmak, kiraya vermek veya hizmet sunmak için pasaport doğrulaması gerekir: ilk kez Suudi Arabistan’dayken, sonra her ülkeden.
+c1233|Medine’de yaşayanlardan fotoğraflar ve hikâyeler

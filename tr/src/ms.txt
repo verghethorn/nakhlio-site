@@ -4,7 +4,7 @@ u:copy_link|Salin pautan
 u:copied|Pautan disalin
 u:install_menu|Tiada tetingkap pemasangan? Buka menu pelayar ⋮ dan pilih “Pasang aplikasi” atau “Tambah ke skrin utama”.
 u:prayer_note|Kalendar Ummul Qura · Madinah
-u:s_housing_d|Sewa, jual, beli
+u:s_housing_d|Sewa dan jual
 u:s_transport_d|Sewa dan jual: kereta, skuter
 u:s_ads_d|Barangan, buku, makanan
 u:s_parcels_d|Siapa terbang, siapa kirim
@@ -1509,3 +1509,4 @@ c1229|Pertama, sahkan identiti anda
 c1230|Hanya orang yang disahkan boleh menjual, menyewakan kediaman atau kenderaan, menawarkan perkhidmatan atau membawa bungkusan. Ini melindungi semua orang daripada penipuan: anda sentiasa tahu ada orang sebenar di sebalik setiap iklan.
 c1231|Melihat iklan, berbual dan memberi barang percuma tidak perlu pengesahan dan boleh dari mana-mana negara.
 c1232|Untuk menjual, menyewakan atau menawarkan perkhidmatan, pengesahan pasport diperlukan: kali pertama semasa di Arab Saudi, kemudian dari mana-mana negara.
+c1233|Foto dan story daripada penduduk Madinah

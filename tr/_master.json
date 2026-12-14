@@ -37,7 +37,7 @@
 "u:isha": "Isha",
 "u:prayer_note": "Umm al-Qura calendar · Medina",
 "u:s_housing": "Housing",
-"u:s_housing_d": "Daily, monthly, yearly",
+"u:s_housing_d": "Rent and sale",
 "u:s_transport": "Transport",
 "u:s_transport_d": "Cars, scooters, e-scooters",
 "u:s_ads": "Classifieds",
@@ -1553,5 +1553,6 @@
 "c1229": "First, confirm your identity",
 "c1230": "Only verified people can sell, rent out homes or vehicles, offer services or carry parcels. This protects everyone from fraud: you always know a real person stands behind a listing.",
 "c1231": "Browsing, chatting and giving things away for free need no check and work from any country.",
-"c1232": "To sell, rent out or offer services, you need a passport check: the first time while in Saudi Arabia, then from any country."
+"c1232": "To sell, rent out or offer services, you need a passport check: the first time while in Saudi Arabia, then from any country.",
+"c1233": "Photos and stories from people living in Medina"
 }

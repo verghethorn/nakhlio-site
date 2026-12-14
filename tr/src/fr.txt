@@ -4,7 +4,7 @@ u:copy_link|Copier le lien
 u:copied|Lien copié
 u:install_menu|Pas de fenêtre d’installation ? Ouvrez le menu ⋮ du navigateur et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».
 u:prayer_note|Calendrier Umm al-Qura · Médine
-u:s_housing_d|Location, vente, achat
+u:s_housing_d|Location et vente
 u:s_transport_d|Location et vente : voitures, scooters
 u:s_ads_d|Objets, livres, cuisine
 u:s_parcels_d|Qui voyage, qui envoie
@@ -1509,3 +1509,4 @@ c1229|D’abord, confirmez votre identité
 c1230|Seules les personnes vérifiées peuvent vendre, louer un logement ou un véhicule, proposer des services ou transporter des colis. Cela protège tout le monde contre les arnaques : vous savez toujours qu’une vraie personne se trouve derrière chaque annonce.
 c1231|Consulter les annonces, discuter et donner des objets ne demandent aucune vérification, depuis n’importe quel pays.
 c1232|Pour vendre, louer ou proposer des services, une vérification du passeport est nécessaire : la première fois depuis l’Arabie saoudite, ensuite depuis n’importe quel pays.
+c1233|Photos et stories des habitants de Médine
