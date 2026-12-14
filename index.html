@@ -52,7 +52,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Amiri:wght@400;700&display=swap" media="print" id="gf">
-<script src="boot.js?v=122"></script>
+<script src="boot.js?v=123"></script>
 <style>
 /* Layout concept: a calm phone app — sand ground, palm-green structure, date-amber for the one thing to press. */
 :root{
@@ -196,6 +196,7 @@ a{color:inherit;text-decoration:none}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--shadow)}
 .seg button{flex:1;height:38px;border-radius:11px;font-weight:700;font-size:14px;color:var(--ink-2)}
 .seg button.on{background:var(--palm);color:#fff}
+@media (max-width:440px){.adseg button{flex:1 1 auto;font-size:12.5px;padding:0 6px;min-width:0}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px max(16px,var(--sar)) 4px max(16px,var(--sal));margin:0 calc(-1 * max(16px,var(--sar))) 0 calc(-1 * max(16px,var(--sal)));scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
@@ -1643,17 +1644,17 @@ button,.tabbar,.tabbar *,.seg,.chips,.chip,.btn,.topbar,.p10tabs,.mgb1,label.che
 <div id="root"></div>
 <div class="toast-box" id="toasts"></div>
 <script async src="vendor/qrcode-1.0.0.min.js"></script>
-<script defer src="i18n.js?v=122"></script>
-<script defer src="help.js?v=122"></script>
-<script defer src="guard.js?v=122"></script>
-<script defer src="native.js?v=122"></script>
-<script defer src="data.js?v=122"></script>
-<script defer src="community.js?v=122"></script>
-<script defer src="services.js?v=122"></script>
+<script defer src="i18n.js?v=123"></script>
+<script defer src="help.js?v=123"></script>
+<script defer src="guard.js?v=123"></script>
+<script defer src="native.js?v=123"></script>
+<script defer src="data.js?v=123"></script>
+<script defer src="community.js?v=123"></script>
+<script defer src="services.js?v=123"></script>
 <script defer src="vendor/supabase-2.118.0.js"></script>
-<script defer src="live.js?v=122"></script>
-<script defer src="app.js?v=122"></script>
-<script defer src="mgdata.js?v=122"></script>
-<script defer src="magaam.js?v=122"></script>
+<script defer src="live.js?v=123"></script>
+<script defer src="app.js?v=123"></script>
+<script defer src="mgdata.js?v=123"></script>
+<script defer src="magaam.js?v=123"></script>
 </body>
 </html>
