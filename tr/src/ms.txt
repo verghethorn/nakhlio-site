@@ -4,7 +4,7 @@ u:copy_link|Salin pautan
 u:copied|Pautan disalin
 u:install_menu|Tiada tetingkap pemasangan? Buka menu pelayar ⋮ dan pilih “Pasang aplikasi” atau “Tambah ke skrin utama”.
 u:prayer_note|Kalendar Ummul Qura · Madinah
-u:s_housing_d|Sewa, jual, beli
+u:s_housing_d|Sewa dan jual
 u:s_transport_d|Sewa dan jual: kereta, skuter
 u:s_ads_d|Barangan, buku, makanan
 u:s_parcels_d|Siapa terbang, siapa kirim
@@ -1509,3 +1509,83 @@ c1229|Pertama, sahkan identiti anda
 c1230|Hanya orang yang disahkan boleh menjual, menyewakan kediaman atau kenderaan, menawarkan perkhidmatan atau membawa bungkusan. Ini melindungi semua orang daripada penipuan: anda sentiasa tahu ada orang sebenar di sebalik setiap iklan.
 c1231|Melihat iklan, berbual dan memberi barang percuma tidak perlu pengesahan dan boleh dari mana-mana negara.
 c1232|Untuk menjual, menyewakan atau menawarkan perkhidmatan, pengesahan pasport diperlukan: kali pertama semasa di Arab Saudi, kemudian dari mana-mana negara.
+c1233|Foto dan story daripada penduduk Madinah
+c1234|Lihat kesemua {n} ulasan
+c1235|Tulis ulasan
+c1236|Ubah ulasan saya
+c1237|Bagaimana pengalamannya?
+c1238|Sangat teruk
+c1239|Teruk
+c1240|Sederhana
+c1241|Baik
+c1242|Cemerlang
+c1243|Sila nyatakan apa yang tidak kena (sekurang-kurangnya 20 aksara)
+c1244|Pilih penilaian
+c1245|Semua orang akan melihat ulasan anda. Nama anda dipaparkan tanpa foto.
+c1246|Terima kasih atas ulasan anda
+c1247|Belum ada ulasan. Sesiapa yang menghubungi pemilik tentang iklan ini boleh menulisnya.
+c1248|menghubungi tentang iklan ini
+c1249|Jawapan pemilik
+c1250|Ubah jawapan
+c1251|Jawapan ringkas dan sopan. Semua orang akan melihatnya.
+c1252|Padam jawapan
+c1254|Tertinggi
+c1255|Terendah
+c1256|Penjual:
+c1257|Penyedia perkhidmatan:
+c1258|Anda boleh mengulas selepas berbual dengan pemilik tentang iklan ini.
+c1259|Anda boleh mengulas sebaik sahaja pemilik membalas anda.
+c1260|Bagaimana pengalaman dengan “{t}”? Ulasan membantu orang lain.
+c1261|Padam ulasan ini?
+c1262|Disembunyikan oleh pentadbir
+c1263|Ulasan anda
+c1264|untuk “{t}”
+c1265|iklan dibuang
+c1266|ulasan kedai
+c1267|Ulasan ini tentang iklan yang mana?
+c1268|Kenali tuan rumah
+c1269|Tentang penjual
+c1270|Tentang pemilik
+c1271|Tentang penyedia perkhidmatan
+c1272|Di Nakhlio sejak {y}
+c1273|Disahkan oleh Nakhlio
+c1274|Bertutur: {l}
+c1275|Biasanya membalas dalam masa sejam
+c1276|Biasanya membalas dalam beberapa jam
+c1277|Biasanya membalas dalam masa sehari
+c1278|Sorotan
+c1279|{n} minit berjalan kaki ke Haram
+c1280|Mudah berjalan kaki ke solat
+c1281|Untuk keluarga
+c1282|Pemilik menyewakan kepada keluarga
+c1283|Sedia untuk didiami
+c1284|Sehingga {n} tetamu
+c1285|Tetamu menyukainya: penilaian {a}
+c1286|Berdasarkan ulasan tentang tuan rumah
+c1287|{n} m²
+c1288|Tahun {n}
+c1289|Perbatuan {n} km
+c1290|{n} tempat duduk
+c1291|Dihantar kepada anda
+c1292|Disiarkan {d}
+c1293|Kategori perkhidmatan
+c1294|Apa yang disediakan
+c1295|Lihat semua ({n})
+c1296|Apa yang disediakan (pilihan)
+c1297|Pintu masuk sendiri
+c1298|Masjid berdekatan
+c1299|Penghantaran
+c1300|Perbatuan tanpa had
+c1301|Kerusi kanak-kanak
+c1302|Tunjuk kurang
+c1303|Adakah ia bersih dan seperti yang diterangkan? Berapa jauh ke Haram? Daftar masuk mudah?
+c1304|Adakah kenderaan seperti dalam foto? Diserahkan tepat pada masanya?
+c1305|Adakah mereka melakukan seperti yang dipersetujui, tepat masa dan sopan?
+c1306|Bagaimana urusan jual beli? Barang seperti yang diterangkan?
+c1307|Terima kasih
+c1308|ulasan
+c1309|ulasan
+c1310|Ulasan
+c1311|Belum ada ulasan
+c1312|Balas
+c1313|Profil

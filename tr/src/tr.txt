@@ -4,7 +4,7 @@ u:copy_link|Bağlantıyı kopyala
 u:copied|Bağlantı kopyalandı
 u:install_menu|Yükleme penceresi çıkmadı mı? Tarayıcı menüsünü ⋮ açın ve “Uygulamayı yükle” veya “Ana ekrana ekle” seçin.
 u:prayer_note|Ümmül Kura takvimi · Medine
-u:s_housing_d|Kiralık, satılık, alınacak
+u:s_housing_d|Kiralık ve satılık
 u:s_transport_d|Kiralık ve satılık: araba, scooter
 u:s_ads_d|Eşya, kitap, yemek
 u:s_parcels_d|Kim uçuyor, kim gönderiyor
@@ -1509,3 +1509,83 @@ c1229|Önce kimliğinizi doğrulayın
 c1230|Satış yapmak, konut veya araç kiralamak, hizmet sunmak ve emanet taşımak yalnızca doğrulanmış kişilere açıktır. Böylece herkesi dolandırıcılıktan koruyoruz: her ilanın arkasında gerçek bir kişi olduğunu bilirsiniz.
 c1231|İlanlara bakmak, sohbet etmek ve eşya bağışlamak doğrulama gerektirmez, her ülkeden yapılabilir.
 c1232|Satmak, kiraya vermek veya hizmet sunmak için pasaport doğrulaması gerekir: ilk kez Suudi Arabistan’dayken, sonra her ülkeden.
+c1233|Medine’de yaşayanlardan fotoğraflar ve hikâyeler
+c1234|{n} değerlendirmenin tümünü göster
+c1235|Değerlendirme yaz
+c1236|Değerlendirmemi düzenle
+c1237|Nasıl geçti?
+c1238|Çok kötü
+c1239|Kötü
+c1240|İdare eder
+c1241|İyi
+c1242|Mükemmel
+c1243|Lütfen neyin yanlış gittiğini yazın (en az 20 karakter)
+c1244|Bir puan seçin
+c1245|Değerlendirmenizi herkes görecek. Adınız fotoğrafsız gösterilir.
+c1246|Değerlendirmeniz için teşekkürler
+c1247|Henüz değerlendirme yok. Bu ilan için sahibiyle iletişime geçen herkes yazabilir.
+c1248|bu ilan için iletişime geçti
+c1249|Sahibinin yanıtı
+c1250|Yanıtı düzenle
+c1251|Kısa ve kibar bir yanıt. Herkes görecek.
+c1252|Yanıtı sil
+c1254|En yüksek
+c1255|En düşük
+c1256|Satıcı:
+c1257|Hizmet veren:
+c1258|Bu ilan hakkında sahibiyle yazıştıktan sonra değerlendirme yapabilirsiniz.
+c1259|Sahibi size yanıt verdikten sonra değerlendirme yapabilirsiniz.
+c1260|“{t}” ile nasıl geçti? Bir değerlendirme başkalarına yardımcı olur.
+c1261|Bu değerlendirme silinsin mi?
+c1262|Yönetici tarafından gizlendi
+c1263|Değerlendirmeniz
+c1264|“{t}” için
+c1265|ilan kaldırıldı
+c1266|mağaza değerlendirmesi
+c1267|Bu değerlendirme hangi ilanla ilgili?
+c1268|Ev sahibiyle tanışın
+c1269|Satıcı hakkında
+c1270|Sahibi hakkında
+c1271|Hizmet veren hakkında
+c1272|{y} yılından beri Nakhlio’da
+c1273|Nakhlio tarafından doğrulandı
+c1274|Konuştuğu diller: {l}
+c1275|Genellikle bir saat içinde yanıt verir
+c1276|Genellikle birkaç saat içinde yanıt verir
+c1277|Genellikle bir gün içinde yanıt verir
+c1278|Öne çıkanlar
+c1279|Harem’e {n} dk yürüme
+c1280|Namazlara yürüyerek gitmesi kolay
+c1281|Aileler için
+c1282|Sahibi ailelere kiralıyor
+c1283|Taşınmaya hazır
+c1284|En fazla {n} misafir
+c1285|Misafirler çok beğeniyor: puan {a}
+c1286|Ev sahibi hakkındaki değerlendirmelere göre
+c1287|{n} m²
+c1288|Yıl {n}
+c1289|{n} km’de
+c1290|{n} koltuk
+c1291|Size teslimat
+c1292|Yayınlandı: {d}
+c1293|Hizmet kategorisi
+c1294|Neler dahil
+c1295|Tümünü göster ({n})
+c1296|Neler dahil (isteğe bağlı)
+c1297|Ayrı giriş
+c1298|Yakında cami
+c1299|Teslimat
+c1300|Sınırsız kilometre
+c1301|Çocuk koltuğu
+c1302|Daha az göster
+c1303|Temiz ve anlatıldığı gibi miydi? Harem’e ne kadar uzak? Giriş kolay mıydı?
+c1304|Araç fotoğraflardaki gibi miydi? Zamanında teslim edildi mi?
+c1305|Kararlaştırılanı zamanında ve kibarca yaptılar mı?
+c1306|Alışveriş nasıl geçti? Ürün anlatıldığı gibi miydi?
+c1307|Teşekkürler
+c1308|değerlendirme
+c1309|değerlendirme
+c1310|Yorumlar
+c1311|Henüz yorum yok
+c1312|Yanıtla
+c1313|Profil
