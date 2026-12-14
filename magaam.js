@@ -1,5 +1,6 @@
 /* MAGAAM — social app inside Nakhlio: feed, stories, reels, friends.
    Uses helpers from app.js (S, V, t, L, ic, esc, go, render, ...). */
+const PHH = () => (window.NK && window.NK.phHint ? window.NK.phHint() : ''); /* v115: photo size rule */
 (function () {
 const NK = window.NK;
 const { cu, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, render, save, openDM, authSheet, resizeImg, txt, cur } = NK;
@@ -397,7 +398,7 @@ function createSheet(kind) {
   let type = kind || 'post', file = null;
   const w = sheet(`<h3>${M('new_post')}</h3>
     <div class="seg mgseg">${['post', 'story', 'reel'].map(x => `<button type="button" data-ty="${x}" class="${x === type ? 'on' : ''}">${M(x === 'post' ? 't_photo' : x === 'story' ? 't_story' : 't_reel')}</button>`).join('')}</div>
-    <label class="mgpick"><input type="file" id="mgfile" accept="image/*" hidden><span id="mgprev">${ic('camera')}<b>${M('pick')}</b></span></label>
+    <label class="mgpick"><input type="file" id="mgfile" accept="image/*" hidden><span id="mgprev">${ic('camera')}<b>${M('pick')}</b></span></label>${PHH()}
     <div class="field"><label for="mgcap">${M('caption')}</label><textarea id="mgcap" rows="2" placeholder="${M('caption_ph')}"></textarea></div>
     <p class="note" style="font-size:12px">${M('video_note')}</p>
     <button class="btn primary full mgbtn" id="mgpub" style="margin-top:10px">${t('publish')}</button>`);
@@ -416,7 +417,7 @@ function createSheet(kind) {
 async function pickImage(cb) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; if (f) cb(await resizeImg(f)); }; inp.click(); }
 function editSheet() {
   const w = sheet(`<h3>${t('edit_profile')}</h3>
-    <div style="display:flex;gap:10px;margin:6px 0 14px"><button class="btn soft mgbtn2" id="mgph">${small('camera')}${M('photo')}</button></div>
+    <div style="display:flex;gap:10px;margin:6px 0 14px"><button class="btn soft mgbtn2" id="mgph">${small('camera')}${M('photo')}</button></div>${PHH()}
     <div class="field"><label for="mgbio">${t('about_l')}</label><textarea id="mgbio" rows="3">${esc(NK.S.me.about || '')}</textarea></div>
     <button class="btn primary full mgbtn" id="mgsave">${t('save_l')}</button>`);
   w.querySelector('#mgph').onclick = () => pickImage(d => { NK.S.me.photos = [d].concat((NK.S.me.photos || []).slice(1)); save(); toast(t('saved_ok')); });
@@ -477,7 +478,7 @@ if (LV) {
   /* live create */
   const createLive = (kind) => { let type = kind || 'post', file = null, data = null;
     const w = sheet(`<h3>${M('moment_new')}</h3>
-      <label class="mgpick"><input type="file" id="mgfile" accept="image/*" hidden><span id="mgprev">${ic('camera')}<b>${M('pick')}</b></span></label>
+      <label class="mgpick"><input type="file" id="mgfile" accept="image/*" hidden><span id="mgprev">${ic('camera')}<b>${M('pick')}</b></span></label>${PHH()}
       <div class="field"><label for="mgcap">${M('caption')}</label><textarea id="mgcap" rows="2" placeholder="${M('caption_ph')}"></textarea></div>
       <p class="note" style="font-size:12px">${M('rules')}</p><button class="btn primary full mgbtn" id="mgpub" style="margin-top:10px">${t('publish')}</button>`);
     w.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { type = b.dataset.ty; w.querySelectorAll('[data-ty]').forEach(x => x.classList.toggle('on', x === b)); });
@@ -489,7 +490,7 @@ if (LV) {
         w.remove(); toast(t('published')); dropData('mg:'); NK.stack.length = 1; NK.stack[0] = { v: 'mgexplore' }; render(true);
       } catch (e) { console.warn(e); if (!e.shown) toast(FXM('send_fail')); b.disabled = false; b.textContent = t('publish'); } }; };
   const pickImg = (cb, max) => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; if (f) cb(await resizeImg(f, max || 1080, 0.88)); }; inp.click(); };
-  const editLive = () => { const w = sheet(`<h3>${t('edit_profile')}</h3><div style="display:flex;gap:10px;margin:6px 0 14px"><button class="btn soft mgbtn2" id="mgph">${small('camera')}${M('photo')}</button></div>
+  const editLive = () => { const w = sheet(`<h3>${t('edit_profile')}</h3><div style="display:flex;gap:10px;margin:6px 0 14px"><button class="btn soft mgbtn2" id="mgph">${small('camera')}${M('photo')}</button></div>${PHH()}
       <div class="field"><label>${M('name_l')}</label><div class="p14name">${esc(mname(meId()))}</div><small class="hint">${L(P14.name_hint)}</small></div>
       <div class="field"><label for="mgbio">${t('about_l')}</label><textarea id="mgbio" maxlength="300" rows="4">${esc((LV.profile || {}).mg_bio || '')}</textarea></div>
       <button class="btn primary full mgbtn" id="mgsave">${t('save_l')}</button>`);
@@ -740,7 +741,7 @@ if (LV) {
     wire(); };
   const shopSheet = () => { const pr = LV.profile || {}; const st = { cat: pr.shop_cat || '', sub: pr.shop_sub || '', note: pr.shop_sub_note || '' }; let photo = null, cover = null; let loc = { country: pr.country, city: pr.city };
     const w = sheet(`<h3>${M(pr.shop_on ? 'edit_shop' : 'open_shop')}</h3><p class="note" style="margin:0 0 12px">${M('open_shop_d')}</p>
-      <div class="mgsetrow"><button class="mgsetph" type="button" id="shph">${(pr.mg_avatar || pr.photo_url) ? `<span style="background-image:${cu(pr.mg_avatar || pr.photo_url)}"></span>` : `<span>${ic('camera')}</span>`}<b>${M('shop_photo')}</b></button><button class="mgsetcv" type="button" id="shcv" style="${pr.cover_url ? `background-image:${cu(pr.cover_url)}` : ''}"><span>${ic('camera')}${M('cover')}</span></button></div>
+      <div class="mgsetrow"><button class="mgsetph" type="button" id="shph">${(pr.mg_avatar || pr.photo_url) ? `<span style="background-image:${cu(pr.mg_avatar || pr.photo_url)}"></span>` : `<span>${ic('camera')}</span>`}<b>${M('shop_photo')}</b></button><button class="mgsetcv" type="button" id="shcv" style="${pr.cover_url ? `background-image:${cu(pr.cover_url)}` : ''}"><span>${ic('camera')}${M('cover')}</span></button></div>${PHH()}
       <div class="field"><label for="shn">${M('shop_name')} *</label><input id="shn" maxlength="60" value="${esc(pr.shop_name || '')}" placeholder="${M('shop_name_ph')}"></div>
       <div class="field"><label>${M('shop_cat')} *</label>${catPicker(st.cat)}</div>
       <div class="field" id="subf" ${st.cat ? '' : 'hidden'}><label>${M('sub_l')}</label><div id="subbox">${st.cat ? subPicker(st.cat, st.sub, st.note, true) : ''}</div></div>
@@ -760,7 +761,7 @@ if (LV) {
       catch (e) { console.warn(e); b.disabled = false; b.textContent = M(pr.shop_on ? 'save_l' : 'open_shop'); er.hidden = false; er.textContent = FXM('send_fail'); } }; };
   const prodSheet = (edit) => { if (!myShop()) return shopSheet(); const pr = LV.profile || {}; const x = edit || {}; const st = { cat: x.cat || pr.shop_cat || 'other', sub: x.sub || (edit ? '' : pr.shop_sub && pr.shop_sub !== 'x' ? pr.shop_sub : '') }; const photos = (x.photos || []).slice(); const fresh = [];
     const thumbs = () => photos.concat(fresh).map((u, i) => `<span class="mgth" style="background-image:${cu(u)}"><button type="button" data-rm="${i}" aria-label="x">${small('x')}</button></span>`).join('') + (photos.length + fresh.length < 6 ? `<button type="button" class="mgth add" id="pradd">${ic('camera')}<small>${photos.length + fresh.length}/6</small></button>` : '');
-    const w = sheet(`<h3>${M(edit ? 'edit_item' : 'add_item')}</h3><div class="mgths" id="prth">${thumbs()}</div>
+    const w = sheet(`<h3>${M(edit ? 'edit_item' : 'add_item')}</h3><div class="mgths" id="prth">${thumbs()}</div>${PHH()}
       <div class="field"><label for="prt">${M('item_title')} *</label><input id="prt" maxlength="120" value="${esc(x.title || '')}" placeholder="${M('item_title_ph')}"></div>
       <div class="field"><label for="prp">${M('item_price')}</label><div class="mgpricein"><input id="prp" inputmode="decimal" value="${x.price != null ? esc(String(x.price)) : ''}" placeholder="0"><b>SAR</b></div><small class="note">${M('price_hint')}</small></div>
       <div class="field"><label>${M('shop_cat')}</label>${catPicker(st.cat)}</div>
