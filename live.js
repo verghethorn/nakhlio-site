@@ -398,7 +398,16 @@ L.detectLang = (text, fb) => { const t = String(text || ''); const n = (re) => (
   if (n(/[\u011F\u0131\u015F\u0130]/g)) return 'tr'; if (n(/[\u00E0\u00E2\u00E7\u00E8\u00E9\u00EA\u00EB\u00EE\u00EF\u00F4\u00F9\u00FB\u0153]/g)) return 'fr';
   return ['en', 'fr', 'tr', 'id', 'ms'].includes(fb) ? fb : 'en'; };
 L.addItem = async (f) => (guardF(f, true), ok(await sb.from('items').insert(Object.assign({ author: L.user.id }, f, f.title || f.descr ? { lang: L.detectLang((f.title || '') + ' ' + (f.descr || ''), f.lang) } : {})).select().single()));
-L.delItem = async (id) => ok(await sb.from('items').delete().eq('id', id));
+/* v122: the author edits a listing (the server checks text, photos, category and the ✓ like on insert; kind and section stay).
+   Photos taken out of a listing (edit or delete) are removed from storage when they are the author's own files. */
+const rmOwnMedia = async (urls) => { const me = L.user && L.user.id; if (!me) return; const mark = '/storage/v1/object/public/media/';
+  const paths = (urls || []).map(u => String(u || '')).filter(u => u.includes(mark)).map(u => decodeURIComponent(u.split(mark)[1].split('?')[0])).filter(pth => pth.startsWith(me + '/'));
+  if (paths.length) await sb.storage.from('media').remove(paths).catch(() => {}); };
+L.updItem = async (id, f, oldPhotos) => { guardF(f, true);
+  const row = ok(await sb.from('items').update(Object.assign({}, f, f.title || f.descr ? { lang: L.detectLang((f.title || '') + ' ' + (f.descr || ''), f.lang) } : {})).eq('id', id).select().single());
+  await rmOwnMedia((oldPhotos || []).filter(u => !(row.photos || []).includes(u))); return row; };
+L.delItem = async (id) => { const was = await sb.from('items').select('photos,author').eq('id', id).maybeSingle(); ok(await sb.from('items').delete().eq('id', id));
+  if (was.data && L.user && was.data.author === L.user.id) await rmOwnMedia(was.data.photos); return null; };
 L.delForum = async (id) => ok(await sb.from('forum_posts').delete().eq('id', id));
 L.comments = async (prefix) => { const rows = ok(await sb.from('comments').select('*').like('target', prefix + '%').order('created_at').limit(2000)); await L.prof(rows.map(r => r.author)); return rows; };
 L.addComment = async (target, body, lang, to_name, as_admin) => (as_admin || guard(body, true), as_admin) ? ok(await sb.rpc('adm_comment', { p_target: target, p_body: body, p_lang: L.detectLang(body, lang), p_to_name: to_name || '' })) : ok(await sb.from('comments').insert({ target, author: L.user.id, body, lang: L.detectLang(body, lang), to_name: to_name || '', as_admin: !!as_admin }).select().single());

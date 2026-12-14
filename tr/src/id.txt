@@ -1618,3 +1618,5 @@ c1339|Terjemahan sedang tidak tersedia — menampilkan teks asli
 c1340|Obrolan soal iklan, kontak, dan toko warga Madinah
 c1341|Biasanya kami membalas dalam satu hari
 c1342|Satu foto yang memperlihatkan wajah Anda dengan jelas.
+c1343|Ubah
+c1344|Ubah iklan

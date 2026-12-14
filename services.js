@@ -314,5 +314,7 @@ window.FX = {
   mg_tag: D("Переписка по объявлениям, контакты и магазины жителей Медины", "Chats about listings, contacts and shops of people living in Medina", "محادثات حول الإعلانات وجهات الاتصال ومتاجر سكان المدينة"),
   sup_reply: D("Обычно отвечаем в течение дня", "We usually reply within a day", "نرد عادةً خلال يوم"),
   ph_hint2: D("Одно фото, где хорошо видно ваше лицо.", "One photo that clearly shows your face.", "صورة واحدة يظهر فيها وجهك بوضوح."),
+  edit_b: D("Изменить", "Edit", "تعديل"),
+  edit_t: D("Изменить объявление", "Edit listing", "تعديل الإعلان"),
 };
 })();
