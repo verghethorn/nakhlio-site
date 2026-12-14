@@ -569,6 +569,9 @@ const P78 = { menu_me: X3('Мой профиль', 'My profile', 'حسابي'), 
 const meFirst = () => { const n = S.me && S.me.name ? String(S.me.name).trim().split(/\s+/)[0] : ''; return n.length > 12 ? n.slice(0, 11) + '…' : n; };
 const meTab = (on) => S.me ? `<span class="metab${on ? ' on' : ''}">${avatar('@me', 'sm')}</span>` : '';
 const secTag = (x) => { const s = x.section; const lbl = s === 'services' ? L(svcK(x.cat)[2]) : s === 'ads' ? L(adK(x.cat)[2]) : t('s_' + s); return `<span class="sectag st-${s}">${esc(lbl)}</span>`; };
+// v112: «★ 4,8 (12)» on cards of rent and services (not on things: price and condition matter more there)
+const lstChip = (x) => { if (!LV || !x.live || x.section === 'ads' || isSB(x)) return ''; const st = LV.rstat('item', x.id); return st && st.n ? rateChip(st.n, st.avg) : ''; };
+const lstStats = (items) => { if (!LV) return; const ids = items.filter(x => x.live && x.section !== 'ads' && !isSB(x)).map(x => x.id); if (ids.length) want('rs:l:' + ids.length + ':' + ids.slice(0, 3).join(','), () => LV.reviewStats(ids, [])); };
 function lstCard(x, tag) {
   const ph = x.photos[0]; const s = x.section;
   const meta = s === 'housing' ? `<span>${ic('bed')}${esc(htLabel(htKey(x)))}</span>${x.d.area ? `<span>${ic('layers')}${nf(x.d.area)} m²</span>` : ''}<span>${ic('pin')}${esc(loc(x.dist))}</span>${x.d.walk ? `<span>${ic('walk')}${nf(x.d.walk)} ${t('min')}</span>` : ''}`
@@ -578,10 +581,10 @@ function lstCard(x, tag) {
   const face = ph ? `<img src="${img(ph)}" alt="" loading="lazy">` : `<span class="lph b-date c-date">${ic(s === 'services' ? svcK(x.cat)[1] : s === 'ads' ? adK(x.cat)[1] : s === 'transport' ? 'car' : 'home').replace('<svg', '<svg style="width:44px;height:44px"')}</span>`;
   return `<div class="lcard"><button data-act="go" data-v="lst" data-id="${x.id}" style="display:block;width:100%;text-align:start">
     <div class="ph">${face}${tag ? secTag(x) : ''}${sellerVer(x) ? `<span class="chip-on-photo">${ic('shield')}${XL('v_owner')}</span>` : ''}${x.d && x.d.urgent ? `<span class="chip-on-photo urgent">${XL('urgent_tag')}</span>` : ''}${sampleTag(x)}${dealTag(x)}</div>
-    <div class="body"><div class="ttl">${esc(txt(x.title))}</div><div class="meta">${meta}</div>
+    <div class="body"><div class="ttlrow"><div class="ttl">${esc(txt(x.title))}</div>${lstChip(x)}</div><div class="meta">${meta}</div>
     <div class="price num">${esc(lstPrice(x))} <small>${esc(unitTxt(x.unit))}</small></div></div></button>${heart(x.id)}</div>`;
 }
-const lstList = (items, sec, deal) => lstLoading() ? `<p class="note" style="text-align:center;padding:30px 0">${XL('loading')}</p>` : items.length ? `<div class="list">${items.map(x => lstCard(x)).join('')}</div>`
+const lstList = (items, sec, deal) => (lstStats(items), lstLoading()) ? `<p class="note" style="text-align:center;padding:30px 0">${XL('loading')}</p>` : items.length ? `<div class="list">${items.map(x => lstCard(x)).join('')}</div>`
   : `<div class="empty">${emptyIllus(sec === 'services' ? 'chat' : 'home')}<b>${XL('none_yet')}</b>${XL('none_yet_d')}<div style="margin-top:14px"><button class="btn primary" data-act="lstnew" data-v="${sec}"${deal ? ` data-id="${deal}"` : ''}>${ic('plus')}${XL(postKey(sec, deal))}</button></div></div>`;
 const postBtn = (sec, deal) => `<button class="ibtn" data-act="lstnew" data-v="${sec}"${deal ? ` data-id="${deal}"` : ''} aria-label="${XL(postKey(sec, deal))}">${ic('plus')}</button>`;
 const resBanner = (deal) => `<div class="banner green" style="margin-bottom:12px">${ic('shield')}<div>${XL(deal === 'buy' ? 'buy_banner' : 'res_banner')}</div></div>`;
@@ -659,24 +662,38 @@ V.lst = (p) => {
     : s === 'transport' ? [['car', esc(XL(((VK.find(v => v[0] === x.cat) || VK[0])[2]))), XL('vkind')], ['calendar', d.year ? nfy(d.year) : '—', t('year')], sb ? ['clock', d.km ? nf(d.km) : '—', XL('mileage_l')] : ['seat', d.seats ? nf(d.seats) : '—', t('seats')], ['gear', x.cat === 'cars' ? (d.gear === 'manual' ? XL('manual') : t('auto')) : '—', t('gearbox')]]
     : null;
   const head = x.photos.length ? gallery(x.photos, x.id) : `<div class="item-head"><div class="float"><button class="ibtn" data-act="back" aria-label="${t('back')}">${ic('back', 'flip')}</button><span class="fr">${homeBtn()}${heart(x.id).replace('class="heart', 'class="ibtn heart')}</span></div><span class="big-ic">${ic(s === 'services' ? svcK(x.cat)[1] : s === 'ads' ? adK(x.cat)[1] : s === 'transport' ? 'car' : 'home')}</span></div>`;
-  const kv = sb ? `<div class="block"><h4>${t('terms')}</h4><div class="kv"><div><span>${XL('deal_kv')}</span><b>${XL('tab_' + dealOf(x))}</b></div>${s === 'housing' ? `${dealOf(x) === 'sale' ? `<div><span>${XL('furn_yes')}</span><b>${d.furnished ? '✓' : '—'}</b></div>` : ''}${d.walk ? `<div><span>${t('near_haram')}</span><b>${nf(d.walk)} ${t('min_walk')}</b></div>` : ''}` : ''}</div></div><div class="block"><div class="banner">${ic('shield')}<div><b>${XL('safe_t')}</b>${XL('safe_d')}</div></div></div>`
+  const kv = sb ? `<div class="block"><h4>${t('terms')}</h4><div class="kv"><div><span>${XL('deal_kv')}</span><b>${XL('tab_' + dealOf(x))}</b></div>${s === 'housing' ? `${dealOf(x) === 'sale' ? `<div><span>${XL('furn_yes')}</span><b>${d.furnished ? '✓' : '—'}</b></div>` : ''}${d.walk ? `<div><span>${t('near_haram')}</span><b>${nf(d.walk)} ${t('min_walk')}</b></div>` : ''}` : ''}</div></div>`
     : s === 'housing' ? `<div class="block"><h4>${t('terms')}</h4><div class="kv"><div><span>${XL('term_l')}</span><b>${XL(x.term || 'daily')}</b></div><div><span>${XL('aud_l')}</span><b>${d.aud === 'families' ? t('families') : d.aud === 'singles' ? t('singles') : XL('any')} · ${d.furnished ? t('furnished') : t('unfurnished')}</b></div>${d.walk ? `<div><span>${t('near_haram')}</span><b>${nf(d.walk)} ${t('min_walk')}</b></div>` : ''}</div></div>`
     : s === 'transport' && x.term ? `<div class="block"><h4>${t('terms')}</h4><div class="kv"><div><span>${XL('term_l')}</span><b>${XL(x.term)}</b></div></div></div>`
     : s === 'services' && d.langs ? `<div class="block"><h4>${XL('langs_l')}</h4><p>${esc(d.langs)}</p></div>`
-    : s === 'ads' ? `<div class="block"><div class="banner">${ic('shield')}<div><b>${XL('safe_t')}</b>${XL('safe_d')}</div></div></div>` : '';
-  return { raw: true, cta: x.mine && !d.sample ? null : `<div class="p"><b class="num">${esc(lstPrice(x))}</b><small>${esc(unitTxt(x.unit))}</small></div><button class="btn primary" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>`, html: head + `
-  <div class="sheetbody wrap">
+    : '';
+  // v112: reviews, rating under the title, host card, highlights, «what's included»; desktop: two columns with a sticky card
+  const sb2 = sb || s === 'ads'; const mode = rvMode(x); const uid = x.seller && x.seller.uid;
+  if (LV && uid) want('rs:x:' + x.id, () => LV.reviewStats([x.id], [uid]));
+  const ist = LV ? LV.rstat('item', x.id) : null, sst = LV && uid ? LV.rstat('seller', uid) : null;
+  const rl = !LV ? '' : mode === 'item' ? (ist && ist.n ? rateLine(ist.n, ist.avg, { jump: true }) : s === 'services' && sst && sst.n ? rateLine(sst.n, sst.avg, { pre: RX('rv_provider_line'), jump: true }) : rateLine(0, 0, { isNew: isNewItem(x) }))
+    : sst && sst.n ? rateLine(sst.n, sst.avg, { pre: RX(s === 'services' ? 'rv_provider_line' : 'rv_seller_line'), jump: true }) : rateLine(0, 0, { isNew: isNewItem(x) });
+  const safe = sb2 ? `<div class="block"><div class="banner">${ic('shield')}<div><b>${XL('safe_t')}</b>${XL('safe_d')}</div></div></div>` : '';
+  const kv2 = kv;
+  const host = LV && uid ? hostCard(x, s === 'ads' ? 'ads' : null) : `<div class="block"><h4>${t('seller')}</h4>${sellerCard(x.seller)}</div>`;
+  const hl = LV ? highlights(x) : '';
+  const incl = (s === 'housing' || s === 'transport') && dealOf(x) === 'rent' ? inclBlock(x) : '';
+  const rvb = LV && mode === 'item' ? reviewsBlock(x) : '';
+  const price = `<div class="p"><b class="num">${esc(lstPrice(x))}</b><small>${esc(unitTxt(x.unit))}</small></div>`;
+  const side = x.mine && !d.sample ? '' : `<aside class="lside"><div class="lcardx">${price}${ist && ist.n && mode === 'item' ? rateLine(ist.n, ist.avg, { jump: true }) : ''}<button class="btn primary full" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>${LV && uid ? hostCard(x, 'side') : ''}</div></aside>`;
+  return { raw: true, cta: x.mine && !d.sample ? null : `${price}<button class="btn primary" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>`, html: head + `
+  <div class="sheetbody wrap"><div class="lgrid"><div class="lmain">
     <span class="tag green">${s === 'services' ? esc(L(svcK(x.cat)[2])) : s === 'ads' ? esc(L(adK(x.cat)[2])) : s === 'transport' ? t('s_transport') : t('s_housing')}</span>${sb ? ` <span class="tag ${dealOf(x) === 'buy' ? 'gold' : 'green'}">${XL('tag_' + dealOf(x))}</span>` : ''}${x.mine ? ` <span class="tag gold">${XL('my_l')}</span>` : ''}${d.urgent ? ` <span class="tag rose">${XL('urgent_tag')}</span>` : ''}${d.sample ? ` <span class="tag gold">${XL('sample_tag')}</span>` : ''}
-    <h2 class="d-title" style="margin-top:8px">${esc(otx(x, x.title))}</h2>${trNote(x)}
+    <h2 class="d-title" style="margin-top:8px">${esc(otx(x, x.title))}</h2>${rl}${trNote(x)}
     <div class="d-sub"><span>${ic('pin')}${esc(loc(x.dist))}</span>${sellerVer(x) ? `<span style="color:var(--palm)">${ic('shield')}${XL('v_owner')}</span>` : ''}</div>
     ${facts ? `<div class="facts">${facts.map(([i, v, l]) => `<div class="fact">${ic(i)}<b class="num" style="font-size:13.5px">${v}</b><small>${esc(l)}</small></div>`).join('')}</div>` : ''}
-    ${x.desc ? `<div class="block"><h4>${t('description')}</h4><p style="white-space:pre-wrap">${esc(otx(x, x.desc))}</p></div>` : ''}${kv}
+    ${hl}${s === 'services' ? host : ''}${descBlock(x)}${incl}${s === 'services' ? '' : kv2}
     <div class="block"><h4>${t('location')}</h4>${mapBlock(x.dist, `<b>${esc(loc(x.dist))}</b><br>${t('location_note')}`)}</div>
-    <div class="block"><h4>${t('seller')}</h4>${sellerCard(x.seller)}</div>
+    ${rvb}${s === 'services' ? '' : safe + host}
     ${x.mine || isAdmin() ? `<button class="btn soft full" style="margin-top:14px;color:var(--rose)" data-act="lstdel" data-v="${x.id}">${small('x')}${FXL('act_delete')}</button>` : ''}
     ${!x.mine ? `<button class="btn soft full" style="margin-top:10px" data-act="lrep" data-v="item:${x.id}">${small('flag')}${t('report')}</button>` : ''}
     <p class="note" style="margin-top:18px">${t('listing_no')} <b class="num">${x.id.slice(0, 8).toUpperCase()}</b></p>
-  </div>` };
+  </div>${side}</div></div>` };
 };
 /* passport check only for people who earn here: selling, renting out, services, carrying parcels.
    Chats, discussions, "give away for free" and "wanted" ads need no passport (owner, 07.12). */
@@ -702,11 +719,13 @@ function lstSheet(sec, pre) {
       <div class="field"><label for="lsht">${XL('htype')}</label><select id="lsht">${HT.map(k => `<option value="${k}">${esc(XL('h_' + k))}</option>`).join('')}</select></div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${num('lsr', t('rooms'), '2')}${num('lsb', t('baths'), '1')}<div class="rentonly">${num('lsg', t('guests'), '4')}</div><div class="sbonly">${num('lsar', XL('area_l'), '120')}</div></div>
       <div class="field rentonly"><label for="lsa">${XL('aud_l')}</label><select id="lsa"><option value="any">${XL('any')}</option><option value="families">${t('families')}</option><option value="singles">${t('singles')}</option></select></div>
-      ${num('lsw', XL('walk_l'), '10')}<label class="check nobuy"><input type="checkbox" id="lsf" checked><span>${XL('furn_yes')}</span></label>`
+      ${num('lsw', XL('walk_l'), '10')}<label class="check nobuy"><input type="checkbox" id="lsf" checked><span>${XL('furn_yes')}</span></label>
+      <div class="field rentonly"><label>${RX('incl_pick')}</label><div class="chips amenpick">${AMEN_SEC.housing.map(k => `<button type="button" class="chip" data-am="${k}">${small(amenIc(k))}${esc(amenTx(k))}</button>`).join('')}</div></div>`
     : sec === 'transport' ? `<div class="field"><label>${XL('vkind')}</label>${segH('lscat', VK.map(([k, , lb]) => [k, XL(lb)]), 'cars')}</div>
       <div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], 'daily')}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${num('lsy', t('year'), '2022')}<div class="rentonly">${num('lss', t('seats'), '5')}</div><div class="sbonly"><div class="field"><label for="lskm">${XL('mileage_l')}</label><input id="lskm" inputmode="numeric" maxlength="7" placeholder="80000"></div></div></div>
-      <div class="field" id="lsgearf"><label>${t('gearbox')}</label>${segH('lsgear', [['auto', t('auto')], ['manual', XL('manual')]], 'auto')}</div>`
+      <div class="field" id="lsgearf"><label>${t('gearbox')}</label>${segH('lsgear', [['auto', t('auto')], ['manual', XL('manual')]], 'auto')}</div>
+      <div class="field rentonly"><label>${RX('incl_pick')}</label><div class="chips amenpick">${AMEN_SEC.transport.map(k => `<button type="button" class="chip" data-am="${k}">${small(amenIc(k))}${esc(amenTx(k))}</button>`).join('')}</div></div>`
     : sec === 'ads' ? `<div class="field"><label for="lsac">${t('category')}</label><select id="lsac">${ADK.filter(x => !freeOnly || VF_FREE_ADS.includes(x[0])).map(([k, , n]) => `<option value="${k}" ${k === st.cat ? 'selected' : ''}>${esc(L(n))}</option>`).join('')}</select></div>
       <div class="field"><label>${XL('cond_l')}</label>${segH('lscond', Object.keys(COND).map(k => [k, L(COND[k])]), 'used')}</div>
       ${freeOnly ? `<div class="banner" style="font-size:12.5px;margin:0 0 12px">${ic('info')}<div>${XL('vf_ads_free')} <button type="button" class="btn soft" style="margin-top:8px" id="lsvf">${small('check')}${XL('need_vf_go')}</button></div></div>` : ''}<label class="check"><input type="checkbox" id="lsneg"><span>${XL('neg_l')}</span></label><label class="check"><input type="checkbox" id="lsurg" ${st.cat === 'moving' ? 'checked' : ''}><span>${XL('urgent_l')}</span></label>`
@@ -739,6 +758,7 @@ function lstSheet(sec, pre) {
   wireSeg('lsdeal', 'deal', applyDeal); applyDeal();
   wireSeg('lscat', 'cat', () => { const g = w.querySelector('#lsgearf'); if (g) g.hidden = st.cat !== 'cars'; });
   st.gear = 'auto'; wireSeg('lsgear', 'gear'); wireSeg('lscond', 'cond');
+  const amen = new Set(); w.querySelectorAll('.amenpick [data-am]').forEach(b => b.onclick = () => { const k = b.dataset.am; if (amen.has(k)) amen.delete(k); else amen.add(k); b.classList.toggle('on', amen.has(k)); });
   const vfb = w.querySelector('#lsvf'); if (vfb) vfb.onclick = () => { w.remove(); needVerified(() => lstSheet('ads'), 'ads'); };
   const acs = w.querySelector('#lsac'); if (acs) acs.onchange = () => { st.cat = acs.value; const pf = w.querySelector('#lsp').closest('.field'); pf.hidden = st.cat === 'free'; if (st.cat === 'moving') w.querySelector('#lsurg').checked = true; }; if (acs) acs.onchange();
   const val = (id) => ((w.querySelector('#' + id) || {}).value || '').trim(); const int = (id) => { const n = parseInt(val(id).replace(/\D/g, ''), 10); return isNaN(n) ? null : n; };
@@ -754,6 +774,7 @@ function lstSheet(sec, pre) {
         : { htype: val('lsht'), rooms: int('lsr'), baths: int('lsb'), area: int('lsar'), walk: int('lsw'), furnished: st.deal === 'sale' ? !!(w.querySelector('#lsf') || {}).checked : null })
       : sec === 'transport' ? (rentD ? { year: int('lsy'), seats: int('lss'), gear: st.cat === 'cars' ? st.gear : null } : { year: int('lsy'), km: int('lskm'), gear: st.cat === 'cars' ? st.gear : null })
       : sec === 'ads' ? { cond: st.cond, neg: !!(w.querySelector('#lsneg') || {}).checked, urgent: !!(w.querySelector('#lsurg') || {}).checked } : { langs: val('lsl') };
+    if (rentD && sbSec && amen.size) details.amen = [...amen]; // v112: «what's included»
     const cat = sec === 'services' ? val('lscs') : sec === 'ads' ? val('lsac') : sec === 'transport' ? st.cat : (details.htype || 'apt');
     const b = ev.currentTarget; b.disabled = true; b.textContent = '…';
     try { const urls = []; for (const d of photos) urls.push(await LV.upload(d, 'item'));
@@ -969,6 +990,259 @@ function findItem(id) { return ADS.find(x => x.id === id) || myAds().find(x => x
 function sellerCard(s) {
   return `<div class="seller">${pBtn(s.name, avatar(s.name, 'lg'))}<div class="grow">${pBtn(s.name, `<b>${esc(who(s.name))}</b>${vmark(s.name)}`)}<small>${t('langs_spoken')}: ${esc(s.langs || '—')}</small><small>${s.rating ? '★ ' + nf(s.rating, 1) + ' · ' : ''}${t('on_since')} ${esc(s.since || '2026')} · ${esc(loc(s.dist))}</small></div></div>`;
 }
+/* ===== v112: reviews and ratings on listings (like Airbnb), host card, highlights, «what's included» =====
+   Numbers come from server functions (review_stats, seller_card); authors are shown by first name + letter, no photo, no profile link. */
+const RVT = {
+  rv_t: X3('Отзывы', 'Reviews', 'التقييمات'),
+  rv_new: X3('Новое', 'New', 'جديد'),
+  rv_all: X3('Все отзывы ({n})', 'Show all {n} reviews', 'عرض كل التقييمات ({n})'),
+  rv_leave: X3('Оставить отзыв', 'Leave a review', 'اكتب تقييمًا'),
+  rv_edit_mine: X3('Изменить мой отзыв', 'Edit my review', 'تعديل تقييمي'),
+  rv_how: X3('Как всё прошло?', 'How did it go?', 'كيف كانت تجربتك؟'),
+  rv_s1: X3('Ужасно', 'Terrible', 'سيئ جدًا'), rv_s2: X3('Плохо', 'Poor', 'سيئ'), rv_s3: X3('Нормально', 'OK', 'مقبول'), rv_s4: X3('Хорошо', 'Good', 'جيد'), rv_s5: X3('Отлично', 'Excellent', 'ممتاز'),
+  rv_need_txt: X3('Расскажите, что было не так (от 20 символов)', 'Please tell what went wrong (20+ characters)', 'يرجى توضيح ما الذي لم يكن جيدًا (20 حرفًا على الأقل)'),
+  rv_pick: X3('Выберите оценку', 'Pick a rating', 'اختر التقييم'),
+  rv_public: X3('Ваш отзыв увидят все. Имя показывается без фото.', 'Everyone will see your review. Your name is shown without a photo.', 'سيظهر تقييمك للجميع، ويُعرض اسمك دون صورة.'),
+  rv_send: X3('Отправить', 'Send', 'إرسال'),
+  rv_thanks: X3('Спасибо за отзыв', 'Thanks for your review', 'شكرًا على تقييمك'),
+  rv_none: X3('Пока нет отзывов. Отзыв может оставить тот, кто связывался с продавцом по этому объявлению.', 'No reviews yet. Anyone who contacted the owner about this listing can leave one.', 'لا توجد تقييمات بعد. يمكن لمن تواصل مع المعلن بخصوص هذا الإعلان أن يكتب تقييمًا.'),
+  rv_none_p: X3('Пока нет отзывов', 'No reviews yet', 'لا توجد تقييمات بعد'),
+  rv_chat_mark: X3('был чат по объявлению', 'contacted about this listing', 'تواصل بخصوص هذا الإعلان'),
+  rv_reply: X3('Ответ хозяина', 'Response from the owner', 'رد المعلن'),
+  rv_reply_btn: X3('Ответить', 'Reply', 'رد'),
+  rv_reply_edit: X3('Изменить ответ', 'Edit reply', 'تعديل الرد'),
+  rv_reply_ph: X3('Короткий вежливый ответ. Его увидят все.', 'A short, polite reply. Everyone will see it.', 'رد قصير ومهذب، سيراه الجميع.'),
+  rv_reply_del: X3('Удалить ответ', 'Delete reply', 'حذف الرد'),
+  rv_sort_new: X3('Новые', 'Newest', 'الأحدث'), rv_sort_high: X3('Высокие', 'Highest', 'الأعلى'), rv_sort_low: X3('Низкие', 'Lowest', 'الأدنى'),
+  rv_seller_line: X3('Продавец:', 'Seller:', 'البائع:'),
+  rv_provider_line: X3('Исполнитель:', 'Provider:', 'مقدم الخدمة:'),
+  rv_no_chat: X3('Отзыв можно оставить после переписки с продавцом по этому объявлению.', 'You can review after chatting with the owner about this listing.', 'يمكنك التقييم بعد التواصل مع المعلن بخصوص هذا الإعلان.'),
+  rv_no_reply: X3('Отзыв можно оставить, когда продавец ответит вам в чате.', 'You can review once the owner has replied to you.', 'يمكنك التقييم بعد أن يرد عليك المعلن.'),
+  rv_nudge: X3('Как всё прошло с «{t}»? Оставьте отзыв — это помогает другим.', 'How did it go with “{t}”? A review helps others.', 'كيف كانت تجربتك مع «{t}»؟ تقييمك يساعد الآخرين.'),
+  rv_edit: X3('Изменить', 'Edit', 'تعديل'), rv_del: X3('Удалить', 'Delete', 'حذف'), rv_del_q: X3('Удалить отзыв?', 'Delete this review?', 'حذف هذا التقييم؟'),
+  rv_hide: X3('Скрыть', 'Hide', 'إخفاء'), rv_show: X3('Показать', 'Show', 'إظهار'), rv_hidden: X3('Скрыт администратором', 'Hidden by an admin', 'أخفاه المشرف'),
+  rv_yours: X3('Ваш отзыв', 'Your review', 'تقييمك'),
+  rv_on_item: X3('по объявлению «{t}»', 'for “{t}”', 'عن «{t}»'),
+  rv_on_deleted: X3('объявление удалено', 'listing removed', 'الإعلان محذوف'),
+  rv_on_shop: X3('магазину', 'shop review', 'تقييم المتجر'),
+  rv_choose: X3('О каком объявлении отзыв?', 'Which listing is this review about?', 'عن أي إعلان هذا التقييم؟'),
+  rv_by_admin: X3('Администратор', 'Administrator', 'المشرف'),
+  host_t_house: X3('О хозяине', 'Meet the host', 'عن المضيف'),
+  host_t_seller: X3('О продавце', 'About the seller', 'عن البائع'),
+  host_t_owner: X3('О владельце', 'About the owner', 'عن المالك'),
+  host_t_provider: X3('Об исполнителе', 'About the provider', 'عن مقدم الخدمة'),
+  host_since: X3('На Nakhlio с {y}', 'On Nakhlio since {y}', 'على نخليو منذ {y}'),
+  host_verified: X3('Проверен Nakhlio', 'Verified by Nakhlio', 'موثّق من نخليو'),
+  host_speaks: X3('Говорит: {l}', 'Speaks: {l}', 'يتحدث: {l}'),
+  host_reply_hour: X3('Обычно отвечает в течение часа', 'Usually replies within an hour', 'يرد عادةً خلال ساعة'),
+  host_reply_few: X3('Обычно отвечает в течение нескольких часов', 'Usually replies within a few hours', 'يرد عادةً خلال بضع ساعات'),
+  host_reply_day: X3('Обычно отвечает в течение дня', 'Usually replies within a day', 'يرد عادةً خلال يوم'),
+  host_profile: X3('Профиль', 'Profile', 'الملف الشخصي'),
+  hl_t: X3('Главное', 'Highlights', 'أبرز المزايا'),
+  hl_walk: X3('{n} мин пешком до Харама', '{n} min walk to the Haram', '{n} دقيقة سيرًا إلى الحرم'),
+  hl_walk_d: X3('Удобно ходить на молитвы', 'Easy to walk to prayers', 'سهل الذهاب إلى الصلاة سيرًا'),
+  hl_fam: X3('Для семей', 'For families', 'للعائلات'), hl_fam_d: X3('Хозяин сдаёт семьям', 'The owner rents to families', 'المالك يؤجر للعائلات'),
+  hl_furn: X3('С мебелью', 'Furnished', 'مفروش'), hl_furn_d: X3('Можно заезжать и жить', 'Ready to move in', 'جاهز للسكن'),
+  hl_guests: X3('До {n} гостей', 'Up to {n} guests', 'حتى {n} ضيوف'),
+  hl_loved: X3('Гостям нравится: оценка {a}', 'Guests love it: rated {a}', 'يحبه الضيوف: تقييم {a}'),
+  hl_loved_d: X3('По отзывам о хозяине', 'From reviews of the host', 'من تقييمات المضيف'),
+  hl_area: X3('{n} м²', '{n} m²', '{n} م²'),
+  hl_year: X3('{n} год выпуска', 'Year {n}', 'موديل {n}'),
+  hl_km: X3('Пробег {n} км', '{n} km mileage', 'المسافة {n} كم'),
+  hl_seats: X3('{n} мест', '{n} seats', '{n} مقاعد'),
+  hl_deliv: X3('Доставка к вам', 'Delivery to you', 'توصيل إليك'),
+  hl_free: X3('Бесплатно', 'Free', 'مجانًا'),
+  hl_posted: X3('Опубликовано {d}', 'Posted {d}', 'نُشر في {d}'),
+  hl_cat_d: X3('Категория услуги', 'Service category', 'فئة الخدمة'),
+  incl_t: X3('Что включено', "What's included", 'ما المتوفر'),
+  incl_all: X3('Показать все ({n})', 'Show all {n}', 'عرض الكل ({n})'),
+  incl_pick: X3('Что включено (необязательно)', "What's included (optional)", 'ما المتوفر (اختياري)'),
+  am_entrance: X3('Отдельный вход', 'Private entrance', 'مدخل خاص'),
+  am_mosque: X3('Рядом мечеть', 'Mosque nearby', 'مسجد قريب'),
+  am_insurance: X3('Страховка', 'Insurance', 'تأمين'),
+  am_delivery: X3('Доставка', 'Delivery', 'توصيل'),
+  am_unlim: X3('Без лимита пробега', 'Unlimited mileage', 'مسافة غير محدودة'),
+  am_child: X3('Детское кресло', 'Child seat', 'مقعد أطفال'),
+  more: X3('Ещё', 'Show more', 'المزيد'), less: X3('Свернуть', 'Show less', 'عرض أقل'),
+  rv_tip_house: X3('Чисто ли было, всё ли как в описании, далеко ли до Харама, удобно ли заселиться?', 'Was it clean and as described? How far to the Haram? Easy check-in?', 'هل كان المكان نظيفًا ومطابقًا للوصف؟ كم يبعد عن الحرم؟ هل كان الدخول سهلًا؟'),
+  rv_tip_car: X3('Машина в порядке и как на фото? Передали вовремя?', 'Was the vehicle as in the photos? Handed over on time?', 'هل كانت المركبة كما في الصور؟ هل تم التسليم في الوقت المحدد؟'),
+  rv_tip_svc: X3('Сделал ли человек то, о чём договорились? Вовремя и вежливо?', 'Did they do what was agreed, on time and politely?', 'هل أنجز ما تم الاتفاق عليه في الوقت المحدد وبأسلوب لائق؟'),
+  rv_tip_ads: X3('Как прошла сделка? Вещь как в описании?', 'How was the deal? Item as described?', 'كيف كانت الصفقة؟ هل كان الغرض كما في الوصف؟'),
+  rv_tip_free: X3('Спасибо', 'Thank you', 'شكرًا'),
+  rv_review1: X3('отзыв', 'review', 'تقييم'), rv_reviews: X3('отзывов', 'reviews', 'تقييمات'),
+};
+const RX = (k, o) => { let s = L(RVT[k]); if (o) Object.keys(o).forEach(q => { s = s.split('{' + q + '}').join(o[q]); }); return s; };
+const AMEN_X = { entrance: ['home', 'am_entrance'], mosque: ['majlis', 'am_mosque'], insurance: ['shield', 'am_insurance'], delivery: ['truck', 'am_delivery'], unlim: ['up', 'am_unlim'], child: ['seat', 'am_child'] };
+const AMEN_SEC = { housing: ['wifi', 'ac', 'kitchen', 'washer', 'parking', 'lift', 'entrance', 'mosque'], transport: ['insurance', 'delivery', 'unlim', 'child'] };
+const amenIc = (k) => (AMEN_X[k] ? AMEN_X[k][0] : k);
+const amenTx = (k) => (AMEN_X[k] ? RX(AMEN_X[k][1]) : AMEN[k] ? L(AMEN[k]) : k);
+// «12 отзывов», «1 review», «3 تقييمات» — plural forms per language
+const rvN = (n) => { const w = (k) => RX(k);
+  if (lang === 'ru') { const f = new Intl.PluralRules('ru').select(n); return nf(n) + ' ' + (f === 'one' ? 'отзыв' : f === 'few' ? 'отзыва' : 'отзывов'); }
+  if (lang === 'ar') { const f = new Intl.PluralRules('ar').select(n); return f === 'two' ? 'تقييمان' : nf(n) + ' ' + (f === 'one' ? 'تقييم' : f === 'few' ? 'تقييمات' : f === 'many' ? 'تقييمًا' : 'تقييم'); }
+  return nf(n) + ' ' + (n === 1 ? w('rv_review1') : w('rv_reviews')); };
+const rvAvgTxt = (a) => new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.round(Number(a) * 10) / 10);
+const rvStars = (n, cls) => `<span class="rvst ${cls || ''}" aria-label="${n}/5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= Math.round(n) ? 'on' : ''}">★</i>`).join('')}</span>`;
+const rvAgo = (d) => { const s = (Date.now() - new Date(d)) / 1000; const rf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' });
+  const u = s < 3600 ? ['minute', 60] : s < 86400 ? ['hour', 3600] : s < 86400 * 7 ? ['day', 86400] : s < 86400 * 30 ? ['week', 86400 * 7] : s < 86400 * 365 ? ['month', 86400 * 30] : ['year', 86400 * 365];
+  return rf.format(-Math.max(u[0] === 'minute' ? 1 : 0, Math.round(s / u[1])), u[0]); };
+const rvSec = (s) => (s === 'housing' ? t('s_housing') : s === 'transport' ? t('s_transport') : s === 'services' ? t('s_services') : s === 'ads' ? t('s_ads') : '');
+// what this listing shows: own rating + reviews block (rent and services) or the seller's rating only (sale, things)
+const rvMode = (x) => (x.section === 'services' || ((x.section === 'housing' || x.section === 'transport') && dealOf(x) === 'rent') ? 'item' : 'seller');
+const hostTitle = (x) => RX(x.section === 'services' ? 'host_t_provider' : x.section === 'housing' && dealOf(x) === 'rent' ? 'host_t_house' : x.section === 'transport' && dealOf(x) === 'rent' ? 'host_t_owner' : 'host_t_seller');
+const rvTip = (x) => (x.section === 'ads' && x.cat === 'free' ? RX('rv_tip_free') : RX(x.section === 'housing' ? 'rv_tip_house' : x.section === 'transport' ? 'rv_tip_car' : x.section === 'services' ? 'rv_tip_svc' : 'rv_tip_ads'));
+const isNewItem = (x) => !!(x.at && Date.now() - new Date(x.at) < 30 * 86400000);
+/* 6.1 rating line under the title: «★ 4,8 · 12 отзывов» (tap = scroll to the block) */
+function rateLine(n, avg, o) { o = o || {};
+  if (!n) return o.isNew ? `<div class="rline"><span class="tag gold">${RX('rv_new')}</span></div>` : '';
+  const inner = `${o.pre ? `<span class="rpre">${esc(o.pre)}</span>` : ''}<span class="rstar">★</span><b class="num">${rvAvgTxt(avg)}</b><span class="rdot">·</span><span class="rn">${esc(rvN(n))}</span>`;
+  return `<div class="rline">${o.jump ? `<button class="rbtn" data-act="rvjump">${inner}</button>` : `<span class="rbtn">${inner}</span>`}</div>`; }
+/* 6.2 small rating on a list card: «★ 4,8 (12)» */
+const rateChip = (n, avg) => (n ? `<span class="rchip2"><i>★</i><b class="num">${rvAvgTxt(avg)}</b><small class="num">(${nf(n)})</small></span>` : '');
+const RVUI = { sort: 'new', all: [], off: 0, more: false, target: null };
+/* 6.3 one review card */
+function reviewCard(r, o) { o = o || {};
+  const key = 'rv' + r.id, rkey = 'rr' + r.id; const body = r.body ? lt(r.body, r.lang) : null; const rep = r.reply ? lt(r.reply, r.reply_lang) : null;
+  const tr1 = body && r.lang && r.lang !== lang, tr2 = rep && r.reply_lang && r.reply_lang !== lang;
+  const bt = body ? (ORIG[key] ? body.t : txt(body)) : ''; const rt = rep ? (ORIG[key] ? rep.t : txt(rep)) : '';
+  const where = o.profile ? (r.item_id && r.item_title ? `<button class="link" data-act="go" data-v="lst" data-id="${r.item_id}">${esc(RX('rv_on_item', { t: txt(lt(r.item_title, r.item_lang)) }))}</button>` : r.section ? esc(rvSec(r.section) + ' · ' + RX('rv_on_deleted')) : esc(RX('rv_on_shop'))) : esc(rvSec(r.section));
+  const meta = [esc(rvAgo(r.created_at)), where, r.section ? esc(RX('rv_chat_mark')) : ''].filter(Boolean).join(' · ');
+  const acts = [];
+  if (r.mine && !o.noEdit) acts.push(`<button class="link" data-act="rvform" data-v="${r.item_id || ''}" data-id="${r.id}">${RX('rv_edit')}</button>`, `<button class="link" data-act="rvdel" data-v="${r.id}">${RX('rv_del')}</button>`);
+  if (r.is_seller && !isAdmin()) acts.push(`<button class="link" data-act="rvreply" data-v="${r.id}">${RX(r.reply ? 'rv_reply_edit' : 'rv_reply_btn')}</button>`);
+  if (isAdmin()) acts.push(`<button class="link" data-act="rvhide" data-v="${r.id}" data-id="${r.hidden ? 0 : 1}">${RX(r.hidden ? 'rv_show' : 'rv_hide')}</button>`, `<button class="link" data-act="rvdel" data-v="${r.id}">${RX('rv_del')}</button>`);
+  if (tr1 || tr2) acts.unshift(`<button class="link" data-act="trorig" data-v="${key}">${ORIG[key] ? FXL('tr_show_tr') : FXL('tr_show_orig')}</button>`);
+  if (!r.mine && LV && LV.user && !isAdmin()) acts.push(`<button class="link rvrep" data-act="rvreport" data-v="${r.id}">${t('report')}</button>`);
+  return `<div class="review rv2${r.hidden ? ' rvhid' : ''}"><div class="rvhead"><i aria-hidden="true">${esc(r.author_letter || '?')}</i><div class="rvwho"><b>${esc(r.author_name || '?')}${r.author_verified ? `<span class="vmk">${small('check')}</span>` : ''}${r.mine ? ` <span class="tag">${RX('rv_yours')}</span>` : ''}</b><small>${meta}</small></div>${rvStars(r.stars)}</div>
+    ${r.hidden ? `<small class="rvhn">${RX('rv_hidden')}</small>` : ''}${bt ? `<p class="rvtxt clamp4">${esc(bt)}</p><button class="link rvmore" data-act="rvmore" hidden>${RX('more')}</button>` : ''}
+    ${rt ? `<div class="rvrep2"><b>${RX('rv_reply')}</b> <small>· ${esc(rvAgo(r.reply_at))}</small><p class="rvtxt">${esc(rt)}</p></div>` : ''}
+    ${acts.length ? `<div class="rvacts">${acts.join('<span aria-hidden="true">·</span>')}</div>` : ''}</div>`; }
+const rvBars = (d, n) => `<div class="rvbars">${[5, 4, 3, 2, 1].map(s => { const c = (d || [])[s - 1] || 0; return `<div><span class="num">${nf(s)}</span><i><b style="width:${n ? Math.round(c / n * 100) : 0}%"></b></i><small class="num">${nf(c)}</small></div>`; }).join('')}</div>`;
+const rvBig = (st) => `<div class="rvbig"><b class="num">${rvAvgTxt(st.avg)}</b><span>${rvStars(st.avg, 'lg')}<small>${esc(rvN(st.n))}</small></span></div>`;
+/* 6.4 block on the listing page */
+function reviewsBlock(x) {
+  const st = LV.rstat('item', x.id) || { n: 0 }; const rows = want('rv:i:' + x.id, () => LV.itemReviews(x.id, 'new', 0, 3)); const cr = canRv(x);
+  const btn = cr && cr.ok ? `<button class="btn soft full rvleave" data-act="rvform" data-v="${x.id}"${cr.id ? ` data-id="${cr.id}"` : ''}>${small('star')}${RX(cr.reason === 'done' ? 'rv_edit_mine' : 'rv_leave')}</button>` : '';
+  const head = st.n ? rvBig(st) + (st.n >= 5 ? rvBars(st.d, st.n) : '') : '';
+  const list = rows === undefined ? `<p class="note">${XL('loading')}</p>` : (rows || []).length ? `<div class="rvgrid">${rows.map(r => reviewCard(r)).join('')}</div>` : `<p class="note rvnone">${RX('rv_none')}</p>`;
+  return `<div class="block" id="rvblock"><h4>${RX('rv_t')}</h4>${head}${list}${st.n > 3 ? `<button class="btn soft full" style="margin-top:12px" data-act="rvall" data-v="item:${x.id}">${RX('rv_all', { n: nf(st.n) })}</button>` : ''}${btn}</div>`; }
+const canRv = (x) => (LV && LV.user && !x.mine && !isAdmin() ? want('cr:' + x.id, () => LV.canReview(x.id)) : null);
+/* 6.7 host card */
+function hostCard(x, compact) {
+  const s = x.seller || {}; const uid = s.uid; const sc = uid ? want('sc:' + uid, () => LV.sellerCard(uid)) : null; const pr = (uid && LV.cached(uid)) || {};
+  const langs = x.section === 'services' && x.d.langs ? String(x.d.langs) : sc && sc.langs && sc.langs.length ? sc.langs.map(langName).join(', ') : '';
+  const bucket = sc && sc.reply_bucket && !(compact === 'ads') ? RX(sc.reply_bucket === 'hour' ? 'host_reply_hour' : sc.reply_bucket === 'few_hours' ? 'host_reply_few' : 'host_reply_day') : '';
+  const bs = uid ? want('bdg:' + uid, () => LV.badgeStats([uid]).then(r => (r || [])[0] || {})) : null;
+  const badges = bs && Number(bs.reviews) >= 3 && Number(bs.rating) >= 4.5 && !(bs.badges_off || []).includes('seller') ? [`<span class="hbadge">${small('tag')}${esc(FXL('b_seller'))}</span>`] : [];
+  if (bs && Number(bs.helps) >= 10 && !(bs.badges_off || []).includes(Number(bs.helps) >= 30 ? 'mentor' : 'helper')) badges.push(`<span class="hbadge">${small('star')}${esc(FXL(Number(bs.helps) >= 30 ? 'b_mentor' : 'b_helper'))}</span>`);
+  const rate = sc && sc.n ? `<span class="hrate"><i>★</i><b class="num">${rvAvgTxt(sc.avg)}</b> · ${esc(rvN(sc.n))}</span>` : '';
+  const since = sc && sc.since_year ? RX('host_since', { y: nfy(sc.since_year) }) : '';
+  const line2 = [rate, since ? esc(since) : ''].filter(Boolean).join('<span class="rdot">·</span>');
+  if (compact === 'side') return `<div class="hmini">${pBtn(s.name, avatar(s.name, 'sm'))}<div>${pBtn(s.name, `<b>${esc(who(s.name))}</b>${vmark(s.name)}`)}${line2 ? `<small>${line2}</small>` : ''}${bucket ? `<small>${small('clock')}${esc(bucket)}</small>` : ''}</div></div>`;
+  return `<div class="block" id="hostblock"><h4>${esc(hostTitle(x))}</h4><div class="host">
+    <div class="hhead">${pBtn(s.name, avatar(s.name, 'lg'))}<div class="grow">${pBtn(s.name, `<b class="hname">${esc(who(s.name))}</b>`)}${pr.verified || sellerVer(x) ? `<span class="hver">${small('shield')}${RX('host_verified')}</span>` : ''}${line2 ? `<small class="hl2">${line2}</small>` : ''}</div></div>
+    ${langs ? `<p class="hrow${x.section === 'services' ? ' big' : ''}">${small('globe')}<span>${esc(RX('host_speaks', { l: langs }))}</span></p>` : ''}
+    ${bucket ? `<p class="hrow">${small('clock')}<span>${esc(bucket)}</span></p>` : ''}
+    ${badges.length ? `<div class="hbadges">${badges.join('')}</div>` : ''}
+    ${x.mine ? '' : `<div class="hbtns"><button class="btn primary" data-act="dm" data-v="${esc(s.name)}">${mgBtnIc()}${writeTxt()}</button><button class="btn soft" data-act="profile" data-v="${esc(s.name)}">${small('user')}${RX('host_profile')}</button></div>`}
+  </div></div>`; }
+/* 6.8 highlights from fields the listing already has */
+function highlights(x) { const d = x.d || {}; const s = x.section; const rows = []; const sc = x.seller && x.seller.uid ? (DATA['sc:' + x.seller.uid] || {}).v : null;
+  const bucket = sc && sc.reply_bucket ? RX(sc.reply_bucket === 'hour' ? 'host_reply_hour' : sc.reply_bucket === 'few_hours' ? 'host_reply_few' : 'host_reply_day') : '';
+  if (s === 'housing') {
+    if (dealOf(x) === 'sale' && d.area) rows.push(['layers', RX('hl_area', { n: nf(d.area) }), '']);
+    if (d.walk) rows.push(['walk', RX('hl_walk', { n: nf(d.walk) }), RX('hl_walk_d')]);
+    if (dealOf(x) === 'rent' && d.aud === 'families') rows.push(['family', RX('hl_fam'), RX('hl_fam_d')]);
+    if (d.furnished) rows.push(['bed', RX('hl_furn'), RX('hl_furn_d')]);
+    if (dealOf(x) === 'rent' && d.guests && rows.length < 3) rows.push(['users', RX('hl_guests', { n: nf(d.guests) }), '']);
+    const ss = x.seller && LV.rstat('seller', x.seller.uid); if (dealOf(x) === 'rent' && ss && ss.n >= 3 && ss.avg >= 4.8) rows.unshift(['star', RX('hl_loved', { a: rvAvgTxt(ss.avg) }), RX('hl_loved_d')]);
+  } else if (s === 'transport') {
+    if (d.year) rows.push(['calendar', RX('hl_year', { n: nfy(d.year) }), '']);
+    if (dealOf(x) === 'sale' && d.km) rows.push(['clock', RX('hl_km', { n: nf(d.km) }), '']);
+    if (x.cat === 'cars' && d.gear) rows.push(['gear', d.gear === 'manual' ? XL('manual') : t('auto'), t('gearbox')]);
+    if (dealOf(x) === 'rent' && d.seats && rows.length < 3) rows.push(['seat', RX('hl_seats', { n: nf(d.seats) }), '']);
+    if (dealOf(x) === 'rent' && (d.amen || []).includes('delivery')) rows.push(['truck', RX('hl_deliv'), '']);
+    if (dealOf(x) === 'rent' && bucket) rows.push(['clock', bucket, '']);
+  } else if (s === 'services') {
+    rows.push([svcK(x.cat)[1], L(svcK(x.cat)[2]), RX('hl_cat_d')]);
+    if (d.langs) rows.push(['globe', RX('host_speaks', { l: String(d.langs) }), '']);
+    if (bucket) rows.push(['clock', bucket, '']);
+  } else if (s === 'ads') {
+    if (x.cat === 'free') rows.push(['hand', RX('hl_free'), '']);
+    else { if (d.cond && COND[d.cond]) rows.push(['star', L(COND[d.cond]), XL('cond_l')]); if (x.at) rows.push(['calendar', RX('hl_posted', { d: new Date(x.at).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) }), '']); }
+  }
+  const top = rows.slice(0, 3); if (!top.length) return '';
+  return `<div class="block hl">${top.map(([i, a, b]) => `<div class="hlrow">${ic(i)}<div><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</div></div>`).join('')}</div>`; }
+/* «what's included» chips (rent of housing and transport) */
+function inclBlock(x) { const a = (x.d && x.d.amen || []).filter(k => AMEN_X[k] || AMEN[k]); if (!a.length) return '';
+  const open = RVUI.incl === x.id; const show = open ? a : a.slice(0, 6);
+  return `<div class="block"><h4>${RX('incl_t')}</h4><div class="amen">${show.map(k => `<span>${ic(amenIc(k))}${esc(amenTx(k))}</span>`).join('')}</div>${a.length > 6 && !open ? `<button class="btn soft" style="margin-top:12px" data-act="inclall" data-v="${x.id}">${RX('incl_all', { n: nf(a.length) })}</button>` : ''}</div>`; }
+/* 6.9 description folded to 6 lines with «Show more» */
+const descBlock = (x) => (x.desc ? `<div class="block"><h4>${t('description')}</h4><p class="dtxt clamp6" style="white-space:pre-wrap">${esc(otx(x, x.desc))}</p><button class="link rvmore" data-act="rvmore" hidden>${RX('more')}</button></div>` : '');
+// after render: show «Show more» only where the text is really cut
+function clampCheck() { document.querySelectorAll('.clamp4,.clamp6').forEach(p => { const b = p.nextElementSibling; if (b && b.classList.contains('rvmore')) b.hidden = !(p.scrollHeight > p.clientHeight + 2) && !p.classList.contains('open'); }); }
+/* 6.5 all reviews sheet */
+async function rvAllSheet(target) { RVUI.target = target; RVUI.sort = 'new'; RVUI.all = []; RVUI.off = 0; RVUI.more = false;
+  const [k, id] = target.split(':'); const st = (k === 'item' ? LV.rstat('item', id) : LV.rstat('seller', id)) || { n: 0 };
+  const w = sheet(`<div class="rvsheet"><h3>${RX('rv_t')}</h3>${st.n ? rvBig(st) + (st.n >= 5 ? rvBars(st.d, st.n) : '') : ''}<div class="seg rvseg">${['new', 'high', 'low'].map(q => `<button class="${q === 'new' ? 'on' : ''}" data-q="${q}">${RX('rv_sort_' + q)}</button>`).join('')}</div><div id="rvlist"><p class="note">${XL('loading')}</p></div><button class="btn soft full" id="rvmore2" hidden>${RX('more')}</button></div>`);
+  w.classList.add('rvwide');
+  const load = async (reset) => { if (reset) { RVUI.all = []; RVUI.off = 0; }
+    const rows = await (k === 'item' ? LV.itemReviews(id, RVUI.sort, RVUI.off, 20) : LV.reviews(id, RVUI.sort, RVUI.off)).catch(() => []);
+    RVUI.all = RVUI.all.concat(rows || []); RVUI.off += (rows || []).length; RVUI.more = (rows || []).length === 20;
+    const box = w.querySelector('#rvlist'); if (!box) return; box.innerHTML = RVUI.all.length ? RVUI.all.map(r => reviewCard(r, { profile: k === 'seller' })).join('') : `<p class="note">${RX('rv_none_p')}</p>`;
+    w.querySelector('#rvmore2').hidden = !RVUI.more; clampCheck(); };
+  w.querySelectorAll('.rvseg button').forEach(b => b.onclick = () => { w.querySelectorAll('.rvseg button').forEach(z => z.classList.toggle('on', z === b)); RVUI.sort = b.dataset.q; load(true); });
+  w.querySelector('#rvmore2').onclick = () => load(false);
+  w.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el) return; e.stopPropagation(); rvAct(el.dataset.act, el.dataset.v, el, () => load(true)); });
+  load(true); }
+/* 6.6 review form */
+async function rvFormSheet(o) { // o: {item, seller, x (listing or light object), id (existing review id)}
+  if (!LV || !LV.user) return authSheet();
+  let cur0 = null; if (o.id) { const rows = await (o.item ? LV.itemReviews(o.item, 'new', 0, 50) : LV.reviews(o.seller, 'new', 0)).catch(() => []); cur0 = (rows || []).find(r => r.mine) || null; }
+  const x = o.x || {}; const free = x.section === 'ads' && x.cat === 'free'; let st = cur0 ? cur0.stars : 0;
+  const ph = x.photo || (x.photos && x.photos[0]);
+  const w = sheet(`<div class="rvform"><h3>${RX('rv_how')}</h3>${x.title ? `<div class="rvitem">${ph ? `<img src="${img(ph)}" alt="">` : `<span>${ic(x.section === 'transport' ? 'car' : x.section === 'services' ? 'chat' : 'home')}</span>`}<b>${esc(typeof x.title === 'string' ? x.title : txt(x.title))}</b></div>` : ''}
+    <div class="rvpick" role="radiogroup">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" aria-label="${i}" class="${i <= st ? 'on' : ''}">★</button>`).join('')}</div><p class="rvlbl" id="rvlbl">${st ? RX('rv_s' + st) : '&nbsp;'}</p>
+    <div class="field"><textarea id="rvtxt" rows="3" maxlength="1000" placeholder="${esc(rvTip(x))}">${esc(cur0 && cur0.body ? cur0.body : '')}</textarea></div>
+    <p class="note" id="rvneed" hidden style="color:var(--rose)">${RX('rv_need_txt')}</p>
+    <p class="note">${RX('rv_public')}</p><button class="btn primary full" id="rvsend">${RX('rv_send')}</button></div>`);
+  const paint = () => { w.querySelectorAll('.rvpick button').forEach(b => b.classList.toggle('on', +b.dataset.s <= st)); w.querySelector('#rvlbl').textContent = st ? RX('rv_s' + st) : ' '; };
+  w.querySelectorAll('.rvpick button').forEach(b => b.onclick = () => { st = +b.dataset.s; paint(); });
+  w.querySelector('#rvsend').onclick = async (ev) => { const body = w.querySelector('#rvtxt').value.trim();
+    if (!st) return toast(RX('rv_pick'));
+    const need = free ? st < 4 && body.length < 20 : st <= 3 && body.length < 20; w.querySelector('#rvneed').hidden = !need; if (need) return;
+    ev.target.disabled = true;
+    try { await LV.saveReview({ seller: o.seller, item_id: o.item || null, stars: st, body, lang }); w.remove(); toast(RX('rv_thanks')); dropData('rv:'); dropData('rs:'); dropData('cr:'); dropData('sc:'); dropData('bdg:'); dropData('rev:'); dropData('rt:'); render(); }
+    catch (e) { ev.target.disabled = false; if (e && e.code === 'filtered') return; const c = o.item ? await LV.canReview(o.item).catch(() => null) : null; toast(c && c.reason === 'no_reply' ? RX('rv_no_reply') : c && c.reason === 'no_chat' ? RX('rv_no_chat') : FXL('send_fail')); } }; }
+function rvReplySheet(r) {
+  const w = sheet(`<div class="rvform"><h3>${RX('rv_reply')}</h3><div class="review rv2" style="box-shadow:none;background:var(--sand)">${rvStars(r.stars)}${r.body ? `<p class="rvtxt">${esc(r.body)}</p>` : ''}</div><div class="field" style="margin-top:12px"><textarea id="rvrtxt" rows="3" maxlength="600" placeholder="${esc(RX('rv_reply_ph'))}">${esc(r.reply || '')}</textarea></div><button class="btn primary full" id="rvrsend">${RX('rv_send')}</button>${r.reply ? `<button class="btn soft full" style="margin-top:8px" id="rvrdel">${RX('rv_reply_del')}</button>` : ''}</div>`);
+  const done = () => { w.remove(); dropData('rv:'); dropData('rev:'); render(); };
+  w.querySelector('#rvrsend').onclick = (ev) => { const v = w.querySelector('#rvrtxt').value.trim(); if (!v) return; ev.target.disabled = true; LV.replyReview(r.id, v, lang).then(done).catch((e) => { ev.target.disabled = false; if (!e || e.code !== 'filtered') toast(FXL('send_fail')); }); };
+  const d = w.querySelector('#rvrdel'); if (d) d.onclick = () => LV.replyReview(r.id, '', lang).then(done).catch(() => toast(FXL('send_fail'))); }
+// profile: pick which listing to review (only listings where a review is allowed)
+async function rvPickSheet(sellerUid) { const rows = await LV.reviewTargets(sellerUid).catch(() => []);
+  if (!rows || !rows.length) return toast(RX('rv_no_chat'));
+  const go1 = (r) => rvFormSheet({ item: r.item_id, seller: sellerUid, id: r.review_id || null, x: { section: r.section, title: txt(lt(r.title, r.lang)), photo: r.photo } });
+  if (rows.length === 1) return go1(rows[0]);
+  const w = sheet(`<h3>${RX('rv_choose')}</h3><div class="rvpicklist">${rows.map((r, i) => `<button data-i="${i}">${r.photo ? `<img src="${img(r.photo)}" alt="">` : `<span>${ic(r.section === 'transport' ? 'car' : r.section === 'services' ? 'chat' : 'home')}</span>`}<b>${esc(txt(lt(r.title, r.lang)))}</b>${ic('chev', 'flip')}</button>`).join('')}</div>`);
+  w.querySelectorAll('.rvpicklist button').forEach(b => b.onclick = () => { w.remove(); go1(rows[+b.dataset.i]); }); }
+const rvFind = (id) => { for (const k of Object.keys(DATA)) { const v = DATA[k] && DATA[k].v; if (Array.isArray(v)) { const r = v.find(z => z && z.id === id && 'author_letter' in z); if (r) return r; } } return (RVUI.all || []).find(z => z.id === id) || null; };
+// actions shared by the listing page, the «all reviews» sheet and the Magaam profile tab
+function rvAct(a, v, el, after) {
+  const re = () => { dropData('rv:'); dropData('rs:'); dropData('sc:'); dropData('bdg:'); dropData('rev:'); if (after) after(); render(); };
+  if (a === 'rvmore') { const p = el.previousElementSibling; if (p) { const on = p.classList.toggle('open'); el.textContent = RX(on ? 'less' : 'more'); } return true; }
+  if (a === 'rvjump') { const b = document.getElementById('rvblock') || document.getElementById('hostblock'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
+  if (a === 'rvall') { rvAllSheet(v); return true; }
+  if (a === 'inclall') { RVUI.incl = v; render(); return true; }
+  if (a === 'rvform') { const x = lstFind(v); if (x) rvFormSheet({ item: x.id, seller: x.seller.uid, x, id: el.dataset.id || null }); else if (el.dataset.u) rvPickSheet(el.dataset.u); return true; }
+  if (a === 'rvshop') { rvFormSheet({ seller: v, item: null, x: {}, id: el.dataset.id || null }); return true; }
+  if (a === 'rvdel') { if (!confirm(RX('rv_del_q'))) return true; LV.delReview(+v).then(re).catch(() => toast(FXL('send_fail'))); return true; }
+  if (a === 'rvhide') { LV.hideReview(+v, el.dataset.id === '1').then(re).catch(() => toast(FXL('send_fail'))); return true; }
+  if (a === 'rvreply') { const r = rvFind(+v); if (r) rvReplySheet(r); return true; }
+  if (a === 'rvreport') { if (!LV || !LV.user) return authSheet(), true; LV.report('review', v, '').then(() => toast(t('reported'))).catch(() => toast(FXL('send_fail'))); return true; }
+  if (a === 'trorig' && /^r[vr]\d+$/.test(v || '')) { ORIG[v] = !ORIG[v]; const box = document.querySelector('.rvsheet'); if (box && after) after(); else render(); return true; }
+  return false; }
+window.NKRV = { RX, rvN, rvAvgTxt, rvStars, reviewCard, rvBig, rvBars, rateLine, rateChip, rvFormSheet, rvPickSheet, rvAllSheet, rvAct, clampCheck, rvAgo };
 V.item = (p) => {
   const x = findItem(p.id); if (!x) return LV && !(DATA['c:items'] && DATA['c:items'].v) ? { tabs: true, html: topbar('') + '<p class="note" style="text-align:center;padding:40px">…</p>' } : V.home();
   const kind = PARCELS.includes(x) ? 'parcel' : HELP.includes(x) ? 'help' : 'ad';
@@ -1954,6 +2228,7 @@ root.addEventListener('click', (e) => {
   const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
   if (!S.me && AUTH.includes(a)) { e.preventDefault(); return authSheet(); }
   if (window.MGACT && MGACT(a, v, el)) return;
+  if (rvAct(a, v, el)) return;
   switch (a) {
     case 'startreg': gateReg(); break;
     case 'go': go(v, id ? { id } : {}); break;
@@ -2224,6 +2499,7 @@ function render(scrollTop) {
     const sn = document.querySelector('[data-act=sharenum]'); if (sn) sn.addEventListener('click', ev => { ev.stopPropagation(); sendChat('', true); });
     if (c.v === 'chat' && S.chats[c.id] && S.chats[c.id].msgs.length) setTimeout(scrollEnd, 30);
   }
+  try { clampCheck(); } catch (e) {}
   if (window.MGAFTER) { try { window.MGAFTER(c); } catch (e) { console.warn(e); } }
   clearInterval(prayerTimer);
   if (c.v === 'home') prayerTimer = setInterval(() => { const el = document.getElementById('cd'); if (!el) return; const np = nextPrayer(); el.textContent = cdTxt(np.left); }, 20000);
@@ -2276,7 +2552,7 @@ if (LV) {
 }
 if (LV) { const t0 = LV.mgTyping; LV.asAdmin = () => isAdmin(); LV.sysLabel = () => FXL('nk_admin'); LV.delLabel = () => FXL('acc_deleted');
   if (t0) LV.mgTyping = function () { const h = t0.apply(this, arguments); if (h && h.send) { const s0 = h.send; h.send = function () { if (isAdmin()) return; return s0.apply(this, arguments); }; } return h; }; }
-window.NK = { cu, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
+window.NK = { cu, lt, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
   get S() { return S; }, get lang() { return lang; }, get stack() { return stack; } };
 boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !DEMO) {

@@ -391,9 +391,26 @@ L.comments = async (prefix) => { const rows = ok(await sb.from('comments').selec
 L.addComment = async (target, body, lang, to_name, as_admin) => (as_admin || guard(body, true), as_admin) ? ok(await sb.rpc('adm_comment', { p_target: target, p_body: body, p_lang: L.detectLang(body, lang), p_to_name: to_name || '' })) : ok(await sb.from('comments').insert({ target, author: L.user.id, body, lang: L.detectLang(body, lang), to_name: to_name || '', as_admin: !!as_admin }).select().single());
 L.delComment2 = async (id) => ok(await sb.from('comments').delete().eq('id', id));
 L.badgeStats = async (uids) => ok(await sb.rpc('badge_stats', { uids }));
-L.reviews = async (seller) => { const rows = ok(await sb.from('reviews').select('*').eq('seller', seller).order('created_at', { ascending: false }).limit(200)); await L.prof(rows.map(r => r.author)); return rows; };
-L.saveReview = async (seller, stars, body, lang) => ok(await sb.from('reviews').upsert({ seller, author: L.user.id, stars, body: body || null, lang: lang || null }, { onConflict: 'seller,author' }));
-L.delReview = async (id) => ok(await sb.from('reviews').delete().eq('id', id));
+/* v112: reviews on listings. Reading goes through server functions only (no author ids), writing is checked by RLS. */
+const RSC = {}; // review stats cache: 'i:<item>' / 's:<seller>' -> {n, avg, d5..d1}
+L.reviews = async (seller, sort, offset) => ok(await sb.rpc('review_list', { p_seller: seller, p_sort: sort || 'new', p_limit: 20, p_offset: offset || 0 }));
+L.itemReviews = async (item, sort, offset, limit) => ok(await sb.rpc('review_list', { p_item: item, p_sort: sort || 'new', p_limit: limit || 20, p_offset: offset || 0 }));
+L.reviewStats = async (items, sellers) => { items = [...new Set((items || []).filter(Boolean))]; sellers = [...new Set((sellers || []).filter(Boolean))];
+  const ni = items.filter(i => !RSC['i:' + i]), ns = sellers.filter(s => !RSC['s:' + s]);
+  if (ni.length || ns.length) { const rows = ok(await sb.rpc('review_stats', { p_items: ni, p_sellers: ns })) || [];
+    ni.forEach(i => RSC['i:' + i] = { n: 0 }); ns.forEach(x => RSC['s:' + x] = { n: 0 });
+    rows.forEach(r => { RSC[(r.kind === 'item' ? 'i:' : 's:') + r.id] = { n: r.n, avg: Number(r.avg), d: [r.d1, r.d2, r.d3, r.d4, r.d5] }; }); }
+  return RSC; };
+L.rstat = (kind, id) => RSC[(kind === 'item' ? 'i:' : 's:') + id] || null;
+L.rstatDrop = () => Object.keys(RSC).forEach(k => delete RSC[k]);
+L.sellerCard = async (uid) => ok(await sb.rpc('seller_card', { p_seller: uid }));
+L.canReview = async (item) => { if (!L.user) return { ok: false, reason: 'auth' }; return ok(await sb.rpc('can_review', { p_item: item })); };
+L.reviewTargets = async (seller) => ok(await sb.rpc('review_targets', { p_seller: seller }));
+L.reviewNudge = async (chat) => (ok(await sb.rpc('review_nudge', { p_chat: chat })) || [])[0] || null;
+L.saveReview = async (f) => { guard(f.body || '', true); const r = ok(await sb.rpc('review_save', { p_seller: f.seller, p_item: f.item_id || null, p_stars: f.stars, p_body: f.body || '', p_lang: f.body ? L.detectLang(f.body, f.lang) : (f.lang || null) })); L.rstatDrop(); return r; };
+L.replyReview = async (id, txt, lang) => { if (txt) guard(txt, true); const r = ok(await sb.rpc('review_reply', { review_id: id, txt: txt || '', lang: txt ? L.detectLang(txt, lang) : null })); return r; };
+L.hideReview = async (id, on) => { const r = ok(await sb.rpc('review_hide', { review_id: id, on_: !!on })); L.rstatDrop(); return r; };
+L.delReview = async (id) => { const r = ok(await sb.from('reviews').delete().eq('id', id)); L.rstatDrop(); return r; };
 L.badgeOff = async (uid, badge, off) => ok(await sb.rpc('badge_off', { uid, badge, off }));
 /* v111: counts only, no user ids (helpful_counts RPC) */
 L.helpful = async (prefix) => ok(await sb.rpc('helpful_counts', { prefix: prefix || '' }));
@@ -415,7 +432,7 @@ let rchan = null; L.roomListeners = [];
 L.onRoom = (cb) => { L.roomListeners.push(cb); if (rchan) return; rchan = sb.channel('rooms').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_messages' }, (p) => L.roomListeners.forEach(f => { try { f(p.new); } catch (e) {} })).subscribe(); };
 
 /* v94: in admin mode nothing may be posted from the admin's personal account (only from "Administrator") */
-['createPost', 'comment', 'forumPost', 'addItem', 'saveReview', 'addEvent'].forEach(k => { const f = L[k]; if (typeof f === 'function') L[k] = function () { if (L.asAdmin()) return Promise.reject(new Error('admin_mode')); return f.apply(this, arguments); }; });
+['createPost', 'comment', 'forumPost', 'addItem', 'saveReview', 'replyReview', 'addEvent'].forEach(k => { const f = L[k]; if (typeof f === 'function') L[k] = function () { if (L.asAdmin()) return Promise.reject(new Error('admin_mode')); return f.apply(this, arguments); }; });
 window.LIVE = L;
 })();
 

@@ -1510,3 +1510,82 @@ c1230|Hanya orang terverifikasi yang bisa menjual, menyewakan hunian atau kendar
 c1231|Melihat iklan, mengobrol, dan memberi barang gratis tidak perlu verifikasi dan bisa dari negara mana pun.
 c1232|Untuk menjual, menyewakan, atau menawarkan jasa, perlu verifikasi paspor: pertama kali saat berada di Arab Saudi, lalu dari negara mana pun.
 c1233|Foto dan story dari warga Madinah
+c1234|Lihat semua {n} ulasan
+c1235|Tulis ulasan
+c1236|Ubah ulasan saya
+c1237|Bagaimana pengalamannya?
+c1238|Sangat buruk
+c1239|Buruk
+c1240|Lumayan
+c1241|Bagus
+c1242|Luar biasa
+c1243|Ceritakan apa yang kurang (minimal 20 karakter)
+c1244|Pilih nilai
+c1245|Semua orang akan melihat ulasan Anda. Nama Anda tampil tanpa foto.
+c1246|Terima kasih atas ulasan Anda
+c1247|Belum ada ulasan. Siapa pun yang menghubungi pemilik tentang iklan ini dapat menulisnya.
+c1248|menghubungi tentang iklan ini
+c1249|Tanggapan pemilik
+c1250|Ubah tanggapan
+c1251|Tanggapan singkat dan sopan. Semua orang akan melihatnya.
+c1252|Hapus tanggapan
+c1254|Tertinggi
+c1255|Terendah
+c1256|Penjual:
+c1257|Penyedia jasa:
+c1258|Anda bisa memberi ulasan setelah mengobrol dengan pemilik tentang iklan ini.
+c1259|Anda bisa memberi ulasan setelah pemilik membalas Anda.
+c1260|Bagaimana pengalaman dengan “{t}”? Ulasan membantu orang lain.
+c1261|Hapus ulasan ini?
+c1262|Disembunyikan oleh admin
+c1263|Ulasan Anda
+c1264|untuk “{t}”
+c1265|iklan dihapus
+c1266|ulasan toko
+c1267|Ulasan ini tentang iklan yang mana?
+c1268|Kenali tuan rumah
+c1269|Tentang penjual
+c1270|Tentang pemilik
+c1271|Tentang penyedia jasa
+c1272|Di Nakhlio sejak {y}
+c1273|Terverifikasi oleh Nakhlio
+c1274|Berbahasa: {l}
+c1275|Biasanya membalas dalam satu jam
+c1276|Biasanya membalas dalam beberapa jam
+c1277|Biasanya membalas dalam sehari
+c1278|Sorotan
+c1279|{n} menit jalan kaki ke Haram
+c1280|Mudah berjalan kaki ke salat
+c1281|Untuk keluarga
+c1282|Pemilik menyewakan kepada keluarga
+c1283|Siap huni
+c1284|Hingga {n} tamu
+c1285|Tamu menyukainya: nilai {a}
+c1286|Dari ulasan tentang tuan rumah
+c1287|{n} m²
+c1288|Tahun {n}
+c1289|Jarak tempuh {n} km
+c1290|{n} kursi
+c1291|Diantar ke tempat Anda
+c1292|Diposting {d}
+c1293|Kategori jasa
+c1294|Fasilitas
+c1295|Lihat semua ({n})
+c1296|Fasilitas (opsional)
+c1297|Pintu masuk pribadi
+c1298|Dekat masjid
+c1299|Pengantaran
+c1300|Jarak tempuh tanpa batas
+c1301|Kursi anak
+c1302|Tampilkan lebih sedikit
+c1303|Bersih dan sesuai deskripsi? Seberapa jauh ke Haram? Check-in mudah?
+c1304|Apakah kendaraan sesuai foto? Diserahkan tepat waktu?
+c1305|Apakah mereka mengerjakan sesuai kesepakatan, tepat waktu dan sopan?
+c1306|Bagaimana transaksinya? Barang sesuai deskripsi?
+c1307|Terima kasih
+c1308|ulasan
+c1309|ulasan
+c1310|Ulasan
+c1311|Belum ada ulasan
+c1312|Balas
+c1313|Profil

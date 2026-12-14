@@ -1546,14 +1546,19 @@ if (LV) {
   const RV16 = { stars: 0 };
   window.__rev16 = {
     tab: (uid, tab) => { const s = bst16(uid); return '<button class="' + (tab === 'rev' ? 'on' : '') + '" data-act="p14tab" data-v="' + uid + '" data-x="rev">' + ic('star') + '<span>' + L(P16.reviews) + (s.reviews ? ' <small class="num">' + nf(s.reviews) + '</small>' : '') + '</span></button>'; },
-    body: (uid) => { if (!window.LIVE) return '<div class="p10empty"><span>' + ic('star') + '</span><b>' + L(P16.no_rev) + '</b></div>';
-      const rows = want('rev:' + uid, () => LV.reviews(uid)); const me = uid === meId(); const s = bst16(uid);
+    /* v112: the tab uses the shared review pieces from app.js (window.NKRV): summary, bars, cards with replies; authors without photos */
+    body: (uid) => { const R = window.NKRV; if (!window.LIVE || !R) return '<div class="p10empty"><span>' + ic('star') + '</span><b>' + L(P16.no_rev) + '</b></div>';
+      const rows = want('rev:' + uid, () => LV.reviews(uid, 'new', 0)); const me = uid === meId();
+      want('rs:s:' + uid, () => LV.reviewStats([], [uid])); const st = LV.rstat('seller', uid) || { n: 0 };
       if (rows === undefined) return '<div class="p16rev"><p class="p16note">…</p></div>';
-      const mine = (rows || []).find(r => r.author === meId());
-      const head = s.reviews ? '<div class="p16sum"><b class="num">' + nf(Number(s.rating), 1) + '</b>' + stars16(Math.round(Number(s.rating))) + '<small class="num">' + nf(s.reviews) + ' · ' + L(P16.reviews) + '</small></div>' : '';
-      const form = me || !(LV.cached(uid) || {}).shop_on ? '' : !NK.S.me ? '<button class="m8btn dark p16leave" data-act="mgdm" data-v="' + uid + '">' + L(P16.leave) + '</button>'
-        : '<div class="p16form"><b>' + L(mine ? P16.yours : P16.leave) + '</b>' + stars16(RV16.stars || (mine ? mine.stars : 0), 1) + '<textarea id="rv16t" rows="3" maxlength="1000" placeholder="' + esc(L(P16.ph)) + '">' + esc(mine ? mine.body || '' : '') + '</textarea><div class="p16fa"><button class="m8btn dark" data-act="rv16send" data-v="' + uid + '">' + L(P16.send) + '</button>' + (mine ? '<button class="m8btn" data-act="rv16del" data-v="' + mine.id + '" data-u="' + uid + '">' + L(P16.del) + '</button>' : '') + '</div><small class="p16note">' + L(P16.need_chat) + '</small></div>';
-      const list = (rows || []).map(r => '<div class="p16item"><div class="p16who">' + link(r.author, av(r.author, 'xs')) + link(r.author, '<b>' + esc(mname(r.author)) + '</b>') + stars16(r.stars) + '<small class="num">' + ago(r.created_at) + '</small>' + (isAdmin() && r.author !== meId() ? '<button class="mgic sm" data-act="rv16del" data-v="' + r.id + '" data-u="' + uid + '" aria-label="' + L(P16.del) + '">' + ic('x') + '</button>' : '') + '</div>' + (r.body ? '<p>' + esc(trText('rv' + r.id, r.body, r.lang)) + '</p>' : '') + '</div>').join('');
+      const shop = !!(LV.cached(uid) || {}).shop_on;
+      const tg = !me && NK.S.me && !isAdmin() && !shop ? want('rt:' + uid, () => LV.reviewTargets(uid)) : null;
+      const mineShop = shop ? (rows || []).find(r => r.mine && !r.item_id && !r.section) : null;
+      const form = me || isAdmin() ? '' : !NK.S.me ? (shop ? '<button class="m8btn dark p16leave" data-act="mgdm" data-v="' + uid + '">' + L(P16.leave) + '</button>' : '')
+        : shop ? '<button class="m8btn dark p16leave" data-act="rvshop" data-v="' + uid + '"' + (mineShop ? ' data-id="' + mineShop.id + '"' : '') + '>' + ic('star') + R.RX(mineShop ? 'rv_edit_mine' : 'rv_leave') + '</button>'
+        : tg && tg.length ? '<button class="m8btn dark p16leave" data-act="rvform" data-v="" data-u="' + uid + '">' + ic('star') + R.RX('rv_leave') + '</button>' : '';
+      const head = st.n ? '<div class="p16sum2">' + R.rvBig(st) + (st.n >= 5 ? R.rvBars(st.d, st.n) : '') + '</div>' : '';
+      const list = (rows || []).map(r => R.reviewCard(r, { profile: true })).join('');
       return '<div class="p16rev">' + head + form + (list || '<div class="p10empty"><span>' + ic('star') + '</span><b>' + L(P16.no_rev) + '</b></div>') + '</div>'; } };
   const prev16 = window.MGACT;
   window.MGACT = (a, v, el) => {
@@ -1799,5 +1804,19 @@ if (LV) {
 /* v108: the other person deleted their account — the chat stays readable, writing is off */
 { const C108 = V.mgchat; V.mgchat = (p) => { const r = C108(p); if (!r || !r.html || !p || p.u !== LV.DEL) return r;
   r.html = r.html.replace('<div class="mg mgchatv"', '<div class="mg mgchatv mgdel"').replace('<div class="mgcomp">', '<div class="mgdelnote">' + small('info') + '<span>' + esc(L(window.FX.acc_deleted_note)) + '</span></div><div class="mgcomp">'); return r; }; }
+/* v112: a quiet one-time note in a chat about a listing: «How did it go? Leave a review». Not for the seller, no push. */
+{ const C112 = V.mgchat; const NUD = {}, NUDV = {};
+  V.mgchat = (p) => { const r = C112(p); if (!r || !r.html || !p || !p.id || !LV || !LV.user || NK.isAdmin() || !window.NKRV) return r;
+    const n = NK.want('nud:' + p.id, () => LV.reviewNudge(p.id)); if (!n) return r;
+    let off = false; try { off = !!localStorage.getItem('nk_rvn_' + n.item_id); } catch (e) {} if (off || NUD[n.item_id]) return r;
+    NUDV[n.item_id] = n; const tt = txt(NK.lt(n.title, n.lang));
+    const bar = '<div class="rvnudge">' + small('star') + '<span>' + esc(NKRV.RX('rv_nudge', { t: tt })) + '</span><button class="btn primary" data-act="rvnudge" data-v="' + n.item_id + '">' + NKRV.RX('rv_leave') + '</button><button class="x" data-act="rvnudgex" data-v="' + n.item_id + '" aria-label="' + t('close') + '">' + small('x') + '</button></div>';
+    r.html = r.html.replace(/<div class="mgcomp[^"]*">/, (m) => m + bar); return r; };
+  const A112 = window.MGACT;
+  window.MGACT = (a, v, el) => {
+    if (a === 'rvnudgex') { NUD[v] = 1; try { localStorage.setItem('nk_rvn_' + v, '1'); } catch (e) {} render(); return true; }
+    if (a === 'rvnudge') { const n = NUDV[v]; if (!n) return true; NUD[v] = 1; try { localStorage.setItem('nk_rvn_' + v, '1'); } catch (e) {}
+      NKRV.rvFormSheet({ item: v, seller: n.seller, x: { section: n.section, title: txt(NK.lt(n.title, n.lang)), photo: n.photo } }); return true; }
+    return A112(a, v, el); }; }
 try { if (document.querySelector('#root .app')) render(); } catch (e) {}
 })();

@@ -1510,3 +1510,82 @@ c1230|Seules les personnes vérifiées peuvent vendre, louer un logement ou un v
 c1231|Consulter les annonces, discuter et donner des objets ne demandent aucune vérification, depuis n’importe quel pays.
 c1232|Pour vendre, louer ou proposer des services, une vérification du passeport est nécessaire : la première fois depuis l’Arabie saoudite, ensuite depuis n’importe quel pays.
 c1233|Photos et stories des habitants de Médine
+c1234|Voir les {n} avis
+c1235|Laisser un avis
+c1236|Modifier mon avis
+c1237|Comment ça s’est passé ?
+c1238|Très mauvais
+c1239|Mauvais
+c1240|Correct
+c1241|Bien
+c1242|Excellent
+c1243|Dites ce qui n’allait pas (20 caractères min.)
+c1244|Choisissez une note
+c1245|Tout le monde verra votre avis. Votre nom s’affiche sans photo.
+c1246|Merci pour votre avis
+c1247|Pas encore d’avis. Toute personne ayant contacté le propriétaire pour cette annonce peut en laisser un.
+c1248|a contacté pour cette annonce
+c1249|Réponse du propriétaire
+c1250|Modifier la réponse
+c1251|Une réponse courte et polie. Tout le monde la verra.
+c1252|Supprimer la réponse
+c1254|Mieux notés
+c1255|Moins bien notés
+c1256|Vendeur :
+c1257|Prestataire :
+c1258|Vous pourrez laisser un avis après avoir discuté avec le propriétaire de cette annonce.
+c1259|Vous pourrez laisser un avis dès que le propriétaire vous aura répondu.
+c1260|Comment ça s’est passé avec « {t} » ? Un avis aide les autres.
+c1261|Supprimer cet avis ?
+c1262|Masqué par un administrateur
+c1263|Votre avis
+c1264|pour « {t} »
+c1265|annonce supprimée
+c1266|avis sur la boutique
+c1267|Sur quelle annonce porte cet avis ?
+c1268|Votre hôte
+c1269|À propos du vendeur
+c1270|À propos du propriétaire
+c1271|À propos du prestataire
+c1272|Sur Nakhlio depuis {y}
+c1273|Vérifié par Nakhlio
+c1274|Parle : {l}
+c1275|Répond généralement en moins d’une heure
+c1276|Répond généralement en quelques heures
+c1277|Répond généralement sous 24 h
+c1278|Points forts
+c1279|{n} min à pied du Haram
+c1280|Facile d’aller à pied aux prières
+c1281|Pour les familles
+c1282|Le propriétaire loue aux familles
+c1283|Prêt à emménager
+c1284|Jusqu’à {n} personnes
+c1285|Les clients adorent : note {a}
+c1286|D’après les avis sur l’hôte
+c1287|{n} m²
+c1288|Année {n}
+c1289|{n} km au compteur
+c1290|{n} places
+c1291|Livraison chez vous
+c1292|Publiée {d}
+c1293|Catégorie de service
+c1294|Ce qui est inclus
+c1295|Tout afficher ({n})
+c1296|Ce qui est inclus (facultatif)
+c1297|Entrée privée
+c1298|Mosquée à proximité
+c1299|Livraison
+c1300|Kilométrage illimité
+c1301|Siège enfant
+c1302|Afficher moins
+c1303|Était-ce propre et conforme ? À quelle distance du Haram ? Arrivée facile ?
+c1304|Le véhicule était-il comme sur les photos ? Remis à l’heure ?
+c1305|Ont-ils fait ce qui était convenu, à temps et poliment ?
+c1306|Comment s’est passée la transaction ? Article conforme ?
+c1307|Merci
+c1308|avis
+c1309|avis
+c1310|Avis
+c1311|Pas encore d’avis
+c1312|Répondre
+c1313|Profil
