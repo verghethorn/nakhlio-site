@@ -9,7 +9,7 @@ const sb = window.supabase.createClient(URL_, KEY, { auth: { persistSession: tru
 const L = { sb, user: null, profile: null, ready: false, listeners: [] };
 // v101: the database refuses bad words and reserved names too; show the same short message as the site's own check
 const ok = (r) => { if (r.error) { const m = String(r.error.message || ''); const G = window.NK_GUARD;
-  if (G && /bad_words|reserved_name|bad_media_url/.test(m)) { G.say(/reserved_name/.test(m) ? 'name' : /bad_media/.test(m) ? 'media' : 'bad'); r.error.code = 'filtered'; }
+  if (G && /bad_words|reserved_name|bad_media_url/.test(m)) { G.say(/reserved_name/.test(m) ? 'name' : /bad_media/.test(m) ? 'media' : /bad_words: link/.test(m) ? 'link' : 'bad'); r.error.code = 'filtered'; }
   throw r.error; } return r.data; };
 // v100: text guard before every write (guard.js); the Administrator is not filtered. pub = public place (links not allowed).
 const TXT_KEYS = ['name', 'title', 'descr', 'body', 'about', 'job', 'caption', 'mg_name', 'mg_bio', 'place', 'when_text', 'route_from', 'route_to', 'topic'];

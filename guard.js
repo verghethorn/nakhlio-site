@@ -56,14 +56,16 @@ function hasBadPlain(n) { return tokens(n).some(w => wordSet.has(w) || roots.som
 const URLISH = /\b(?:https?:\/\/|www\.)[^\s]+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|info|biz|io|me|co|ly|link|app|site|online|store|shop|top|xyz|click|live|club|ru|su|tk|ml|ga|cf|gq|pk|in|id|my|tr|sa|ae|uk|us)(?:\/[^\s]*)?\b|\b(?:t\.me|wa\.me|bit\.ly|tinyurl\.com|telegram\.me)\/[^\s]*/gi;
 function hasLink(text) {
   const found = String(text || '').replace(/[^\s@]+@[^\s@]+\.[a-z]{2,}/gi, ' ').match(URLISH) || [];
-  return found.some(u => { const x = u.replace(/^https?:\/\//i, ''); const host = x.split(/[/?#]/)[0]; return !(SAFE_HOSTS.test(host) || SAFE_PATH.test(x)); });
+  return found.some(u => { const x = u.replace(/^https?:\/\//i, ''); const host = x.split(/[/?#]/)[0];
+    if (!/^(?:https?:\/\/|www\.)/i.test(u) && /[A-Z]/.test(host)) return false; // v116: «Hello.Me» in a sentence is not a link (same rule as the server)
+    return !(SAFE_HOSTS.test(host) || SAFE_PATH.test(x)); });
 }
 
-// pub = a public place (listings, Majlis, rooms, comments, posts, profile); private chats only check words
+// v116 (owner): links to other sites are refused everywhere, private chats too (Nakhlio and map links are fine). pub kept for callers.
 function check(text, pub) {
   if (!text || !String(text).trim()) return null;
   if (hasBad(text)) return 'bad';
-  if (pub && hasLink(text)) return 'link';
+  if (hasLink(text)) return 'link';
   return null;
 }
 function say(code) {
