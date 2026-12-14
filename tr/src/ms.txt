@@ -1620,3 +1620,4 @@ c1341|Kami biasanya membalas dalam masa sehari
 c1342|Satu foto yang menunjukkan wajah anda dengan jelas.
 c1343|Edit
 c1344|Edit iklan
+c1345|Foto profil

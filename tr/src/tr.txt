@@ -1620,3 +1620,4 @@ c1341|Genellikle bir gün içinde yanıt veririz
 c1342|Yüzünüzün net göründüğü tek bir fotoğraf.
 c1343|Düzenle
 c1344|İlanı düzenle
+c1345|Profil fotoğrafı

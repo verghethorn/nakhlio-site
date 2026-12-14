@@ -316,5 +316,6 @@ window.FX = {
   ph_hint2: D("Одно фото, где хорошо видно ваше лицо.", "One photo that clearly shows your face.", "صورة واحدة يظهر فيها وجهك بوضوح."),
   edit_b: D("Изменить", "Edit", "تعديل"),
   edit_t: D("Изменить объявление", "Edit listing", "تعديل الإعلان"),
+  vf_s1a: D("Фото в профиле", "Profile photo", "صورة الملف الشخصي"),
 };
 })();
