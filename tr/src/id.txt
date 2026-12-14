@@ -245,7 +245,7 @@ u:women_only_m|Ruang ini khusus wanita
 u:main_photo|utama
 u:remove|Hapus
 u:auth_t|Buat profil untuk melanjutkan
-u:auth_d|Anda bisa melihat-lihat tanpa daftar. Untuk menulis, membalas, berkomentar, dan memasang iklan — buat profil dalam 1 menit. Tanpa kata sandi.
+u:auth_d|Anda bisa melihat-lihat tanpa daftar. Untuk menulis, membalas, berkomentar, dan memasang iklan — buat profil dalam 1 menit.
 u:create_profile|Masuk atau daftar
 u:later|Nanti
 u:guest_d|Lihat-lihat dengan bebas. Buat profil untuk menulis pesan, berkomentar, dan memasang iklan.
@@ -1621,3 +1621,127 @@ c1342|Satu foto yang memperlihatkan wajah Anda dengan jelas.
 c1343|Ubah
 c1344|Ubah iklan
 c1345|Foto profil
+c1346|Hanya dari Arab Saudi
+c1347|Maaf, verifikasi (tanda ✓) hanya bisa didapat saat Anda berada di Arab Saudi. Setelah terverifikasi, Anda bisa memasang iklan dan foto dari negara mana pun. Membaca dan mengobrol bisa dari mana saja.
+c1348|Foto & cerita
+c1349|Ini contoh. Pembeli mengetuk “Pesan” di sini dan penulis menerimanya di Magaam.
+c1350|Profil saya
+c1351|Keluar
+c1352|Keluar? Anda bisa masuk lagi kapan saja.
+c1353|Daftar
+c1354|Masukkan e-mail dan kata sandi yang Anda pakai saat mendaftar.
+c1355|Buat akun
+c1356|Masukkan e-mail Anda dan buat kata sandi. Kami akan mengirim kode ke e-mail Anda untuk memastikan itu milik Anda.
+c1357|Lupa kata sandi? Masuk dengan kode e-mail
+c1358|Belum punya akun?
+c1359|Sudah punya akun?
+c1360|E-mail atau kata sandi salah. Belum punya akun? Ketuk “Daftar”. Lupa kata sandi? Masuk dengan kode e-mail.
+c1361|Pilih foto
+c1362|Pengguna hanya melihat Anda sebagai “Administrator” — tanpa nama atau foto.
+c1363|Pribadi
+c1364|Mode administrator: permintaan bantuan ada di sini. Pengguna melihat balasan dari “Administrator”, tanpa nama, foto, atau jenis kelamin Anda. Obrolan Anda sendiri ada di “Pribadi”.
+c1365|Tidak ada permintaan bantuan
+c1366|Tambah foto
+c1367|Hapus foto
+c1368|Semua orang
+c1369|Foto dari orang-orang di sekitar Anda akan muncul di sini. Tambahkan yang pertama!
+c1370|Kontak Anda belum memposting apa pun.
+c1371|Orang: nama atau @id
+c1372|Foto ke beranda
+c1373|Semua orang melihatnya, tetap di profil Anda
+c1374|Kontak melihatnya selama 24 jam
+c1375|Halo! Saya menulis tentang foto Anda.
+c1376|Komentar Anda…
+c1377|Belum ada komentar
+c1378|Video
+c1379|postingan
+c1380|cerita
+c1381|bersama kami
+c1382|Tambahkan foto pertama Anda
+c1383|Pesan
+c1384|Semua obrolan
+c1385|Belum ada percakapan
+c1386|Pilih obrolan di kiri
+c1387|Tulis dalam bahasa Anda — mereka membacanya dalam bahasa mereka.
+c1388|Permintaan kontak
+c1389|Video
+c1390|Video pendek hingga 60 detik
+c1391|Video pendek dari orang-orang di Madinah akan muncul di sini. Buat yang pertama!
+c1392|Ketuk untuk suara
+c1393|Video dipublikasikan
+c1394|Video lebih dari 60 detik
+c1395|Berguna di sekitar
+c1396|Lihat semua
+c1397|Kerja sampingan & jasa
+c1398|Iklan baris
+c1399|Tempat tinggal
+c1400|Halo! Saya menulis tentang video Anda.
+c1401|Iklan
+c1402|Nama sama seperti di Nakhlio. Anda bisa mengubahnya di profil Nakhlio.
+c1403|pengikut
+c1404|mengikuti
+c1405|Tambahkan beberapa kata tentang Anda
+c1406|Hapus ulasan
+c1407|Bagaimana transaksinya? Beberapa kata untuk pembeli lain
+c1408|Anda bisa mengulas toko setelah toko itu membalas Anda di Magaam.
+c1409|Hapus lencana
+c1410|Pulihkan lencana
+c1411|Dihapus oleh admin
+c1412|Lencana ini diberikan otomatis, berdasarkan apa yang orang itu lakukan di situs.
+c1413|Saat ini:
+c1414|Tanda “Membantu”
+c1415|ulasan, nilai
+c1416|Belum ada
+c1417|Tentang iklan
+c1418|Profil dan pengaturan
+c1419|Percakapan Anda akan ada di sini
+c1420|Buka iklan di Nakhlio dan ketuk “Tulis” — percakapan akan muncul di sini.
+c1421|Lihat iklan
+c1422|Tulis
+c1423|Permintaan pesan
+c1424|Dari orang yang tidak ada di kontak Anda
+c1425|Tautan dan QR saya
+c1426|Tunjukkan QR atau kirim tautan agar orang bisa menemukan Anda
+c1427|Cara menemukan saya
+c1428|Tunjukkan QR ini atau kirim tautannya. Hanya orang yang memilikinya yang bisa menemukan Anda: mereka menulis kepada Anda, dan Anda yang memutuskan menerima atau tidak.
+c1429|Buat tautan baru
+c1430|Tautan dan QR lama tidak akan berfungsi lagi. Kontak Anda tetap. Lanjutkan?
+c1431|Selesai: ini tautan baru Anda
+c1432|Kontak Magaam saya:
+c1433|Cari kontak
+c1434|Orang-orang Anda akan ada di sini
+c1435|Tunjukkan QR Anda atau kirim tautan Anda. Setelah saling menerima, orang itu muncul di sini.
+c1436|Buka obrolan
+c1437|Hapus {n} dari kontak? Obrolan tetap ada.
+c1438|{n} ingin mengobrol dengan Anda
+c1439|Orang ini tidak ada di kontak Anda. Terima untuk membalas, atau hapus: mereka tidak akan diberi tahu.
+c1440|Laporkan
+c1441|Selesai: kalian sekarang saling ada di kontak
+c1442|Permintaan dihapus
+c1443|Ini permintaan. {n} akan melihatnya dan memutuskan menerima atau tidak. Sampai saat itu Anda bisa mengirim {k} pesan lagi.
+c1444|Permintaan terkirim. Menunggu balasan {n}.
+c1445|Anda bisa mengirim hingga 3 pesan sampai mereka membalas
+c1446|Tautan ini tidak berfungsi
+c1447|Mungkin mereka sudah membuat yang baru. Minta mereka mengirimnya lagi.
+c1448|Ini tautan Anda
+c1449|Kirimkan ke orang yang ingin Anda beri kontak Anda.
+c1450|Pesan pertama Anda tiba sebagai permintaan. {n} memutuskan menerima atau tidak.
+c1451|Di kontak Anda
+c1452|Tampilan administrator utama. Di sini Anda menulis hanya sebagai “Administrator” dan bisa menghapus pelanggaran.
+c1453|Profil “Administrator” terpisah: permintaan, laporan, pengguna. Nama Anda disembunyikan.
+c1454|Anda melihat sebagai administrator. Tidak ada yang melihat Anda sampai Anda menulis. Pesan Anda ditandatangani “Administrator”.
+c1455|Anda menulis sebagai “Administrator”
+c1456|Foto paspor Anda dengan ponsel
+c1457|1. Arahkan kamera ponsel ke kode ini.<br>2. Masuk ke Nakhlio dengan e-mail yang sama seperti di sini.<br>3. Foto halaman paspor atau iqama yang memuat foto dan nama Anda, lalu ketuk “Kirim untuk diperiksa”.<br>Setelah terkirim dari ponsel, Anda bisa menutup jendela ini.
+c1458|Masuk ke Nakhlio dengan e-mail yang sama seperti di komputer. Langkah foto paspor terbuka tepat setelah Anda masuk.
+c1459|Gunakan kamera komputer ini
+c1460|Anda datang dari komputer. Foto halaman paspor atau iqama yang memuat foto dan nama Anda di ponsel ini, lalu ketuk “Kirim untuk diperiksa”.
+c1461|Periksa paspor: orang ini berusia 18 tahun atau lebih
+c1462|tidak ada tahun lahir — tidak bisa disetujui
+c1463|Tanda ✓ hanya diberikan mulai usia 18 tahun.
+c1464|Sebuah dokumen telah diperiksa oleh tim Nakhlio.
+c1465|Orang lain menandai “Membantu” 10+ kali pada postingan dan jawabannya di Majlis. Diberikan otomatis.
+c1466|Orang lain menandai “Membantu” 30+ kali. Diberikan otomatis.
+c1467|3+ ulasan dari orang yang menghubunginya, rata-rata 4,5+. Diberikan otomatis.
+c1468|Masuk untuk melihat terjemahan
+c1469|Masuk untuk membuka tautan ini
