@@ -1589,3 +1589,9 @@ c1310|Avis
 c1311|Pas encore d’avis
 c1312|Répondre
 c1313|Profil
+c1314|Du pays et trouvailles locales
+c1315|Miel, douceurs, épices, plats faits maison, livres, souvenirs — ce que vous avez rapporté de votre pays, ou une trouvaille intéressante achetée ici.
+c1316|Vente uniquement : ajoutez des photos, une description et un prix. Les acheteurs vous écrivent dans le chat et vous notent avec des étoiles après la vente.
+c1317|Sans vérification du passeport, vous pouvez donner des objets gratuitement. Pour vendre, il faut être vérifié.
+c1318|Par exemple : miel de montagne du pays, 1 kg
+c1319|Ce que c’est et d’où ça vient, poids ou taille, date de péremption, lieu de retrait
