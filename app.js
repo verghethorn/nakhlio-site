@@ -2347,11 +2347,6 @@ function openDM(name) {
     const it0 = cur().v === 'item' ? findItem(cur().id) : cur().v === 'lst' ? lstFind(cur().id) : null;
     const ref0 = it0 ? { k: cur().v, id: cur().id, t: txt(it0.title), p: cur().v === 'lst' ? lstPrice(it0) : txt(it0.price || ''), ph: ((p0) => p0 ? new URL(img(p0), location.href).href : '')((it0.photos && it0.photos[0]) || it0.photo) } : null;
     return window.MGACT('mgwrite', pr0.id, { dataset: { draft: it0 ? XL('about_listing').replace('{t}', txt(it0.title)) : '', ref: ref0 ? JSON.stringify(ref0) : '' } }); }
-  if (LV) { const pr = LV.byName(name); if (!pr) return toast(MG_T ? L(MG_T.dm_lock) : t('dm'));
-    const it = cur().v === 'item' ? findItem(cur().id) : cur().v === 'lst' ? lstFind(cur().id) : null; const fail = (e) => { console.warn(e); toast(FXL('send_fail')); };
-    const open = (c) => { const key = 'D:' + pr.id; S.chats[key] = Object.assign(S.chats[key] || { msgs: [] }, { live: true, cid: c.id, kind: 'dm', t: Date.now() }); save(); go('chat', { id: key, draft: it ? txt(it.title) + ' — ' : '' }); };
-    if (it && it.live && it.seller.uid === pr.id) { LV.itemChat(it.id, pr.id).then(open).catch(fail); return; }
-    LV.dmChat(pr.id).then(open).catch(fail); return; }
   const id = 'U:' + name;
   if (!S.chats[id]) S.chats[id] = { msgs: [], person: name };
   S.chats[id].t = S.chats[id].t || Date.now(); save();
