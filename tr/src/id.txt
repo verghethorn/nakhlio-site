@@ -1614,3 +1614,7 @@ c1335|Wajah Anda dan halaman foto paspor harus terlihat utuh
 c1336|Ambil swafoto dengan paspor Anda
 c1337|Hanya admin pemeriksa yang melihat dua foto ini. Segera setelah keputusan, foto dihapus permanen — tidak disimpan di mana pun dan tidak ditunjukkan kepada siapa pun.
 c1338|1. Arahkan kamera ponsel ke kode ini.<br>2. Masuk ke Nakhlio dengan e-mail yang sama seperti di sini.<br>3. Ambil swafoto sambil memegang paspor yang terbuka, lalu foto halaman paspor atau iqama yang berisi foto dan nama Anda, lalu ketuk “Kirim untuk diperiksa”.<br>Setelah dikirim dari ponsel, jendela ini boleh ditutup.
+c1339|Terjemahan sedang tidak tersedia — menampilkan teks asli
+c1340|Obrolan soal iklan, kontak, dan toko warga Madinah
+c1341|Biasanya kami membalas dalam satu hari
+c1342|Satu foto yang memperlihatkan wajah Anda dengan jelas.

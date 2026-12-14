@@ -1614,3 +1614,7 @@ c1335|Muka anda dan halaman foto pasport mesti kelihatan sepenuhnya
 c1336|Ambil swafoto dengan pasport anda
 c1337|Hanya pentadbir yang menyemak melihat dua foto ini. Sejurus selepas keputusan ia dipadam terus — tidak disimpan di mana-mana dan tidak ditunjukkan kepada sesiapa.
 c1338|1. Halakan kamera telefon ke kod ini.<br>2. Log masuk ke Nakhlio dengan e-mel yang sama seperti di sini.<br>3. Ambil swafoto sambil memegang pasport yang terbuka, kemudian ambil foto halaman pasport atau iqama yang ada foto dan nama anda, dan tekan “Hantar untuk semakan”.<br>Selepas dihantar dari telefon, tetingkap ini boleh ditutup.
+c1339|Terjemahan tidak tersedia buat masa ini — teks asal dipaparkan
+c1340|Sembang tentang iklan, kenalan dan kedai penduduk Madinah
+c1341|Kami biasanya membalas dalam masa sehari
+c1342|Satu foto yang menunjukkan wajah anda dengan jelas.

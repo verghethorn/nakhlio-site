@@ -377,10 +377,10 @@ L.warn = async (uid, text, lang) => { const c = await L.supportChatFor(uid); ret
 /* translation: Supabase function `translate` (Gemini) only */
 const TC = (() => { try { return JSON.parse(localStorage.getItem('nakhlio_tr') || '{}'); } catch (e) { return {}; } })();
 L.trClear = () => { Object.keys(TC).forEach(k => delete TC[k]); try { localStorage.removeItem('nakhlio_tr'); } catch (e) {} };
-L.translate = async (text, from, to) => {
+L.translate = async (text, from, to, keep) => { /* v121: keep = public text (listing, review, comment): the server stores its translation once for everyone; chats never */
   if (!text || !from || !to || from === to) return null;
   const k = from + '|' + to + '|' + text; if (TC[k]) return TC[k];
-  try { const tok = ((await sb.auth.getSession()).data.session || {}).access_token; const r = await fetch(URL_ + '/functions/v1/translate', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json', apikey: KEY }, tok ? { authorization: 'Bearer ' + tok } : {}), body: JSON.stringify({ text, from, to }) });
+  try { const tok = ((await sb.auth.getSession()).data.session || {}).access_token; const r = await fetch(URL_ + '/functions/v1/translate', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json', apikey: KEY }, tok ? { authorization: 'Bearer ' + tok } : {}), body: JSON.stringify(keep ? { text, from, to, keep: true } : { text, from, to }) });
     const j = await r.json(); if (j && j.text) { TC[k] = j.text; try { localStorage.setItem('nakhlio_tr', JSON.stringify(TC)); } catch (e) {} return j.text; } } catch (e) {}
   return null; // v107: translation only through our Gemini function, no third-party fallback
 };

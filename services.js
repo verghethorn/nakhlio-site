@@ -169,7 +169,6 @@ window.FX = {
   st_banned: D('Заблокированные', 'Blocked', 'المحظورون'),
   st_admins: D('Администраторы', 'Administrators', 'المشرفون'),
   read_only: D('Только просмотр', 'View only', 'للعرض فقط'),
-  mod_note: D('Чтобы защищать людей, администрация Nakhlio может просматривать переписку и сообщения в комнатах при проверке жалоб и нарушений.', 'To protect people, the Administrator may view conversations and room messages when checking reports and violations.', 'لحماية الناس، يجوز لالمشرف الاطلاع على المراسلات ورسائل الغرف عند التحقق من البلاغات والمخالفات.'),
   banned_l: D('Заблокирован', 'Blocked', 'محظور'),
   nk_admin: D('Администратор', 'Administrator', 'المشرف'),
   adm_mode_on: D('Войти как администратор', 'Switch to administrator', 'الدخول كمشرف'),
@@ -311,5 +310,9 @@ window.FX = {
   b_seller: D('Надёжный продавец', 'Trusted seller', 'بائع موثوق'),
   b_seller_d: D('3+ отзыва от людей, которые писали ему, и средняя оценка 4,5+. Даётся автоматически.', '3+ reviews from people who messaged them, average 4.5+. Given automatically.', '3 تقييمات فأكثر ممن راسلوه، بمعدل 4.5 فأعلى. تُمنح تلقائيًا.'),
   b_none: D('Пока нет значков — помогайте в Меджлисе и проводите сделки через Nakhlio.', 'No badges yet — help others in the Majlis and make deals through Nakhlio.', 'لا شارات بعد — ساعد الآخرين في المجلس وأتمّ صفقاتك عبر نخليو.'),
+  tr_fail: D("Перевод сейчас недоступен — показан оригинал", "Translation is unavailable right now — showing the original", "الترجمة غير متاحة الآن — يُعرض النص الأصلي"),
+  mg_tag: D("Переписка по объявлениям, контакты и магазины жителей Медины", "Chats about listings, contacts and shops of people living in Medina", "محادثات حول الإعلانات وجهات الاتصال ومتاجر سكان المدينة"),
+  sup_reply: D("Обычно отвечаем в течение дня", "We usually reply within a day", "نرد عادةً خلال يوم"),
+  ph_hint2: D("Одно фото, где хорошо видно ваше лицо.", "One photo that clearly shows your face.", "صورة واحدة يظهر فيها وجهك بوضوح."),
 };
 })();

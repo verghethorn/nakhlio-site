@@ -18,5 +18,8 @@ Disallow: /*&adm=
 Disallow: /*?demo=
 Disallow: /*&demo=
 Disallow: /*go=passport
+Disallow: /*go=operator
+Disallow: /*go=verify
+Disallow: /*go=reports
 
 Sitemap: https://nakhlio.com/sitemap.xml
