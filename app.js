@@ -1577,23 +1577,24 @@ function notifSheet() {
   p2.addEventListener('change', () => { S.sound = p2.checked; save(); unlockAudio(); if (S.sound) { lastChime = 0; chime(); } if (LV && LV.user) LV.updateProfile({ notify_sound: S.sound }).catch(() => {}); });
 }
 /* passport photo: live camera only, inside the page (no gallery, no file picker) */
-function qrShot() {
+function qrShot(front) {
   return new Promise((done) => {
     const url = location.origin + location.pathname + '?go=passport';
-    const w = sheet(`<h3>${small('camera')} ${FXL('vf_qr_t')}</h3><div id="vfqr" style="display:flex;justify-content:center;margin:6px 0 14px"></div><p style="line-height:1.6;font-size:14px">${FXL('vf_qr_d')}</p><button class="btn green full" data-close>${t('understood')}</button><button class="link" id="vfcam" style="display:block;margin:12px auto 0">${FXL('vf_qr_cam')}</button>`);
+    const w = sheet(`<h3>${small('camera')} ${FXL('vf_qr_t')}</h3><div id="vfqr" style="display:flex;justify-content:center;margin:6px 0 14px"></div><p style="line-height:1.6;font-size:14px">${FXL('vf_qr_d2')}</p><button class="btn green full" data-close>${t('understood')}</button><button class="link" id="vfcam" style="display:block;margin:12px auto 0">${FXL('vf_qr_cam')}</button>`);
     try { new QRCode(w.querySelector('#vfqr'), { text: url, width: 200, height: 200, colorDark: '#0F5C4C', colorLight: '#ffffff' }); } catch (e) { w.querySelector('#vfqr').innerHTML = `<a href="${esc(url)}" dir="ltr">${esc(url)}</a>`; }
-    w.querySelector('#vfcam').onclick = () => { w.remove(); cameraShot().then(done); };
+    w.querySelector('#vfcam').onclick = () => { w.remove(); cameraShot(front).then(done); };
     w.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => done(null)));
   });
 }
-function cameraShot() {
+function cameraShot(front) { // v120: front = the live selfie with the passport (front camera, no frame)
   return new Promise((done) => {
-    const need = () => { sheet(`<h3>${small('camera')} ${FXL('vf_s2')}</h3><p style="line-height:1.55">${FXL('cam_need')}</p><button class="btn green full" data-close>${t('understood')}</button>`); done(null); };
+    const ttl = FXL(front ? 'vf_selfie' : 'vf_s2');
+    const need = () => { sheet(`<h3>${small('camera')} ${ttl}</h3><p style="line-height:1.55">${FXL('cam_need')}</p><button class="btn green full" data-close>${t('understood')}</button>`); done(null); };
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return need();
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(stream => {
-      const o = document.createElement('div'); o.className = 'camwrap';
-      o.innerHTML = `<video playsinline autoplay muted></video><div class="camframe"></div><p class="camhint">${FXL('cam_hint')}</p>
-        <div class="cambar"><button class="btn soft" data-c="x">${t('back')}</button><button class="camshot" data-c="shot" aria-label="${FXL('vf_s2')}"></button><span style="width:84px"></span></div>`;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: front ? 'user' : 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(stream => {
+      const o = document.createElement('div'); o.className = 'camwrap' + (front ? ' selfie' : '');
+      o.innerHTML = `<video playsinline autoplay muted></video>${front ? '' : '<div class="camframe"></div>'}<p class="camhint">${FXL(front ? 'cam_hint_selfie' : 'cam_hint')}</p>
+        <div class="cambar"><button class="btn soft" data-c="x">${t('back')}</button><button class="camshot" data-c="shot" aria-label="${ttl}"></button><span style="width:84px"></span></div>`;
       document.body.appendChild(o);
       const v = o.querySelector('video'); v.srcObject = stream;
       const close = (val) => { stream.getTracks().forEach(tr => tr.stop()); o.remove(); done(val); };
@@ -1606,28 +1607,41 @@ function cameraShot() {
     }).catch(e => { console.warn(e); need(); });
   });
 }
+const pnameNorm = (v) => String(v || '').trim().replace(/\s+/g, ' ').toUpperCase();
+const pnameOk = (v) => { const n = pnameNorm(v); return n.length >= 2 && n.length <= 60 && /^[A-Z]([A-Z' .-]*[A-Z.])?$/.test(n); };
+const pnameErr = (e) => { const m = String(e && (e.message || e)); return /pname_latin|pname_needed/.test(m) ? 'pname_err' : /pname_locked/.test(m) ? 'pname_locked' : /byear_needed|birth_year/.test(m) ? 'byear_err' : null; };
 async function verifySheet(mg, purpose, geoOk, fromQr) {
   if (!LV || !LV.user) return;
   const pr = LV.profile || {}; if (pr.verified) { toast(FXL('vf_done')); return; }
   const last = await LV.verifyMine().catch(() => null);
   if (last && last.status === 'pending') { sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p style="line-height:1.55">${FXL('vf_pending')}</p><button class="btn green full" data-close>${t('understood')}</button>`); return; }
   if (!geoOk && !pr.is_admin && !pr.is_owner) return geoGate(() => verifySheet(mg, purpose, true, fromQr));
-  const photo = mg ? (pr.mg_avatar || pr.photo_url) : pr.photo_url; let doc = null;
+  // v120: 1) name as in the passport (private) 2) live selfie holding the passport 3) live photo of the passport page; both photos are deleted right after the decision
+  const priv = await LV.myPrivate().catch(() => null) || {};
+  const yNow = new Date().getFullYear(); const years = []; for (let y = yNow - 18; y >= 1920; y--) years.push(y);
+  const live = isPhone() || fromQr; let doc = null, selfie = null;
   const w = sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p class="note" style="margin:0 0 12px;line-height:1.5"><b>${FXL('vf_adult')}</b> ${FXL('vf_d')}</p>${fromQr ? `<div class="banner green" style="font-size:13px;margin-bottom:10px">${ic('camera')}<div>${FXL('vf_qr_here')}</div></div>` : ''}
     ${last && last.status === 'rejected' ? `<div class="banner" style="font-size:13px;margin-bottom:10px">${ic('info')}<div>${FXL('vf_rejected')}${last.note ? ': ' + esc(last.note) : ''}</div></div>` : ''}
-    <div class="vfstep ${photo ? 'ok' : ''}"><span class="vfn">${photo ? '✓' : '1'}</span><div class="grow"><b>${FXL('vf_s1')}</b><small>${FXL(photo ? 'vf_s1_ok' : 'vf_s1_no')}</small></div>${photo ? `<span class="av" style="background:${cu(photo)} center/cover"></span>` : `<button class="btn sm soft" id="vfph">${small('camera')}${t('add')}</button>`}</div>
+    <div class="field vfpn" style="margin-bottom:10px"><label for="vfpn">${FXL('pname_l')} *</label><input id="vfpn" maxlength="60" dir="ltr" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="MUHAMMAD ABDULLAH" value="${esc(priv.passport_name || '')}"><small class="hint">${small('lock')} ${FXL('pname_hint')}</small></div>
+    ${priv.birth_year ? '' : `<div class="field" style="margin-bottom:10px"><label for="vfby">${FXL('byear_l')} *</label><select id="vfby"><option value="">—</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}</select></div>`}
+    <div class="vfstep" id="vfselrow"><span class="vfn">1</span><div class="grow"><b>${FXL('vf_selfie')}</b><small>${FXL('vf_selfie_d')}</small></div><button class="btn sm soft" id="vfsel">${small('camera')}${t('add')}</button></div>
     <div class="vfstep" id="vfdocrow"><span class="vfn">2</span><div class="grow"><b>${FXL('vf_s2')}</b><small>${FXL('vf_s2_d')}</small></div><button class="btn sm soft" id="vfdoc">${small('camera')}${t('add')}</button></div>
-    <p class="note" style="font-size:12px;margin:10px 0 0;line-height:1.45">${small('lock')} ${FXL('vf_privacy')}</p><p class="ferr" id="vferr" hidden></p>
+    <div class="banner" style="font-size:12.5px;margin:12px 0 0">${ic('lock')}<div>${FXL('vf_privacy2')}</div></div><p class="ferr" id="vferr" hidden></p>
     <button class="btn green full" id="vfgo" style="margin-top:12px">${FXL('vf_send')}</button>`);
   if (fromQr) document.body.appendChild(w);
-  const pick = (cb, cam) => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if (cam) inp.setAttribute('capture', 'environment'); inp.onchange = async () => { const f = inp.files[0]; if (f) cb(await resizeImg(f, 2000, 0.9)); }; inp.click(); };
-  const ph = w.querySelector('#vfph'); if (ph) ph.onclick = () => pick(async d => { try { const url = await LV.upload(d, 'avatar'); const np = await LV.updateProfile(mg ? { mg_avatar: url } : { photo_url: url }); S.me = meFrom(np); save(); w.remove(); verifySheet(mg); } catch (e) { toast(FXL('send_fail')); } });
-  w.querySelector('#vfdoc').onclick = () => (isPhone() || fromQr ? cameraShot() : qrShot()).then(d => { if (!d) return; doc = d; const row = w.querySelector('#vfdocrow'); row.classList.add('ok'); row.querySelector('.vfn').textContent = '✓'; row.querySelector('#vfdoc').outerHTML = `<span class="av" style="background:${cu(d)} center/cover;border-radius:8px"></span>`; });
+  const mark = (rowId, btnId, d) => { const row = w.querySelector(rowId); row.classList.add('ok'); row.classList.remove('bad'); row.querySelector('.vfn').textContent = '✓'; const b = row.querySelector(btnId); if (b) b.outerHTML = `<span class="av" style="background:${cu(d)} center/cover;border-radius:8px"></span>`; };
+  w.querySelector('#vfsel').onclick = () => (live ? cameraShot(true) : qrShot(true)).then(d => { if (!d) return; selfie = d; mark('#vfselrow', '#vfsel', d); });
+  w.querySelector('#vfdoc').onclick = () => (live ? cameraShot() : qrShot()).then(d => { if (!d) return; doc = d; mark('#vfdocrow', '#vfdoc', d); });
   w.querySelector('#vfgo').onclick = async (ev) => { const er = w.querySelector('#vferr'); const show = (k) => { er.hidden = false; er.textContent = FXL(k); };
-    if (!photo) { w.querySelector('.vfstep').classList.add('bad'); return show('vf_need_photo'); } if (!doc) { w.querySelector('#vfdocrow').classList.add('bad'); return show('vf_need_doc'); }
+    const pin = w.querySelector('#vfpn'); const pn = pnameNorm(pin.value); const bySel = w.querySelector('#vfby'); const by = bySel ? +bySel.value : null;
+    if (!pnameOk(pn)) { fieldBad(w, pin, FXL('pname_err')); return show('pname_err'); }
+    if (bySel && !by) { fieldBad(w, bySel, FXL('byear_err')); return show('byear_err'); }
+    if (!selfie) { w.querySelector('#vfselrow').classList.add('bad'); return show('vf_need_selfie'); } if (!doc) { w.querySelector('#vfdocrow').classList.add('bad'); return show('vf_need_doc'); }
     const b = ev.currentTarget; b.disabled = true; b.textContent = '…';
-    try { const blob = await (await fetch(doc)).blob(); await LV.verifySubmit(blob, mg ? 'magaam' : 'nakhlio', purpose || null); dropData('vf:'); w.remove(); sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p style="line-height:1.55">${FXL('vf_sent')}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
-    catch (e) { console.warn(e); b.disabled = false; b.textContent = FXL('vf_send'); if (/not_medina/.test(String(e && (e.message || e)))) { w.remove(); geoSorry(); return; } show('send_fail'); } };
+    try { if (pn !== priv.passport_name || by) await LV.setPrivate(by, pn);
+      const blob = await (await fetch(doc)).blob(); const sblob = await (await fetch(selfie)).blob();
+      await LV.verifySubmit(blob, mg ? 'magaam' : 'nakhlio', purpose || null, sblob); dropData('vf:'); w.remove(); sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p style="line-height:1.55">${FXL('vf_sent')}</p><p class="note" style="line-height:1.5">${small('lock')} ${FXL('vf_privacy2')}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
+    catch (e) { console.warn(e); b.disabled = false; b.textContent = FXL('vf_send'); if (/not_medina/.test(String(e && (e.message || e)))) { w.remove(); geoSorry(); return; } show(pnameErr(e) || 'send_fail'); } };
 }
 /* posting needs the person to be in Medina: the server checks the IP address, and the phone's location when a Saudi IP points elsewhere */
 function geoSorry(extra) { sheet(`<h3>${small('pin')} ${XL('geo_t')}</h3><p style="line-height:1.55">${XL('geo2_no')}${extra ? `<br><small class="note">${esc(extra)}</small>` : ''}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
@@ -1728,7 +1742,8 @@ function gateRegLive() {
     <div class="field"><label>${FXL('avatar_l')} <span class="opt-l">${t('optional')}</span></label>
       <div class="pgrid">${ph ? `<div class="pslot" style="background-image:${cu(ph)}"><button type="button" class="prm" data-rm="0" aria-label="${t('remove')}">${ic('x')}</button></div>` : `<label class="pslot empty">${ic('camera')}<span>${t('add')}</span><input type="file" accept="image/*" data-pi="0" hidden></label>`}</div>
       <small class="hint">${FXL('avatar_hint')}</small>${phHint()}</div>
-    <div class="field"><label for="rname">${FXL('full_name_l')} *</label><input id="rname" maxlength="60" value="${esc(lreg.name || '')}" autocomplete="name">${err('name')}</div>
+    <div class="field vfpn"><label for="rpname">${FXL('pname_l')} *</label><input id="rpname" maxlength="60" dir="ltr" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="MUHAMMAD ABDULLAH" value="${esc(lreg.pname || '')}"><small class="hint">${small('lock')} ${FXL('pname_hint')}</small>${err('pname')}</div>
+    <div class="field"><label for="rname">${FXL('nick_l')} *</label><input id="rname" maxlength="60" value="${esc(lreg.name || '')}" autocomplete="nickname"><small class="hint">${FXL('nick_hint')}</small>${err('name')}</div>
     <div class="field"><label for="rlogin">${FXL('login_l')} *</label><input id="rlogin" maxlength="24" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ahmed.k" value="${esc(lreg.login || '')}"><small class="hint">${FXL('login_hint')}</small>${err('login')}</div>
     <div class="field"><label>${t('gender_l')} *</label><div class="seg gsel"><button type="button" class="${lreg.gender === 'm' ? 'on' : ''}" data-g="m">${t('male')}</button><button type="button" class="${lreg.gender === 'f' ? 'on' : ''}" data-g="f">${t('female')}</button></div><small class="hint">${FXL('gender_lock')}</small>${err('gender')}</div>
     <div class="field"><label for="rbyear">${FXL('byear_l')} *</label><select id="rbyear"><option value="">—</option>${years.map(y => `<option value="${y}" ${String(lreg.byear) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select><small class="hint">${FXL('byear_hint')}</small>${err('byear')}</div>
@@ -1739,12 +1754,16 @@ function gateRegLive() {
   }
   root.innerHTML = `<div class="gate light reg"><div style="display:flex;align-items:center;justify-content:space-between"><div class="brand" style="color:var(--palm)">${logo()}Nakhlio</div><button class="link" data-lr="cancel">${t('later')}</button></div>${prog}${body}</div>`;
   const scope = root.querySelector('.reg');
-  const regGrab = () => { const v = (id) => ((scope.querySelector('#' + id) || {}).value || '').trim(); lreg.name = v('rname'); lreg.login = v('rlogin').toLowerCase().replace(/^@/, ''); lreg.byear = v('rbyear'); lreg.agree = !!(scope.querySelector('#ragree') || {}).checked; };
+  const regGrab = () => { const v = (id) => ((scope.querySelector('#' + id) || {}).value || '').trim(); lreg.name = v('rname'); lreg.pname = pnameNorm(v('rpname')); lreg.login = v('rlogin').toLowerCase().replace(/^@/, ''); lreg.byear = v('rbyear'); lreg.agree = !!(scope.querySelector('#ragree') || {}).checked; };
   if (st === 3) {
     lreg._rerender = () => gateRegLive();
     scope.querySelectorAll('.gsel button').forEach(b => b.addEventListener('click', () => { lreg.gender = b.dataset.g; scope.querySelectorAll('.gsel button').forEach(x => x.classList.toggle('on', x === b)); }));
     const pi = scope.querySelector('input[data-pi]'); if (pi) pi.addEventListener('change', async () => { const f = pi.files[0]; if (!f) return; const u = await resizeImg(f); if (!u) return; regGrab(); lreg.photos = [u]; gateRegLive(); });
     const rm = scope.querySelector('[data-rm]'); if (rm) rm.addEventListener('click', () => { regGrab(); lreg.photos = []; gateRegLive(); });
+    // v120: the public name starts as the passport name in normal letters (MUHAMMAD ABDULLAH → Muhammad Abdullah) until the person types their own
+    const rpn = scope.querySelector('#rpname'), rnm = scope.querySelector('#rname');
+    if (rpn && rnm) { const nice = (x) => pnameNorm(x).toLowerCase().replace(/(^|[ '-])([a-z])/g, (m, a, c) => a + c.toUpperCase());
+      rpn.addEventListener('input', () => { if (!rnm.value || rnm.dataset.auto === rnm.value) { rnm.value = nice(rpn.value); rnm.dataset.auto = rnm.value; } }); }
   }
   const f = scope.querySelector('#lemail, #lcode, #rname, #pwn'); if (f) setTimeout(() => f.focus(), 50);
   const busy = (b, on) => { b.disabled = on; b.style.opacity = on ? .6 : 1; };
@@ -1792,6 +1811,7 @@ function gateRegLive() {
     }
     if (a === 'finish') {
       regGrab(); lreg.email = LV.email();
+      if (!pnameOk(lreg.pname)) lreg.errs.pname = FXL('pname_err');
       if (!lreg.name || lreg.name.length < 2) lreg.errs.name = FXL('name_err');
       if (!/^[a-z][a-z0-9_.]{2,23}$/.test(lreg.login || '')) lreg.errs.login = FXL('login_bad');
       if (!lreg.gender) lreg.errs.gender = FXL('gender_err');
@@ -1808,7 +1828,7 @@ function gateRegLive() {
         let pr;
         try { pr = await LV.createProfile({ name: lreg.name, gender: lreg.gender, ui_lang: lang, photo_url, mg_on: true, mg_name: lreg.name, mg_avatar: photo_url, mg_handle: lreg.login }); }
         catch (e) { if (/name_taken/.test((e && e.message) || '')) { lreg.errs.name = FXL('name_taken'); return gateRegLive(); } if (/handle|duplicate|23505/i.test((e && (e.message || e.code)) || '')) { lreg.errs.login = FXL('login_taken'); return gateRegLive(); } throw e; }
-        await LV.setBirthYear(+lreg.byear).catch(e => console.warn(e));
+        await LV.setPrivate(+lreg.byear, lreg.pname).catch(e => console.warn(e));
         await LV.setPassword(newPw).catch(e => console.warn(e));
         applyLive(pr); lreg = { step: 1, email: '', errs: {} }; toast(t('saved_ok')); return boot();
       } catch (e) { toast(FXL('send_fail')); console.warn(e); busy(b, false); }
@@ -2192,9 +2212,10 @@ const operatorView = (p) => {
       const search = `<div class="crow" style="margin:6px 0 10px"><input id="usq" type="search" value="${esc(q)}" placeholder="${FXL('user_search')}" aria-label="${FXL('user_search')}" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card)" data-enter-next><button class="btn sm primary" data-act="usearch">${FXL('find')}</button></div>`;
       body = search + chips + (res === undefined ? `<p class="note">…</p>` : !res ? `<p class="note">${FXL('send_fail')}</p>` : `<p class="note" style="margin:8px 0">${FXL('found')}: <b class="num">${nf(res.count)}</b>${res.count > res.rows.length ? ` · ${FXL('shown')} <span class="num">${nf(res.rows.length)}</span>` : ''}</p><div class="list one">${res.rows.map(uRow).join('')}</div>${res.count > res.rows.length ? `<button class="btn soft full" style="margin-top:12px" data-act="umore">${FXL('more')}</button>` : ''}`); }
     else if (k === 'verify') { const vr0 = want('adm:vf', () => LV.verifyList()); const vr = vr0 && vr0.filter(r => !VF_BUSY.has(r.id)); const vtot = st && st.verify;
-      body = vr === undefined ? `<p class="note">…</p>` : !vr || !vr.length ? `<p class="note">${FXL('vf_none')}</p>` : (vtot > vr.length ? `<p class="note" style="margin:0 0 10px">${FXL('vf_more').replace('{n}', nf(vr.length)).replace('{t}', nf(vtot))}</p>` : '') + `<div class="list one">${vr.map(r => { const pr = LV.cached(r.user_id) || {}; const docU = want('adm:vfd:' + r.id, () => LV.verifyDoc(r.doc_path));
+      body = vr === undefined ? `<p class="note">…</p>` : !vr || !vr.length ? `<p class="note">${FXL('vf_none')}</p>` : (vtot > vr.length ? `<p class="note" style="margin:0 0 10px">${FXL('vf_more').replace('{n}', nf(vr.length)).replace('{t}', nf(vtot))}</p>` : '') + `<div class="list one">${vr.map(r => { const pr = LV.cached(r.user_id) || {}; const docU = want('adm:vfd:' + r.id, () => LV.verifyDoc(r.doc_path)); const selU = r.selfie_path ? want('adm:vfs:' + r.id, () => LV.verifyDoc(r.selfie_path)) : null;
         return `<div class="card"><div style="display:flex;gap:10px;align-items:center"><button class="pbtn" data-act="admuser" data-v="${r.user_id}">${liveAv(r.user_id, 'lg')}</button><div style="flex:1;min-width:0"><b>${esc(pr.name || '…')}${pr.mg_name && pr.mg_name !== pr.name ? ` · ${esc(pr.mg_name)}` : ''}</b><div class="sub">${r.app === 'magaam' ? 'Magaam' : 'Nakhlio'} · ${new Date(r.created_at).toLocaleString(locale())}</div>${r.purpose ? `<div class="tag gold" style="margin-top:4px">${esc(XL('wants'))}: ${esc(r.purpose === 'services' ? XL('svc_title') : r.purpose === 'ads' ? t('s_ads') : t('s_' + r.purpose))}</div>` : ''}</div></div>
-          <div class="vfcmp"><figure><span style="background-image:${cu(pr.photo_url || pr.mg_avatar || '')}"></span><figcaption>${FXL('vf_s1')}</figcaption></figure>${pr.mg_avatar && pr.mg_avatar !== pr.photo_url ? `<figure><span style="background-image:${cu(pr.mg_avatar)}"></span><figcaption>Magaam</figcaption></figure>` : ''}<div class="banner" style="font-size:12.5px;margin:8px 0">${ic('info')}<div>${FXL('vf_age_chk')}${r.byear ? ` · ${FXL('byear_l')}: <b class="num">${r.byear}</b>` : ` · <b>${FXL('vf_age_none')}</b>`}</div></div><figure class="doc">${docU ? `<a href="${esc(docU)}" target="_blank" rel="noopener"><span style="background-image:${cu(docU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_s2')}</figcaption></figure></div>
+          <div class="vfpnrow"><small>${FXL('pname_l')}</small><b dir="ltr">${r.pname ? esc(r.pname) : '—'}</b></div>
+          <div class="vfcmp">${r.selfie_path ? `<figure class="doc">${selU ? `<a href="${esc(selU)}" target="_blank" rel="noopener"><span style="background-image:${cu(selU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_selfie')}</figcaption></figure>` : ''}<figure><span style="background-image:${cu(pr.photo_url || pr.mg_avatar || '')}"></span><figcaption>${FXL('vf_s1')}</figcaption></figure><div class="banner" style="font-size:12.5px;margin:8px 0">${ic('info')}<div>${FXL('vf_age_chk')}${r.byear ? ` · ${FXL('byear_l')}: <b class="num">${r.byear}</b>` : ` · <b>${FXL('vf_age_none')}</b>`}</div></div><figure class="doc">${docU ? `<a href="${esc(docU)}" target="_blank" rel="noopener"><span style="background-image:${cu(docU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_s2')}</figcaption></figure></div>
           <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm green" data-act="vfyes" data-v="${r.id}">${small('check')}${FXL('vf_approve')}</button><button class="btn sm soft" data-act="vfno" data-v="${r.id}">${FXL('vf_reject')}</button></div></div>`; }).join('')}</div>`; }
     else if (k === 'umg' && isOwner()) { const ds = want('adm:umg:' + p.uid, () => LV.mgUserChats(p.uid));
       body = `<h3 style="margin:0 0 10px">${esc(pname(p.uid))} · ${FXL('tab_dms')} · Magaam</h3>` + (ds === undefined ? `<p class="note">…</p>` : !ds || !ds.length ? `<p class="note">${FXL('no_dms')}</p>` : `<div class="list one">${ds.map(c => { const o = c.user1 === p.uid ? c.user2 : c.user1; return `<button class="row-card" data-act="admmgw" data-v="${c.id}">${liveAv(o)}<span class="grow"><span class="ttl" style="display:block">${esc(pname(p.uid))} ↔ ${esc(pname(o))}</span><span class="sub" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last_body || '')}</span></span><small class="num">${new Date(c.last_at).toLocaleDateString(locale())}</small></button>`; }).join('')}</div>`); }

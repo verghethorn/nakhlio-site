@@ -76,6 +76,9 @@ L.verifyCode = async (email, token) => {
 L.fetchProfile = async (id) => ok(await sb.from(L.user && id === L.user.id ? 'profiles' : 'profiles_pub').select('*').eq('id', id).maybeSingle());
 L.createProfile = async (f) => { guardF(f, false); L.profile = ok(await sb.from('profiles').insert(Object.assign({ id: L.user.id }, f)).select().single()); return L.profile; };
 L.setBirthYear = async (y) => ok(await sb.from('profile_private').insert({ id: L.user.id, birth_year: y }));
+/* v120: birth year + name as in the passport (private: only the person and the admin read it; locked once verified) */
+L.setPrivate = async (byear, pname) => ok(await sb.rpc('set_private', { p_byear: byear || null, p_pname: pname || null }));
+L.myPrivate = async () => { const r = await sb.from('profile_private').select('birth_year,passport_name').eq('id', L.user.id).maybeSingle(); return r.data || null; };
 L.updateProfile = async (f) => { guardF(f, true); L.profile = ok(await sb.from('profiles').update(f).eq('id', L.user.id).select().single()); return L.profile; };
 L.signInPw = async (email, password) => { const r = await sb.auth.signInWithPassword({ email, password }); ok(r); L.user = r.data.user; L.profile = await L.fetchProfile(L.user.id); return L.profile; };
 /* v108: the free plan has no leaked-password check, so we do it ourselves (k-anonymity: only the first 5 characters of the SHA-1 hash leave the device) */
@@ -252,19 +255,27 @@ L.explore = async (n) => { const rows = ok(await sb.from('mg_posts').select(POST
 /* verification ("blue check") requests */
 L.geoCheck = async (pos) => { const r = await sb.functions.invoke('geo-check', { body: pos || {} }); if (r.error) throw r.error; return r.data; };
 L.verifyMine = async () => { const r = await sb.from('verify_requests').select('*').eq('user_id', L.user.id).order('created_at', { ascending: false }).limit(1); return (r.data || [])[0] || null; };
-L.verifySubmit = async (blob, app, purpose) => {
-  // v119: no upload while a request is still waiting; a refused insert removes its photo (no orphan passports in storage)
+L.verifySubmit = async (blob, app, purpose, selfie) => {
+  // v119: no upload while a request is still waiting; v120: a live selfie with the passport goes with it; a refused insert removes both photos
   const last = await L.verifyMine(); if (last && last.status === 'pending') return last;
-  const path = `${L.user.id}/doc-${Date.now()}.jpg`; ok(await sb.storage.from('verify').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
-  const r = await sb.from('verify_requests').insert({ user_id: L.user.id, doc_path: path, app: app || 'nakhlio', purpose: purpose || null }).select().single();
-  if (r.error) await sb.storage.from('verify').remove([path]).catch(() => {}); return ok(r); };
+  const ts = Date.now(), path = `${L.user.id}/doc-${ts}.jpg`, spath = `${L.user.id}/selfie-${ts}.jpg`;
+  ok(await sb.storage.from('verify').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
+  const s1 = await sb.storage.from('verify').upload(spath, selfie, { contentType: 'image/jpeg', upsert: false });
+  if (s1.error) { await sb.storage.from('verify').remove([path]).catch(() => {}); ok(s1); }
+  const r = await sb.from('verify_requests').insert({ user_id: L.user.id, doc_path: path, selfie_path: spath, app: app || 'nakhlio', purpose: purpose || null }).select().single();
+  if (r.error) await sb.storage.from('verify').remove([path, spath]).catch(() => {}); return ok(r); };
 L.verifyList = async () => { const rows = ok(await sb.from('verify_requests').select('*').eq('status', 'pending').order('created_at').limit(50)); await L.prof(rows.map(r => r.user_id));
-  const bp = rows.length ? ((await sb.from('profile_private').select('id,birth_year').in('id', rows.map(r => r.user_id))).data || []) : []; rows.forEach(r => { const b = bp.find(x => x.id === r.user_id); r.byear = b ? b.birth_year : null; }); return rows; };
+  const bp = rows.length ? ((await sb.from('profile_private').select('id,birth_year,passport_name').in('id', rows.map(r => r.user_id))).data || []) : []; rows.forEach(r => { const b = bp.find(x => x.id === r.user_id); r.byear = b ? b.birth_year : null; r.pname = b ? b.passport_name : null; });
+  L.verifySweep().catch(() => {}); return rows; };
+/* v120: photos of decided requests that are still in storage (the admin's page closed too early) are deleted here */
+L.verifySweep = async () => { const r = await sb.from('verify_requests').select('id,purge').not('purge', 'is', null).limit(100);
+  for (const x of (r.data || [])) { const d = await sb.storage.from('verify').remove(x.purge || []); if (!d.error) await sb.rpc('verify_purged', { p_id: x.id }); } };
 L.verifyDoc = async (path) => { const r = await sb.storage.from('verify').createSignedUrl(path, 600); return r.data ? r.data.signedUrl : null; };
 L.verifyDecide = async (req, approve, note) => {
   // one transaction in the DB: request status + verified flag
-  const path = ok(await sb.rpc('verify_decide', { p_id: req.id, p_approve: !!approve, p_note: note || '' }));
-  await sb.storage.from('verify').remove([path || req.doc_path]); };
+  const paths = ok(await sb.rpc('verify_decide', { p_id: req.id, p_approve: !!approve, p_note: note || '' })) || [];
+  // v120: both photos leave storage right away; the request forgets them only when the delete went through (else the next sweep retries)
+  const d = await sb.storage.from('verify').remove(paths.length ? paths : [req.doc_path, req.selfie_path].filter(Boolean)); if (!d.error) await sb.rpc('verify_purged', { p_id: req.id }); };
 L.mgDelete = async (id) => { const r = ok(await sb.from('mg_messages').update({ deleted: true, body: '', media_url: null }).eq('id', id).select('id')); if (!r || !r.length) throw new Error('not_deleted'); return r; }; /* v115: 0 rows = not deleted, say so */
 L.mgRead = async (chatId) => L.asAdmin() ? sb.rpc('adm_mg_read', { p_chat: chatId }) : sb.from('mg_reads').upsert({ chat_id: chatId, user_id: L.user.id, read_at: new Date().toISOString() });
 L.mgOtherRead = async (chatId) => { const r = await sb.from('mg_reads').select('*').eq('chat_id', chatId).neq('user_id', L.user.id).neq('user_id', L.SYS).maybeSingle(); return r.data ? r.data.read_at : null; };

@@ -1602,3 +1602,15 @@ c1323|Keputusan tersimpan, tetapi pesan tidak terkirim. Tulis ke orangnya lewat 
 c1324|Paspor sedang diperiksa
 c1325|Biasanya 24–48 jam. Jawaban akan masuk ke Dukungan.
 c1326|Area Pusat
+c1327|Nama lengkap sesuai paspor
+c1328|Dengan huruf Latin, persis seperti di paspor atau iqama. Hanya Anda dan pemeriksa paspor yang melihatnya — tidak ditampilkan di situs.
+c1329|Hanya huruf Latin, sesuai paspor: mis. MUHAMMAD ABDULLAH
+c1330|Nama sesuai paspor Anda sudah diperiksa dan tidak bisa diubah. Jika ada kesalahan, tulis ke Dukungan.
+c1331|Nama panggilan di situs
+c1332|Nama ini dilihat semua orang. Biarkan seperti di paspor atau tulis sendiri.
+c1333|Swafoto dengan paspor
+c1334|Pegang paspor yang terbuka di samping wajah Anda. Hanya foto langsung dari kamera.
+c1335|Wajah Anda dan halaman foto paspor harus terlihat utuh
+c1336|Ambil swafoto dengan paspor Anda
+c1337|Hanya admin pemeriksa yang melihat dua foto ini. Segera setelah keputusan, foto dihapus permanen — tidak disimpan di mana pun dan tidak ditunjukkan kepada siapa pun.
+c1338|1. Arahkan kamera ponsel ke kode ini.<br>2. Masuk ke Nakhlio dengan e-mail yang sama seperti di sini.<br>3. Ambil swafoto sambil memegang paspor yang terbuka, lalu foto halaman paspor atau iqama yang berisi foto dan nama Anda, lalu ketuk “Kirim untuk diperiksa”.<br>Setelah dikirim dari ponsel, jendela ini boleh ditutup.

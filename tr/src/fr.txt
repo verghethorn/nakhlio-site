@@ -1602,3 +1602,15 @@ c1323|Décision enregistrée, mais le message n’est pas parti. Écrivez à la 
 c1324|Passeport en cours de vérification
 c1325|En général 24 à 48 h. La réponse arrivera dans l’Assistance.
 c1326|Zone centrale
+c1327|Nom complet comme sur le passeport
+c1328|En lettres latines, exactement comme sur le passeport ou l’iqama. Seuls vous et la vérification le voient — il n’apparaît jamais sur le site.
+c1329|Lettres latines uniquement, comme sur le passeport : ex. MUHAMMAD ABDULLAH
+c1330|Votre nom de passeport est déjà vérifié et ne peut plus être modifié. En cas d’erreur, écrivez à l’Assistance.
+c1331|Comment vous appeler sur le site
+c1332|Tout le monde voit ce nom. Gardez celui du passeport ou choisissez le vôtre.
+c1333|Selfie avec le passeport
+c1334|Tenez le passeport ouvert à côté de votre visage. Photo prise en direct avec la caméra uniquement.
+c1335|Votre visage et la page photo du passeport doivent être entièrement visibles
+c1336|Prenez un selfie avec votre passeport
+c1337|Seul l’administrateur chargé de la vérification voit ces deux photos. Juste après la décision, elles sont supprimées définitivement — conservées nulle part et montrées à personne.
+c1338|1. Pointez l’appareil photo du téléphone vers ce code.<br>2. Connectez-vous à Nakhlio avec le même e-mail qu’ici.<br>3. Prenez un selfie en tenant votre passeport ouvert, puis photographiez la page du passeport ou de l’iqama avec votre photo et votre nom, et touchez « Envoyer pour vérification ».<br>Une fois envoyé depuis le téléphone, vous pouvez fermer cette fenêtre.
