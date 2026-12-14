@@ -1589,3 +1589,9 @@ c1310|Ulasan
 c1311|Belum ada ulasan
 c1312|Balas
 c1313|Profil
+c1314|Dari kampung & temuan lokal
+c1315|Madu, manisan, rempah, makanan rumahan, buku, suvenir — barang yang Anda bawa dari negara Anda, atau barang menarik yang Anda beli di sini.
+c1316|Hanya jual: tambahkan foto, deskripsi, dan harga. Pembeli menghubungi Anda lewat chat dan memberi bintang setelah transaksi.
+c1317|Tanpa verifikasi paspor Anda bisa memberikan barang gratis. Untuk menjual, Anda perlu diverifikasi.
+c1318|Contoh: Madu hutan dari kampung, 1 kg
+c1319|Apa dan dari mana, berat atau ukuran, tanggal kedaluwarsa, tempat pengambilan

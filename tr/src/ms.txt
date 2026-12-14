@@ -1589,3 +1589,9 @@ c1310|Ulasan
 c1311|Belum ada ulasan
 c1312|Balas
 c1313|Profil
+c1314|Dari kampung & barang menarik
+c1315|Madu, manisan, rempah, makanan buatan sendiri, buku, cenderamata — barang yang anda bawa dari negara anda, atau barang menarik yang anda beli di sini.
+c1316|Jualan sahaja: tambah gambar, penerangan dan harga. Pembeli menghubungi anda melalui sembang dan memberi bintang selepas urusan.
+c1317|Tanpa semakan pasport anda boleh memberi barang secara percuma. Untuk menjual, anda perlu disahkan.
+c1318|Contoh: Madu gunung dari kampung, 1 kg
+c1319|Apa dan dari mana, berat atau saiz, tarikh luput, tempat ambil

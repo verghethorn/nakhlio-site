@@ -1589,3 +1589,9 @@ c1310|Yorumlar
 c1311|Henüz yorum yok
 c1312|Yanıtla
 c1313|Profil
+c1314|Memleketten ve yerel buluntular
+c1315|Bal, tatlılar, baharatlar, ev yemekleri, kitaplar, hediyelikler — memleketinizden getirdikleriniz ya da burada aldığınız ilginç bir şey.
+c1316|Sadece satış: fotoğraf, açıklama ve fiyat ekleyin. Alıcılar size sohbetten yazar ve alışverişten sonra yıldızla puan verir.
+c1317|Pasaport doğrulaması olmadan eşyaları ücretsiz verebilirsiniz. Satış yapmak için doğrulanmanız gerekir.
+c1318|Örneğin: Memleketten dağ balı, 1 kg
+c1319|Ne olduğu ve nereden geldiği, ağırlık veya boyut, son kullanma tarihi, nereden alınabileceği
