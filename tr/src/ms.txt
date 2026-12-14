@@ -1602,3 +1602,15 @@ c1323|Keputusan disimpan, tetapi mesej tidak sampai. Tulis kepada orang itu mela
 c1324|Pasport sedang disemak
 c1325|Biasanya 24–48 jam. Jawapan akan sampai ke Sokongan.
 c1326|Kawasan Pusat
+c1327|Nama penuh seperti dalam pasport
+c1328|Dalam huruf Latin, tepat seperti dalam pasport atau iqama. Hanya anda dan semakan pasport yang melihatnya — tidak dipaparkan di laman.
+c1329|Huruf Latin sahaja, seperti dalam pasport: cth. MUHAMMAD ABDULLAH
+c1330|Nama pasport anda telah disemak dan tidak boleh diubah. Jika ada kesilapan, tulis kepada Sokongan.
+c1331|Nama panggilan di laman
+c1332|Semua orang melihat nama ini. Kekalkan seperti dalam pasport atau tulis nama sendiri.
+c1333|Swafoto dengan pasport
+c1334|Pegang pasport yang terbuka di sebelah muka anda. Foto langsung dari kamera sahaja.
+c1335|Muka anda dan halaman foto pasport mesti kelihatan sepenuhnya
+c1336|Ambil swafoto dengan pasport anda
+c1337|Hanya pentadbir yang menyemak melihat dua foto ini. Sejurus selepas keputusan ia dipadam terus — tidak disimpan di mana-mana dan tidak ditunjukkan kepada sesiapa.
+c1338|1. Halakan kamera telefon ke kod ini.<br>2. Log masuk ke Nakhlio dengan e-mel yang sama seperti di sini.<br>3. Ambil swafoto sambil memegang pasport yang terbuka, kemudian ambil foto halaman pasport atau iqama yang ada foto dan nama anda, dan tekan “Hantar untuk semakan”.<br>Selepas dihantar dari telefon, tetingkap ini boleh ditutup.

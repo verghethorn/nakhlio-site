@@ -1646,5 +1646,17 @@
 "c1323": "Decision saved, but the message did not go through. Write to the person in Support.",
 "c1324": "Passport under review",
 "c1325": "Usually 24–48 hours. The answer will come to Support.",
-"c1326": "Central Area"
+"c1326": "Central Area",
+"c1327": "Full name as in your passport",
+"c1328": "In Latin letters, exactly as in your passport or iqama. Only you and the passport check see it — it is never shown on the site.",
+"c1329": "Latin letters only, as in the passport: e.g. MUHAMMAD ABDULLAH",
+"c1330": "Your passport name is already checked and cannot be changed. If it has a mistake, write to Support.",
+"c1331": "How to call you on the site",
+"c1332": "Everyone sees this name. Keep it as in the passport or choose your own.",
+"c1333": "Selfie with your passport",
+"c1334": "Hold the open passport next to your face. Live camera photo only.",
+"c1335": "Your face and the passport photo page must be fully visible",
+"c1336": "Take a selfie with your passport",
+"c1337": "Only the reviewing administrator sees these two photos. Right after the decision they are deleted for good — not stored anywhere and never shown to anyone.",
+"c1338": "1. Point your phone camera at this code.<br>2. Sign in to Nakhlio with the same e-mail as here.<br>3. Take a selfie holding your open passport, then photograph the passport or iqama page with your photo and name, and tap “Send for review”.<br>Once sent from the phone, you can close this window."
 }
