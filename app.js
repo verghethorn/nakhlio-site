@@ -347,11 +347,11 @@ V.home = () => {
   </div>
   <div class="wrap">
     <div class="bigcats">
-      <button class="bigcat" data-act="go" data-v="housing"><img loading="lazy" decoding="async" src="${img('liv1')}" alt=""><span><b>${t('s_housing')}</b><small>${t('s_housing_d')}</small></span></button>
-      <button class="bigcat" data-act="go" data-v="transport"><img loading="lazy" decoding="async" src="${img('car2')}" alt=""><span><b>${t('s_transport')}</b><small>${t('s_transport_d')}</small></span></button>
-      <button class="bigcat svc" data-act="go" data-v="services"><span class="svc-icons">${['bank', 'box', 'palette', 'car', 'user'].map(i => `<i>${ic(i)}</i>`).join('')}</span><span><b>${XL('svc_title')}</b><small>${XL('svc_home_d')}</small></span></button>
+      <button class="bigcat" data-act="go" data-v="housing">${nbadge(secNew('housing'), 'big')}<img loading="lazy" decoding="async" src="${img('liv1')}" alt=""><span><b>${t('s_housing')}</b><small>${t('s_housing_d')}</small></span></button>
+      <button class="bigcat" data-act="go" data-v="transport">${nbadge(secNew('transport'), 'big')}<img loading="lazy" decoding="async" src="${img('car2')}" alt=""><span><b>${t('s_transport')}</b><small>${t('s_transport_d')}</small></span></button>
+      <button class="bigcat svc" data-act="go" data-v="services">${nbadge(secNew('services'), 'big')}<span class="svc-icons">${['bank', 'box', 'palette', 'car', 'user'].map(i => `<i>${ic(i)}</i>`).join('')}</span><span><b>${XL('svc_title')}</b><small>${XL('svc_home_d')}</small></span></button>
     </div>
-    <div class="cats" style="margin-top:18px">${SECTIONS.filter(s => !['housing', 'transport', 'services'].includes(s.k)).map(s => `<button class="cat" data-act="go" data-v="${s.k}"><i class="b-${s.c} c-${s.c}">${s.k === 'mg' && window.mgLogo ? mgLogo('sec') : ic(s.ic)}</i>${t('s_' + s.k)}</button>`).join('')}</div>
+    <div class="cats" style="margin-top:18px">${SECTIONS.filter(s => !['housing', 'transport', 'services'].includes(s.k)).map(s => `<button class="cat" data-act="go" data-v="${s.k}"><i class="b-${s.c} c-${s.c}">${s.k === 'mg' && window.mgLogo ? mgLogo('sec') : ic(s.ic)}${nbadge(secNew(s.k))}</i>${t('s_' + s.k)}</button>`).join('')}</div>
     <div class="sec"><h3>${LV ? XL('fresh') : t('featured')}</h3><button data-act="go" data-v="${HS && HS !== 'all' ? HS : 'housing'}">${t('see_all')}</button></div>
     ${LV && featured.length ? homeChips() : ''}
     ${featured.length ? `<div class="hscroll" id="homefresh">${featured.map(x => x.section ? lstCard(x, 1) : x.kind ? trCard(x) : houseCard(x)).join('')}</div>` : `<button class="card" data-act="lstnew" data-v="housing" style="display:flex;gap:12px;align-items:center;width:100%;text-align:start"><i class="addic">${ic('plus')}</i><span><b>${XL('none_yet')}</b><small style="display:block;color:var(--ink-2)">${XL('none_yet_d')}</small></span></button>`}
@@ -531,6 +531,16 @@ const svcK = (k) => SVCK.find(x => x[0] === k) || SVCK[SVCK.length - 1];
 const VK = [['cars', 'car', 'v_car'], ['scooters', 'scooter', 'v_sco'], ['escooters', 'kick', 'v_esc'], ['bikes', 'walk', 'v_bike']];
 const HT = ['apt', 'studio', 'room', 'bed', 'villa'];
 const LST = { housing: [], transport: [], services: [], ads: [] };
+/* v118: «new since your last visit» counters (per device). t0 = first visit: older listings never count. */
+const SEEN = () => { if (!S.seen) { S.seen = { t0: Date.now() }; save(); } return S.seen; };
+const newN = (key, items) => { const s0 = SEEN(); const t0 = s0[key] || s0.t0; return items.filter(x => !x.hidden && !x.mine && x.at && new Date(x.at).getTime() > t0).length; };
+const markSeen = (key) => { SEEN()[key] = Date.now(); save(); };
+const secNew = (sec) => !LV ? 0 : sec === 'ads' ? ADK.reduce((a, k) => a + newN('ads:' + k[0], LST.ads.filter(x => x.cat === k[0])), 0) : sec === 'services' ? SVCK.reduce((a, k) => a + newN('services:' + k[0], LST.services.filter(x => x.cat === k[0])), 0) : LST[sec] ? newN(sec, LST[sec]) : 0;
+const nbadge = (n, cls) => n ? `<b class="nbadge${cls ? ' ' + cls : ''} num" aria-label="${n}">${n > 99 ? '99+' : nf(n)}</b>` : '';
+/* posted date on a card: today / yesterday / N days ago / 14 Dec (+ year when not this year) */
+const postedTxt = (at) => { if (!at) return ''; const d = new Date(at), now = new Date(); const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); const n = Math.round((day(now) - day(d)) / 864e5);
+  if (n >= 0 && n < 7) { const r = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-n, 'day'); return r.charAt(0).toLocaleUpperCase(locale()) + r.slice(1); }
+  return d.toLocaleDateString(locale(), d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
 const lstAll = () => LST.housing.concat(LST.transport, LST.services, LST.ads);
 const htKey = (x) => { const h = (x.d && x.d.htype) || 'apt'; if (h === 'studio') return 'studio'; if (h === 'room' || h === 'bed') return 'room'; if (h === 'villa') return 'villa'; const r = +(x.d && x.d.rooms) || 1; return r >= 3 ? '3' : r === 2 ? '2' : '1'; };
 const htLabel = (k) => (k === 'studio' ? XL('h_studio') : k === 'room' ? XL('h_room') : k === 'villa' ? XL('h_villa') : XL('ht_' + k));
@@ -592,7 +602,7 @@ function lstCard(x, tag) {
   return `<div class="lcard"><button data-act="go" data-v="lst" data-id="${x.id}" style="display:block;width:100%;text-align:start">
     <div class="ph">${face}${tag ? secTag(x) : ''}${sellerVer(x) ? `<span class="chip-on-photo">${ic('shield')}${XL('v_owner')}</span>` : ''}${x.d && x.d.urgent ? `<span class="chip-on-photo urgent">${XL('urgent_tag')}</span>` : ''}${sampleTag(x)}${dealTag(x)}</div>
     <div class="body"><div class="ttlrow"><div class="ttl">${esc(txt(x.title))}</div>${lstChip(x)}</div><div class="meta">${meta}</div>
-    <div class="price num">${esc(lstPrice(x))} <small>${esc(unitTxt(x.unit))}</small></div></div></button>${heart(x.id)}</div>`;
+    <div class="prow"><div class="price num">${esc(lstPrice(x))} <small>${esc(unitTxt(x.unit))}</small></div>${x.at ? `<span class="lcd num" title="${esc(XL('posted_l'))}">${ic('clock')}${esc(postedTxt(x.at))}</span>` : ''}</div></div></button>${heart(x.id)}</div>`;
 }
 const lstList = (items, sec, deal) => (lstStats(items), lstLoading()) ? `<p class="note" style="text-align:center;padding:30px 0">${XL('loading')}</p>` : items.length ? `<div class="list">${items.map(x => lstCard(x)).join('')}</div>`
   : `<div class="empty">${emptyIllus(sec === 'services' ? 'chat' : 'home')}<b>${XL('none_yet')}</b>${XL('none_yet_d')}<div style="margin-top:14px"><button class="btn primary" data-act="lstnew" data-v="${sec}"${deal ? ` data-id="${deal}"` : ''}>${ic('plus')}${XL(postKey(sec, deal))}</button></div></div>`;
@@ -606,7 +616,7 @@ function liveHousing(p) {
   if (c.furn) items = items.filter(h => (c.furn === 'yes') === !!h.d.furnished);
   if (c.aud === 'families') items = items.filter(h => h.d.aud !== 'singles'); if (c.aud === 'singles') items = items.filter(h => h.d.aud !== 'families');
   if (c.near) items = items.filter(h => h.d.walk && h.d.walk <= 15);
-  items = lstSort(items, c.sort);
+  items = lstSort(items, c.sort); if (LV && !lstLoading()) markSeen('housing');
   return { tabs: true, html: topbar(t('s_housing'), { right: postBtn('housing', deal) }) + `<div class="wrap">
     ${dealSeg(deal)}${deal === 'rent' ? `<div class="seg" style="margin-top:10px">${['daily', 'monthly', 'yearly'].map(x => `<button class="${x === term ? 'on' : ''}" data-act="term" data-v="${x}">${XL(x)}</button>`).join('')}</div>` : ''}
     <div class="chips hscroll-chips">${HTF.map(k => `<button class="chip ${k === ht ? 'on' : ''}" data-act="adf" data-v="ht:${k}">${k === 'all' ? t('all') : esc(htLabel(k))}</button>`).join('')}</div>
@@ -620,7 +630,7 @@ function liveTransport(p) {
   if (c.pmax) items = items.filter(x => x.price != null && x.price <= +c.pmax);
   if (c.yfrom) items = items.filter(x => x.d.year && +x.d.year >= +c.yfrom);
   if (c.gear) items = items.filter(x => x.cat === 'cars' && (c.gear === 'manual') === (x.d.gear === 'manual'));
-  items = lstSort(items, c.sort);
+  items = lstSort(items, c.sort); if (LV && !lstLoading()) markSeen('transport');
   return { tabs: true, html: topbar(t('s_transport'), { right: postBtn('transport', deal) }) + `<div class="wrap">
     ${dealSeg(deal)}
     <div class="chips hscroll-chips" style="padding-top:2px;margin-top:10px"><button class="chip ${kind === 'all' ? 'on' : ''}" data-act="kind" data-v="all">${t('all')}</button>${VK.map(([k, i, lb]) => `<button class="chip ${k === kind ? 'on' : ''}" data-act="kind" data-v="${k}">${ic(i)}${XL(lb)}</button>`).join('')}</div>
@@ -632,7 +642,7 @@ function liveAds(p) {
   const all = LST.ads.filter(x => !x.hidden); const cnt = (k) => all.filter(x => x.cat === k).length;
   const c = p.id || '';
   if (c) {
-    const k = adK(c); const cond = p.cond || 'all', sort = p.sort || 'new';
+    const k = adK(c); const cond = p.cond || 'all', sort = p.sort || 'new'; if (LV && !lstLoading()) markSeen('ads:' + k[0]);
     let items = all.filter(x => x.cat === k[0] && (cond === 'all' || (x.d && x.d.cond) === cond));
     items = items.slice().sort((a, b) => sort === 'cheap' ? (a.price ?? 1e12) - (b.price ?? 1e12) : sort === 'exp' ? (b.price ?? -1) - (a.price ?? -1) : new Date(b.at) - new Date(a.at));
     return { tabs: true, html: topbar(L(k[2])) + `<div class="wrap">
@@ -644,14 +654,14 @@ function liveAds(p) {
   }
   return { tabs: true, html: topbar(t('s_ads')) + `<div class="wrap">
     <div class="card svc-top"><span>${ic('tag')}</span><div><b>${t('s_ads')}</b><div>${XL('ads_sub')}</div></div></div>
-    <div class="topics" style="margin-top:14px">${ADK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="ads" data-id="${k}"><i class="svc-ph b-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]} c-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]}">${ic(i)}<img src="img/ads/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
+    <div class="topics" style="margin-top:14px">${ADK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="ads" data-id="${k}">${nbadge(newN('ads:' + k, all.filter(x => x.cat === k)))}<i class="svc-ph b-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]} c-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]}">${ic(i)}<img src="img/ads/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
     ${all.length ? `<h3 class="svc-h">${XL('svc_latest')}</h3>${lstList(all.slice().sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 6), 'ads')}` : ''}</div>` };
 }
 function liveServices(p) {
   const all = LST.services.filter(x => !x.hidden); const cnt = (k) => all.filter(x => x.cat === k).length;
   const c = p.id || p.c || '';
   if (c && c !== 'all') {
-    const k = svcK(c); const items = all.filter(x => x.cat === k[0]);
+    const k = svcK(c); const items = all.filter(x => x.cat === k[0]); if (LV && !lstLoading()) markSeen('services:' + k[0]);
     return { tabs: true, html: topbar(L(k[2]), { right: postBtn('services') }) + `<div class="wrap">
     <div class="card svc-top"><span>${ic(k[1])}</span><div><b>${esc(L(k[2]))}</b><div>${cntN(items.length)}</div></div></div>
     ${items.length ? lstList(items, 'services') : `<div class="empty">${emptyIllus('chat')}<b>${XL('none_yet')}</b>${XL('svc_be_first')}</div>`}
@@ -660,7 +670,7 @@ function liveServices(p) {
   const C = ['palm', 'sky', 'date', 'clay', 'rose'];
   return { tabs: true, html: topbar(XL('svc_title')) + `<div class="wrap">
     <div class="card svc-top"><span>${ic('headset')}</span><div><b>${XL('svc_title')}</b><div>${XL('svc_sub')}</div></div></div>
-    <div class="topics" style="margin-top:14px">${SVCK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="services" data-id="${k}"><i class="svc-ph b-${C[j % 5]} c-${C[j % 5]}">${ic(i)}<img src="img/svc/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
+    <div class="topics" style="margin-top:14px">${SVCK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="services" data-id="${k}">${nbadge(newN('services:' + k, all.filter(x => x.cat === k)))}<i class="svc-ph b-${C[j % 5]} c-${C[j % 5]}">${ic(i)}<img src="img/svc/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
     ${all.length ? `<h3 class="svc-h">${XL('svc_latest')}</h3>${lstList(all.slice(0, 6), 'services')}` : ''}</div>` };
 }
 V.lst = (p) => {
@@ -770,7 +780,7 @@ function lstSheet(sec, pre) {
   st.gear = 'auto'; wireSeg('lsgear', 'gear'); wireSeg('lscond', 'cond');
   const amen = new Set(); w.querySelectorAll('.amenpick [data-am]').forEach(b => b.onclick = () => { const k = b.dataset.am; if (amen.has(k)) amen.delete(k); else amen.add(k); b.classList.toggle('on', amen.has(k)); });
   const vfb = w.querySelector('#lsvf'); if (vfb) vfb.onclick = () => { w.remove(); needVerified(() => lstSheet('ads'), 'ads'); };
-  const acs = w.querySelector('#lsac'); if (acs) acs.onchange = () => { st.cat = acs.value; const pf = w.querySelector('#lsp').closest('.field'); pf.hidden = st.cat === 'free'; if (st.cat === 'moving') w.querySelector('#lsurg').checked = true; const ah = w.querySelector('#lsach'); if (ah) { ah.textContent = st.cat === 'free' ? '' : (st.cat === 'fromhome' ? XL('fh_desc') + ' ' : '') + XL('sell_h'); ah.hidden = st.cat === 'free'; } const fh = st.cat === 'fromhome'; w.querySelector('#lst').placeholder = XL(fh ? 'title_ph_fh' : 'title_ph_a'); w.querySelector('#lsx').placeholder = XL(fh ? 'desc_ph_fh' : 'desc_ph_a'); if (fh) { const nb = w.querySelector('#lscond [data-v="new"]'); if (nb) nb.click(); } }; if (acs) acs.onchange();
+  const acs = w.querySelector('#lsac'); if (acs) acs.onchange = () => { st.cat = acs.value; const pf = w.querySelector('#lsp').closest('.field'); pf.hidden = st.cat === 'free'; if (st.cat === 'moving') w.querySelector('#lsurg').checked = true; const ah = w.querySelector('#lsach'); if (ah) { ah.textContent = st.cat === 'free' ? '' : (st.cat === 'fromhome' ? XL('fh_desc') + ' ' : '') + XL('sell_h'); ah.hidden = st.cat === 'free'; } const fh = st.cat === 'fromhome'; w.querySelector('#lst').placeholder = XL(fh ? 'title_ph_fh' : 'title_ph_a'); w.querySelector('#lsx').placeholder = XL(fh ? 'desc_ph_fh' : 'desc_ph_a'); }; if (acs) acs.onchange();
   const val = (id) => ((w.querySelector('#' + id) || {}).value || '').trim(); const int = (id) => { const n = parseInt(val(id).replace(/\D/g, ''), 10); return isNaN(n) ? null : n; };
   w.querySelector('#lsgo').onclick = async (ev) => { const er = w.querySelector('#lserr'); const fail = (k) => { er.hidden = true; fieldBad(w, w.querySelector({ err_photo: '#lsth', err_title: '#lst', err_desc: '#lsx', err_price: '#lsp' }[k] || '#lst'), XL(k)); };
     const title = val('lst'), desc = val('lsx'), unit = val('lsu'), pv = val('lsp').replace(',', '.'); const price = pv === '' ? null : +pv;
@@ -926,7 +936,7 @@ V.explore = (p) => {
     <label class="search" style="box-shadow:var(--shadow)">${ic('search')}<input id="q2" type="search" value="${esc(p.q || '')}" placeholder="${t('search_ph')}" enterkeyhint="search" aria-label="${t('search_ph')}"></label>
     ${res}
     <div class="sec"><h3>${t('all_sections')}</h3></div>
-    <div class="list">${SECTIONS.map(s => `<button class="row-card" data-act="go" data-v="${s.k}"><span class="thumb b-${s.c} c-${s.c}" style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px">${s.k === 'mg' && window.mgLogo ? mgLogo('sec') : ic(s.ic).replace('<svg', '<svg style="width:26px;height:26px"')}</span><span class="grow"><span class="ttl" style="display:block">${t('s_' + s.k)}</span><span class="sub" style="display:block">${t('s_' + s.k + '_d')}</span></span>${ic('chev', 'flip').replace('<svg', '<svg style="width:18px;height:18px;color:var(--ink-3)"')}</button>`).join('')}</div>
+    <div class="list">${SECTIONS.map(s => `<button class="row-card" data-act="go" data-v="${s.k}"><span class="thumb b-${s.c} c-${s.c}" style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px">${s.k === 'mg' && window.mgLogo ? mgLogo('sec') : ic(s.ic).replace('<svg', '<svg style="width:26px;height:26px"')}</span><span class="grow"><span class="ttl" style="display:block">${t('s_' + s.k)}</span><span class="sub" style="display:block">${t('s_' + s.k + '_d')}</span></span>${nbadge(secNew(s.k), 'in')}${ic('chev', 'flip').replace('<svg', '<svg style="width:18px;height:18px;color:var(--ink-3)"')}</button>`).join('')}</div>
   </div>` };
 };
 
