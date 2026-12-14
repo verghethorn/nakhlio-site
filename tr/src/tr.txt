@@ -1614,3 +1614,7 @@ c1335|Yüzünüz ve pasaportun fotoğraflı sayfası tamamen görünmeli
 c1336|Pasaportunuzla bir selfie çekin
 c1337|Bu iki fotoğrafı yalnızca kontrol eden yönetici görür. Karardan hemen sonra kalıcı olarak silinir — hiçbir yerde saklanmaz ve kimseye gösterilmez.
 c1338|1. Telefonunuzun kamerasını bu koda tutun.<br>2. Buradaki e-postayla Nakhlio’ya girin.<br>3. Açık pasaportunuzla bir selfie çekin, sonra pasaportun veya ikamenin fotoğraflı ve isimli sayfasını çekip “Kontrole gönder”e dokunun.<br>Telefondan gönderdikten sonra bu pencereyi kapatabilirsiniz.
+c1339|Çeviri şu anda kullanılamıyor — orijinal metin gösteriliyor
+c1340|İlanlar hakkında yazışmalar, kişiler ve Medine sakinlerinin mağazaları
+c1341|Genellikle bir gün içinde yanıt veririz
+c1342|Yüzünüzün net göründüğü tek bir fotoğraf.

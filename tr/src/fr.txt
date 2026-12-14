@@ -1614,3 +1614,7 @@ c1335|Votre visage et la page photo du passeport doivent être entièrement visi
 c1336|Prenez un selfie avec votre passeport
 c1337|Seul l’administrateur chargé de la vérification voit ces deux photos. Juste après la décision, elles sont supprimées définitivement — conservées nulle part et montrées à personne.
 c1338|1. Pointez l’appareil photo du téléphone vers ce code.<br>2. Connectez-vous à Nakhlio avec le même e-mail qu’ici.<br>3. Prenez un selfie en tenant votre passeport ouvert, puis photographiez la page du passeport ou de l’iqama avec votre photo et votre nom, et touchez « Envoyer pour vérification ».<br>Une fois envoyé depuis le téléphone, vous pouvez fermer cette fenêtre.
+c1339|Traduction indisponible pour le moment — texte original affiché
+c1340|Discussions sur les annonces, contacts et boutiques des habitants de Médine
+c1341|Nous répondons généralement sous un jour
+c1342|Une photo où l’on voit bien votre visage.

@@ -296,7 +296,7 @@ const distTxt = (h) => h.walk ? `${nf(h.walk)} ${t('min')} ${t('walk_to')}` : `$
 function houseCard(h) {
   return `<div class="lcard"><button data-act="go" data-v="house" data-id="${h.id}" style="display:block;width:100%;text-align:start">
     <div class="ph"><img src="${img(h.photos[0])}" alt="" loading="lazy"><span class="chip-on-photo">${ic('shield')}${t('verified').split('·')[0].trim()}</span><span class="rating">${ic('star')}${nf(h.rating, 1)}</span></div>
-    <div class="body"><div class="ttl">${esc(L(h.title))}</div>
+    <div class="body"><div class="ttl" dir="auto">${esc(L(h.title))}</div>
     <div class="meta"><span>${ic('pin')}${esc(loc(h.dist))}</span><span>${ic(h.walk ? 'walk' : 'car')}${distTxt(h)}</span><span>${ic('bed')}${nf(h.rooms)}</span></div>
     <div class="price num">${money(h.price)} <small>${termSuffix(h.term)}</small></div></div></button>${heart(h.id)}</div>`;
 }
@@ -304,7 +304,7 @@ function trCard(x) {
   const spec = x.kind === 'cars' ? `${ic('seat')}${nf(x.seats)}` : x.kind === 'scooters' ? `${ic('gear')}${nf(x.cc)} cc` : `${ic('battery')}${nf(x.range)} ${t('km')}`;
   return `<div class="lcard"><button data-act="go" data-v="vehicle" data-id="${x.id}" style="display:block;width:100%;text-align:start">
     <div class="ph"><img src="${img(x.photo)}" alt="" loading="lazy"><span class="chip-on-photo">${ic('shield')}${t('insurance_inc')}</span></div>
-    <div class="body"><div class="ttl">${esc(x.model)}</div>
+    <div class="body"><div class="ttl" dir="auto">${esc(x.model)}</div>
     <div class="meta"><span>${ic('calendar')}${nfy(x.year)}</span><span>${spec}</span><span>${ic('pin')}${t('delivery')}</span></div>
     <div class="price num">${money(x.price)} <small>${termSuffix(x.term, 1)}</small></div></div></button>${heart(x.id)}</div>`;
 }
@@ -601,7 +601,7 @@ function lstCard(x, tag) {
   const face = ph ? `<img src="${img(ph)}" alt="" loading="lazy">` : `<span class="lph b-date c-date">${ic(s === 'services' ? svcK(x.cat)[1] : s === 'ads' ? adK(x.cat)[1] : s === 'transport' ? 'car' : 'home').replace('<svg', '<svg style="width:44px;height:44px"')}</span>`;
   return `<div class="lcard"><button data-act="go" data-v="lst" data-id="${x.id}" style="display:block;width:100%;text-align:start">
     <div class="ph">${face}${tag ? secTag(x) : ''}${sellerVer(x) ? `<span class="chip-on-photo">${ic('shield')}${XL('v_owner')}</span>` : ''}${x.d && x.d.urgent ? `<span class="chip-on-photo urgent">${XL('urgent_tag')}</span>` : ''}${sampleTag(x)}${dealTag(x)}</div>
-    <div class="body"><div class="ttlrow"><div class="ttl">${esc(txt(x.title))}</div>${lstChip(x)}</div><div class="meta">${meta}</div>
+    <div class="body"><div class="ttlrow"><div class="ttl" dir="auto">${esc(txt(x.title))}</div>${lstChip(x)}</div><div class="meta">${meta}</div>
     <div class="prow"><div class="price num">${esc(lstPrice(x))} <small>${esc(unitTxt(x.unit))}</small></div>${x.at ? `<span class="lcd num" title="${esc(XL('posted_l'))}">${ic('clock')}${esc(postedTxt(x.at))}</span>` : ''}</div></div></button>${heart(x.id)}</div>`;
 }
 const lstList = (items, sec, deal) => (lstStats(items), lstLoading()) ? `<p class="note" style="text-align:center;padding:30px 0">${XL('loading')}</p>` : items.length ? `<div class="list">${items.map(x => lstCard(x)).join('')}</div>`
@@ -706,7 +706,7 @@ V.lst = (p) => {
     <span class="tag green">${s === 'services' ? esc(L(svcK(x.cat)[2])) : s === 'ads' ? esc(L(adK(x.cat)[2])) : s === 'transport' ? t('s_transport') : t('s_housing')}</span>${sb ? ` <span class="tag ${dealOf(x) === 'buy' ? 'gold' : 'green'}">${XL('tag_' + dealOf(x))}</span>` : ''}${x.mine ? ` <span class="tag gold">${XL('my_l')}</span>` : ''}${d.urgent ? ` <span class="tag rose">${XL('urgent_tag')}</span>` : ''}${d.sample ? ` <span class="tag gold">${XL('sample_tag')}</span>` : ''}
     <h2 class="d-title" style="margin-top:8px">${esc(otx(x, x.title))}</h2>${rl}${trNote(x)}
     <div class="d-sub"><span>${ic('pin')}${esc(loc(x.dist))}</span>${sellerVer(x) ? `<span style="color:var(--palm)">${ic('shield')}${XL('v_owner')}</span>` : ''}</div>
-    ${facts ? `<div class="facts">${facts.map(([i, v, l]) => `<div class="fact">${ic(i)}<b class="num" style="font-size:13.5px">${v}</b><small>${esc(l)}</small></div>`).join('')}</div>` : ''}
+    ${facts ? `<div class="facts" style="grid-template-columns:repeat(${facts.filter(f => f[1] !== '—').length},1fr)">${facts.filter(f => f[1] !== '—').map(([i, v, l]) => `<div class="fact">${ic(i)}<b class="num" style="font-size:13.5px">${v}</b><small>${esc(l)}</small></div>`).join('')}</div>` : ''}
     ${hl}${s === 'services' ? host : ''}${descBlock(x)}${incl}${s === 'services' ? '' : kv2}
     <div class="block"><h4>${t('location')}</h4>${mapBlock(x.dist, `<b>${esc(loc(x.dist))}</b><br>${t('location_note')}`)}</div>
     ${rvb}${s === 'services' ? '' : safe + host}
@@ -832,7 +832,7 @@ const emptyBlock = (txt, kind) => `<div class="empty">${emptyIllus(kind)}<b>${tx
 
 function gallery(photos, id) {
   return `<div class="gallery"><div class="track" id="gtrack">${photos.map(ph => `<img loading="lazy" decoding="async" src="${img(ph)}" alt="">`).join('')}</div>
-    <div class="dots" id="gdots">${photos.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>${photos.length > 1 ? `<button class="gnav prev" data-act="gnav" data-v="-1" aria-label="‹" hidden>${ic('back', 'flip')}</button><button class="gnav next" data-act="gnav" data-v="1" aria-label="›">${ic('chev', 'flip')}</button><span class="gcount num" id="gcount">1 / ${photos.length}</span>` : ''}
+    <div class="dots" id="gdots">${photos.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>${photos.length > 1 ? `<button class="gnav prev" data-act="gnav" data-v="-1" aria-label="‹" hidden>${ic('back', 'flip')}</button><button class="gnav next" data-act="gnav" data-v="1" aria-label="›">${ic('chev', 'flip')}</button><span class="gcount num" id="gcount" dir="ltr">1 / ${photos.length}</span>` : ''}
     <div class="float"><button class="ibtn" data-act="back" aria-label="${t('back')}">${ic('back', 'flip')}</button><span class="fr">${homeBtn()}${id ? `<button class="ibtn ${isSaved(id) ? 'c-rose' : ''}" data-act="save" data-v="${id}" aria-label="♡">${ic('heart')}</button>` : ''}</span></div></div>`;
 }
 V.house = (p) => {
@@ -948,7 +948,8 @@ const initial = (n) => esc((String(who(n)).replace(/^Ustaz /, '')[0]) || '?');
 const txt = (x) => (typeof x === 'string' ? x : L(x));
 const ORIG = {};
 const langName = (c) => { try { return new Intl.DisplayNames([locale()], { type: 'language' }).of(c) || c; } catch (e) { return c; } };
-const trNote = (x) => { const o = x.title; if (!o || !o.__live || !o.lang || o.lang === lang || !window.LIVE) return ''; const on = !!ORIG[x.id];
+const trNote = (x) => { const o = x.title; if (!o || !o.__live || !o.lang || o.lang === lang || !window.LIVE) return ''; const on = !!ORIG[x.id]; const st = trState(o);
+  if (st === 'wait') return ''; if (st === 'fail') return `<div class="trnote">${ic('translate')}<span>${FXL('tr_fail')}</span></div>`;
   return `<div class="trnote">${ic('translate')}<span>${on ? FXL('tr_orig_on') : FXL('tr_from') + ' ' + esc(langName(o.lang))}</span><button class="link" data-act="trorig" data-v="${x.id}">${on ? FXL('tr_show_tr') : FXL('tr_show_orig')}</button></div>`; };
 const otx = (x, o) => (ORIG[x.id] && o && o.__live ? o.t : txt(o));
 const catLabel = (k, map) => (map[k] ? L(map[k]) : (k || ''));
@@ -1472,7 +1473,7 @@ function profileForm(d, forEdit) {
     ${forEdit ? '' : `<div class="field"><label>${t('gender_l')} *</label><div class="seg gsel"><button type="button" class="${d.gender === 'm' ? 'on' : ''}" data-g="m">${t('male')}</button><button type="button" class="${d.gender === 'f' ? 'on' : ''}" data-g="f">${t('female')}</button></div><small class="hint">${t('gender_note')}</small>${fieldErr('gender')}</div>`}
     <div class="field"><label>${t('photos_l')} <span class="opt-l">${t('optional')}</span></label>
       <div class="pgrid">${[0].map(i => photos[i] ? `<div class="pslot" style="background-image:${cu(photos[i])}">${i === 0 ? `<span class="pmain">${t('main_photo')}</span>` : ''}<button type="button" class="prm" data-rm="${i}" aria-label="${t('remove')}">${ic('x')}</button></div>` : `<label class="pslot empty">${ic('camera')}<span>${t('add')}</span><input type="file" accept="image/*" data-pi="${i}" hidden></label>`).join('')}</div>
-      <small class="hint">${t('photos_hint')}</small>${phHint()}</div>
+      <small class="hint">${FXL('ph_hint2')}</small>${phHint()}</div>
     <div class="field"><label for="rjob">${t('job_l')} <span class="opt-l">${t('optional')}</span></label><input id="rjob" value="${esc(d.job || '')}" placeholder="${t('job_ph')}"></div>
     <div class="field"><label for="rabout">${t('about_l')} <span class="opt-l">${t('optional')}</span></label><textarea id="rabout" rows="3" placeholder="${t('about_ph')}">${esc(d.about || '')}</textarea></div>
     <div class="field"><label for="rdist">${t('district_l')} <span class="opt-l">${t('optional')}</span></label><select id="rdist"><option value="">—</option>${distKeys().map(k => `<option value="${k}" ${d.dist === k ? 'selected' : ''}>${esc(loc(k))}</option>`).join('')}</select></div>`;
@@ -1836,8 +1837,12 @@ function gateRegLive() {
   }));
 }
 
+/* v121: a failed translation is marked (c[k+'!'] = time) so the note says «translation unavailable», not «translated»; retried after a minute; repaints are batched */
+const trPaint = () => { clearTimeout(trPaint.t); trPaint.t = setTimeout(() => { if (!document.querySelector('.sheet-wrap') && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) render(); }, 250); };
 function liveTx(o) { const c = liveTx.c || (liveTx.c = {}); if (!o.lang || o.lang === lang || !window.LIVE) return o.t; const k = o.lang + '|' + lang + '|' + o.t; if (c[k]) return c[k];
-  if (!c[k + '#']) { c[k + '#'] = 1; window.LIVE.translate(o.t, o.lang, lang).then(r => { if (r) { c[k] = r; if (!document.querySelector('.sheet-wrap') && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) render(); } }); } return o.t; }
+  if (c[k + '!'] && Date.now() - c[k + '!'] > 60000) { delete c[k + '!']; delete c[k + '#']; }
+  if (!c[k + '#']) { c[k + '#'] = 1; window.LIVE.translate(o.t, o.lang, lang, true).then(r => { if (r) c[k] = r; else c[k + '!'] = Date.now(); trPaint(); }); } return o.t; }
+const trState = (o) => { const c = liveTx.c || {}; const k = o.lang + '|' + lang + '|' + o.t; return c[k] ? 'ok' : c[k + '!'] ? 'fail' : 'wait'; };
 const lt = (body, lg) => ({ __live: 1, t: body || '', lang: lg || '' });
 const ym = (d) => (d || '').slice(0, 7);
 const meU = () => LV && LV.user && LV.user.id;
@@ -2087,8 +2092,8 @@ V.chat = (p) => {
     return m.from === 'me' ? `<div class="bubble me">${esc(m.text)}</div>` : `<div class="bubble op">${esc(shown)}${m.tr ? `<button class="tr" data-act="orig" data-v="${i}">${small('translate')}${m.showOrig ? t('show_translation') : t('auto_tr') + ' · ' + t('show_original')}</button>` : ''}<small>${esc(m.who && LV && m.who !== c.user1 && id.startsWith('A:') ? pname(m.who) : who_)}${id.startsWith('D:') && m.mid ? ` · <button class="tr" style="display:inline" data-act="lrepm" data-v="${m.mid}">${t('report')}</button>` : ''}</small></div>`; };
   const bubbles = c.live ? c.msgs.map(liveB).join('') : c.msgs.map((m, i) => m.from === 'me' ? `<div class="bubble me">${esc(m.text)}${m.num ? `<small>${small('phone')} ${t('number_shared')}</small>` : ''}</div>`
     : `<div class="bubble op">${esc(m.showOrig ? m.text.ar : L(m.text))}${dmChat ? `<span class="tr">${small('translate')}${t('auto_tr')}</span>` : lang !== 'ar' ? `<button class="tr" data-act="orig" data-v="${i}">${small('translate')}${m.showOrig ? t('show_translation') : t('translated') + ' · ' + t('show_original')}</button>` : ''}<small>${esc(dmChat ? li.person : t('operator'))}</small></div>`).join('');
-  const head = li.uid ? `<button class="pbtn" data-act="${id.startsWith('D:') ? 'mgp' : 'noop'}" data-v="${li.uid}">${liveAv(li.uid, 'lg')}</button><h1 style="font-size:16px">${esc(li.person)}<small style="display:block;font-size:12px;color:var(--ink-3);font-weight:600">${id.startsWith('A:') ? esc(t('operator_panel')) : id.startsWith('O:') ? esc(FXL('read_only')) : 'Magaam'}</small></h1>` : dmChat ? `${pBtn(li.person, avatar(li.person, 'lg'))}<h1 style="font-size:16px">${pBtn(li.person, esc(li.person))}<small style="display:block;font-size:12px;color:var(--palm);font-weight:700">● ${t('online')}</small></h1>`
-    : `<span style="width:40px;height:40px;flex:none">${logo()}</span><h1 style="font-size:16px">${t('operator')}<small style="display:block;font-size:12px;color:var(--palm);font-weight:700">● ${t('online')}</small></h1>`;
+  const head = li.uid ? `<button class="pbtn" data-act="${id.startsWith('D:') ? 'mgp' : 'noop'}" data-v="${li.uid}" aria-label="${esc(t('profile') + ': ' + li.person)}">${liveAv(li.uid, 'lg')}</button><h1 style="font-size:16px">${esc(li.person)}<small style="display:block;font-size:12px;color:var(--ink-3);font-weight:600">${id.startsWith('A:') ? esc(t('operator_panel')) : id.startsWith('O:') ? esc(FXL('read_only')) : 'Magaam'}</small></h1>` : dmChat ? `${pBtn(li.person, avatar(li.person, 'lg'))}<h1 style="font-size:16px">${pBtn(li.person, esc(li.person))}<small style="display:block;font-size:12px;color:var(--palm);font-weight:700">● ${t('online')}</small></h1>`
+    : `<span style="width:40px;height:40px;flex:none">${logo()}</span><h1 style="font-size:16px">${t('operator')}<small style="display:block;font-size:12px;color:var(--ink-2);font-weight:600">${FXL('sup_reply')}</small></h1>`;
   return { composer: id.startsWith('O:') ? null : 'chat', html: `<div class="topbar"><button class="ibtn" data-act="back" aria-label="${t('back')}">${ic('back', 'flip')}</button>${head}${homeBtn()}</div>
   <div class="wrap chat-wrap">
     ${id === 'support' ? `<div class="banner" style="font-size:13px">${ic('headset')}<div><b>${XL('support_t')}</b><br>${XL('support_d')}</div></div>` : dmChat ? '' : `<button class="listing-pin" data-act="openlisting" data-v="${id}">${li.svc ? svcThumb(li.svc, 'width:48px;height:48px;border-radius:10px') : `<img loading="lazy" decoding="async" src="${img(li.photo)}" alt="">`}<span style="text-align:start;min-width:0"><b>${esc(li.title)}</b><small class="num">${esc(li.price)}${li.price ? ' · ' : ''}${id}</small></span></button>`}
@@ -2251,7 +2256,7 @@ function sheet(html) {
   host.appendChild(w); return w;
 }
 function rulesSheet() {
-  const w = sheet(`<h3>${t('rules_title')}</h3><p style="line-height:1.6;margin:8px 0 10px">${t('rules_text')}</p>${LV ? `<p class="note" style="line-height:1.5;margin:0 0 16px">${FXL('mod_note')}</p>` : ''}<button class="btn green full" data-close>${t('understood')}</button>`);
+  const w = sheet(`<h3>${t('rules_title')}</h3><p style="line-height:1.6;margin:8px 0 10px">${t('rules_text')}</p><button class="btn green full" data-close>${t('understood')}</button>`);
   w.querySelector('[data-close]').addEventListener('click', () => { S.rulesOk = true; save(); });
 }
 
@@ -2383,6 +2388,10 @@ root.addEventListener('click', (e) => {
 root.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.target.id === 'q' || e.target.id === 'q2')) { const q = e.target.value; if (e.target.id === 'q') go('explore', { q }); else { cur().q = q; render(); } }
 });
+/* v121: the catalog search updates while typing (it kept the focus and cursor already), not only on Enter */
+let liveQT = 0;
+root.addEventListener('input', (e) => { if (e.target.id !== 'q2' || e.isComposing) return; clearTimeout(liveQT); const el = e.target;
+  liveQT = setTimeout(() => { if (cur().v !== 'explore' || !document.body.contains(el)) return; const v = el.value; if (v.trim().length === 1 || v === (cur().q || '')) return; cur().q = v; render(); }, 450); });
 
 function focusBox(k) { setTimeout(() => { const ta = root.querySelector(`textarea[data-ck="${k}"]`); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 40); }
 function openSupport() {
@@ -2394,7 +2403,7 @@ function openDM(name) {
   if (!name || name === '@me') return;
   if (LV) { const pr0 = LV.byName(name); if (!pr0) return toast(FXL('send_fail'));
     const it0 = cur().v === 'item' ? findItem(cur().id) : cur().v === 'lst' ? lstFind(cur().id) : null;
-    const ref0 = it0 ? { k: cur().v, id: cur().id, t: txt(it0.title), p: cur().v === 'lst' ? lstPrice(it0) : txt(it0.price || ''), ph: ((p0) => p0 ? new URL(img(p0), location.href).href : '')((it0.photos && it0.photos[0]) || it0.photo) } : null;
+    const ref0 = it0 ? { k: cur().v, id: cur().id, t: txt(it0.title), p: cur().v === 'lst' ? lstPrice(it0) : txt(it0.price || ''), pv: cur().v === 'lst' ? { section: it0.section, cat: it0.cat, unit: it0.unit, price: it0.price, term: it0.term, d: { neg: !!(it0.d && it0.d.neg) } } : undefined, ph: ((p0) => p0 ? new URL(img(p0), location.href).href : '')((it0.photos && it0.photos[0]) || it0.photo) } : null;
     return window.MGACT('mgwrite', pr0.id, { dataset: { draft: it0 ? XL('about_listing').replace('{t}', txt(it0.title)) : '', ref: ref0 ? JSON.stringify(ref0) : '' } }); }
   const id = 'U:' + name;
   if (!S.chats[id]) S.chats[id] = { msgs: [], person: name };
@@ -2523,6 +2532,7 @@ function render(scrollTop) {
   const admFlag = admOn ? `<button class="admflag" data-act="admmode">${small('shield')}<b>${FXL('adm_badge')}</b><span>· ${FXL('adm_exit')}</span></button>` : '';
   root.innerHTML = `${admFlag}<div class="app">${dnav}<div class="scroller"><div class="view ${r.tabs ? '' : 'no-tabs'}${still ? ' still' : ''}">${html}</div></div>${dsk ? '' : tabsHtml}${cta}${comp}</div>`;
   const sc = document.querySelector('.scroller');
+  root.querySelectorAll('button:not([aria-label])').forEach(b => { if (!b.textContent.trim() && b.querySelector('.av,.mgav')) b.setAttribute('aria-label', t('profile')); }); /* v121: avatar-only buttons get a label for screen readers */
   window.scrollTo(0, keep);
   document.documentElement.classList.toggle('gtop', c.v === 'home' && !dsk && !window.MG_APP);
   if (keepF) { const el = document.getElementById(keepF.id); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(keepF.s, keepF.e); } catch (x) {} } }
@@ -2596,7 +2606,7 @@ if (LV) {
 }
 if (LV) { const t0 = LV.mgTyping; LV.asAdmin = () => isAdmin(); LV.sysLabel = () => FXL('nk_admin'); LV.delLabel = () => FXL('acc_deleted');
   if (t0) LV.mgTyping = function () { const h = t0.apply(this, arguments); if (h && h.send) { const s0 = h.send; h.send = function () { if (isAdmin()) return; return s0.apply(this, arguments); }; } return h; }; }
-window.NK = { phHint, cu, lt, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
+window.NK = { phHint, cu, lt, lstPrice, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
   get S() { return S; }, get lang() { return lang; }, get stack() { return stack; } };
 boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !DEMO) {
