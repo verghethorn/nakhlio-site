@@ -941,7 +941,7 @@ V.explore = (p) => {
 };
 
 /* ---------- community helpers ---------- */
-const loc = (k) => (DIST[k] ? L(DIST[k]) : (k || ''));
+const loc = (k) => (DIST[k] ? (lang === 'ur' || lang === 'fa' ? DIST[k].ar : L(DIST[k])) : (k || '')); // v119: Urdu and Persian read the Arabic names of Medina's districts
 const isUid = (n) => typeof n === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(n);
 const who = (n) => (n === '@me' ? t('you') : n === '@nk' ? FXL('nk_admin') : isUid(n) ? pname(n) : n);
 const initial = (n) => esc((String(who(n)).replace(/^Ustaz /, '')[0]) || '?');
@@ -1499,6 +1499,8 @@ const LV = window.LIVE || null;
 const meFrom = (pr) => ({ id: pr.id, live: true, name: pr.name, gender: pr.gender, about: pr.about || '', job: pr.job || '', dist: pr.dist || '', photos: pr.photo_url ? [pr.photo_url] : [], langs: pr.ui_lang ? langName(pr.ui_lang) : '', since: (pr.created_at || '').slice(0, 4), email: LV ? LV.email() : '', phone: (S.me && S.me.phone) || '', admin: !!pr.is_admin, owner: !!pr.is_owner, verified: !!pr.verified, banned: !!pr.banned, faceid: S.me && S.me.faceid });
 const DATA = {};
 function want(key, fn) { const d = DATA[key]; if (d && d.v !== undefined && Date.now() - d.t < 20000) return d.v; if (!d || !d.p) { DATA[key] = Object.assign(d || {}, { p: fn().then(v => { DATA[key] = { v, t: Date.now() }; render(); }).catch(e => { DATA[key] = { v: d ? d.v : null, t: Date.now() }; console.warn(e); }) }); } return d ? d.v : undefined; }
+const vfPend = () => { const m = want('vf:mine:' + LV.user.id, () => LV.verifyMine()); return !!(m && m.status === 'pending'); }; // v119: «passport under review» in the own profile
+const VF_BUSY = new Set(); // v119: passport requests being decided right now (hidden from the queue)
 const dropData = (prefix) => Object.keys(DATA).forEach(k => { if (!prefix || k.startsWith(prefix)) delete DATA[k]; });
 const liveMsg = (m) => ({ from: m.sender === (LV && LV.user && LV.user.id) || (LV && m.sender === LV.SYS && isAdmin()) ? 'me' : 'op', text: m.body, lang: m.lang || '', mid: m.id, who: m.sender });
 const pname = (uid) => ((LV && LV.cached(uid)) || {}).name || '…';
@@ -1624,7 +1626,7 @@ async function verifySheet(mg, purpose, geoOk, fromQr) {
   w.querySelector('#vfgo').onclick = async (ev) => { const er = w.querySelector('#vferr'); const show = (k) => { er.hidden = false; er.textContent = FXL(k); };
     if (!photo) { w.querySelector('.vfstep').classList.add('bad'); return show('vf_need_photo'); } if (!doc) { w.querySelector('#vfdocrow').classList.add('bad'); return show('vf_need_doc'); }
     const b = ev.currentTarget; b.disabled = true; b.textContent = '…';
-    try { const blob = await (await fetch(doc)).blob(); await LV.verifySubmit(blob, mg ? 'magaam' : 'nakhlio', purpose || null); w.remove(); sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p style="line-height:1.55">${FXL('vf_sent')}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
+    try { const blob = await (await fetch(doc)).blob(); await LV.verifySubmit(blob, mg ? 'magaam' : 'nakhlio', purpose || null); dropData('vf:'); w.remove(); sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p style="line-height:1.55">${FXL('vf_sent')}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
     catch (e) { console.warn(e); b.disabled = false; b.textContent = FXL('vf_send'); if (/not_medina/.test(String(e && (e.message || e)))) { w.remove(); geoSorry(); return; } show('send_fail'); } };
 }
 /* posting needs the person to be in Medina: the server checks the IP address, and the phone's location when a Saudi IP points elsewhere */
@@ -1957,7 +1959,7 @@ function profileHtml(n) {
   return `<div class="phead"><div class="pcover">${skyline()}</div>
     <div class="pmain-row">${photos[0] ? `<span class="av xl" style="background:${cu(photos[0])} center/cover"></span>` : `<span class="av xl ill">${avatarSvg(me ? (S.me ? S.me.name + '@' : 'guest') : n)}</span>`}
       <div class="pid"><h2>${esc(p.display)}${me ? (LV && (LV.profile || {}).verified ? `<span class="vmk" title="${t('v_nakhlio')}">${small('check')}</span>` : '') : vmark(n)}</h2>${p.job ? `<div class="pjob">${esc(txt(p.job))}</div>` : ''}</div></div>
-    <div class="badges">${badges}</div>${me && LV && LV.user && !(LV.profile || {}).verified ? `<button class="vfbtn" data-act="vfopen">${small('check')}<span><b>${FXL('vf_t')}</b><small>${FXL('vf_short')}</small></span>${ic('chev', 'flip chev')}</button>` : ''}
+    <div class="badges">${badges}</div>${me && LV && LV.user && !(LV.profile || {}).verified ? (vfPend() ? `<button class="vfbtn pend" data-act="vfopen">${small('clock')}<span><b>${FXL('vf_pend_t')}</b><small>${FXL('vf_pend_d')}</small></span>${ic('chev', 'flip chev')}</button>` : `<button class="vfbtn" data-act="vfopen">${small('check')}<span><b>${FXL('vf_t')}</b><small>${FXL('vf_short')}</small></span>${ic('chev', 'flip chev')}</button>`) : ''}
     <div class="pstats"><div><b class="num">${p.rating ? '★ ' + nf(p.rating, 1) : '—'}</b><small>${t('reviews_l')} · <span class="num">${nf(reviews.length)}</span></small></div><div><b class="num">${nf(items.length)}</b><small>${t('listings_l')}</small></div><div><b class="num">${esc(p.since || '2026')}</b><small>${t('since_l')}</small></div></div>
     <div class="pmeta">${p.dist ? `<span>${small('pin')}${esc(loc(p.dist))}</span>` : ''}${p.langs ? `<span>${small('globe')}${esc(p.langs)}</span>` : ''}</div>
     ${p.about ? `<p class="pabout">${esc(txt(p.about))}</p>` : ''}
@@ -2189,8 +2191,8 @@ const operatorView = (p) => {
       const chips = `<div class="chips" style="margin-top:0">${['all', 'mg', 'new7', 'verified', 'admins', 'banned'].map(x => `<button class="chip ${x === f ? 'on' : ''}" data-act="ufilt" data-v="${x}">${x === 'all' ? 'Nakhlio' : x === 'mg' ? 'Magaam' : x === 'new7' ? FXL('st_new7') : x === 'admins' ? FXL('st_admins') : x === 'banned' ? FXL('st_banned') : FXL('st_verified')}</button>`).join('')}</div>`;
       const search = `<div class="crow" style="margin:6px 0 10px"><input id="usq" type="search" value="${esc(q)}" placeholder="${FXL('user_search')}" aria-label="${FXL('user_search')}" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card)" data-enter-next><button class="btn sm primary" data-act="usearch">${FXL('find')}</button></div>`;
       body = search + chips + (res === undefined ? `<p class="note">…</p>` : !res ? `<p class="note">${FXL('send_fail')}</p>` : `<p class="note" style="margin:8px 0">${FXL('found')}: <b class="num">${nf(res.count)}</b>${res.count > res.rows.length ? ` · ${FXL('shown')} <span class="num">${nf(res.rows.length)}</span>` : ''}</p><div class="list one">${res.rows.map(uRow).join('')}</div>${res.count > res.rows.length ? `<button class="btn soft full" style="margin-top:12px" data-act="umore">${FXL('more')}</button>` : ''}`); }
-    else if (k === 'verify') { const vr = want('adm:vf', () => LV.verifyList());
-      body = vr === undefined ? `<p class="note">…</p>` : !vr || !vr.length ? `<p class="note">${FXL('vf_none')}</p>` : `<div class="list one">${vr.map(r => { const pr = LV.cached(r.user_id) || {}; const docU = want('adm:vfd:' + r.id, () => LV.verifyDoc(r.doc_path));
+    else if (k === 'verify') { const vr0 = want('adm:vf', () => LV.verifyList()); const vr = vr0 && vr0.filter(r => !VF_BUSY.has(r.id)); const vtot = st && st.verify;
+      body = vr === undefined ? `<p class="note">…</p>` : !vr || !vr.length ? `<p class="note">${FXL('vf_none')}</p>` : (vtot > vr.length ? `<p class="note" style="margin:0 0 10px">${FXL('vf_more').replace('{n}', nf(vr.length)).replace('{t}', nf(vtot))}</p>` : '') + `<div class="list one">${vr.map(r => { const pr = LV.cached(r.user_id) || {}; const docU = want('adm:vfd:' + r.id, () => LV.verifyDoc(r.doc_path));
         return `<div class="card"><div style="display:flex;gap:10px;align-items:center"><button class="pbtn" data-act="admuser" data-v="${r.user_id}">${liveAv(r.user_id, 'lg')}</button><div style="flex:1;min-width:0"><b>${esc(pr.name || '…')}${pr.mg_name && pr.mg_name !== pr.name ? ` · ${esc(pr.mg_name)}` : ''}</b><div class="sub">${r.app === 'magaam' ? 'Magaam' : 'Nakhlio'} · ${new Date(r.created_at).toLocaleString(locale())}</div>${r.purpose ? `<div class="tag gold" style="margin-top:4px">${esc(XL('wants'))}: ${esc(r.purpose === 'services' ? XL('svc_title') : r.purpose === 'ads' ? t('s_ads') : t('s_' + r.purpose))}</div>` : ''}</div></div>
           <div class="vfcmp"><figure><span style="background-image:${cu(pr.photo_url || pr.mg_avatar || '')}"></span><figcaption>${FXL('vf_s1')}</figcaption></figure>${pr.mg_avatar && pr.mg_avatar !== pr.photo_url ? `<figure><span style="background-image:${cu(pr.mg_avatar)}"></span><figcaption>Magaam</figcaption></figure>` : ''}<div class="banner" style="font-size:12.5px;margin:8px 0">${ic('info')}<div>${FXL('vf_age_chk')}${r.byear ? ` · ${FXL('byear_l')}: <b class="num">${r.byear}</b>` : ` · <b>${FXL('vf_age_none')}</b>`}</div></div><figure class="doc">${docU ? `<a href="${esc(docU)}" target="_blank" rel="noopener"><span style="background-image:${cu(docU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_s2')}</figcaption></figure></div>
           <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm green" data-act="vfyes" data-v="${r.id}">${small('check')}${FXL('vf_approve')}</button><button class="btn sm soft" data-act="vfno" data-v="${r.id}">${FXL('vf_reject')}</button></div></div>`; }).join('')}</div>`; }
@@ -2267,7 +2269,13 @@ root.addEventListener('click', (e) => {
     case 'vfopen': verifySheet(v === 'mg'); break;
     case 'vfyes': case 'vfno': { const reqs = (DATA['adm:vf'] || {}).v || []; const rq = reqs.find(x => String(x.id) === v); if (!rq) break; const yes = a === 'vfyes';
       const note = yes ? '' : prompt(FXL('vf_reason')); if (!yes && note === null) break;
-      LV.verifyDecide(rq, yes, note || '').then(() => LV.warn(rq.user_id, yes ? FXL('vf_ok_msg') : FXL('vf_no_msg') + (note ? ' ' + note : ''), lang)).then(() => { toast(t('saved_ok')); dropData('adm:'); render(); }).catch(e => { console.warn(e); toast(/under_18/.test(String(e && (e.message || e))) ? FXL('vf_age_chk') : FXL('send_fail')); }); break; }
+      // v119: the card goes at once and the next one is ready; the decision and the message run in the background (was: a full reload, 3–8 s per person)
+      const stt = (DATA['adm:stats'] || {}).v; VF_BUSY.add(rq.id); if (stt && stt.verify) stt.verify--; render();
+      LV.verifyDecide(rq, yes, note || '').then(() => {
+        const box = DATA['adm:vf']; if (box && box.v) box.v = box.v.filter(x => x.id !== rq.id); VF_BUSY.delete(rq.id);
+        if (box && box.v && !box.v.length) { dropData('adm:vf'); dropData('adm:stats'); render(); }
+        return LV.warn(rq.user_id, yes ? FXL('vf_ok_msg') : FXL('vf_no_msg') + (note ? ' ' + note : ''), lang).then(() => toast(FXL(yes ? 'vf_done_ok' : 'vf_done_no')), e => { console.warn(e); toast(FXL('vf_msg_fail')); }); })
+        .catch(e => { console.warn(e); VF_BUSY.delete(rq.id); if (stt) stt.verify = (stt.verify || 0) + 1; render(); toast(/under_18/.test(String(e && (e.message || e))) ? FXL('vf_age_chk') : FXL('send_fail')); }); break; }
     case 'admmgw': LV.mgChatById(v).then(c => { if (!c) return toast(FXL('send_fail')); return LV.prof([c.user1, c.user2]).then(() => go('mgchat', { id: c.id, u: c.user1, w: c.user2 })); }).catch(() => toast(FXL('send_fail'))); break;
     case 'ldelmsg': if (confirm(FXL('act_delete') + '?')) LV.deleteMessage(v).then(() => { toast(FXL('act_delete') + ' ✓'); }).catch(() => toast(FXL('send_fail'))); break;
     case 'admdone': LV.closeReport(v).then(() => { dropData('reports'); dropData('adm:stats'); render(); }); break;

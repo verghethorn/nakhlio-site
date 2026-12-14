@@ -252,8 +252,12 @@ L.explore = async (n) => { const rows = ok(await sb.from('mg_posts').select(POST
 /* verification ("blue check") requests */
 L.geoCheck = async (pos) => { const r = await sb.functions.invoke('geo-check', { body: pos || {} }); if (r.error) throw r.error; return r.data; };
 L.verifyMine = async () => { const r = await sb.from('verify_requests').select('*').eq('user_id', L.user.id).order('created_at', { ascending: false }).limit(1); return (r.data || [])[0] || null; };
-L.verifySubmit = async (blob, app, purpose) => { const path = `${L.user.id}/doc-${Date.now()}.jpg`; ok(await sb.storage.from('verify').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
-  return ok(await sb.from('verify_requests').insert({ user_id: L.user.id, doc_path: path, app: app || 'nakhlio', purpose: purpose || null }).select().single()); };
+L.verifySubmit = async (blob, app, purpose) => {
+  // v119: no upload while a request is still waiting; a refused insert removes its photo (no orphan passports in storage)
+  const last = await L.verifyMine(); if (last && last.status === 'pending') return last;
+  const path = `${L.user.id}/doc-${Date.now()}.jpg`; ok(await sb.storage.from('verify').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
+  const r = await sb.from('verify_requests').insert({ user_id: L.user.id, doc_path: path, app: app || 'nakhlio', purpose: purpose || null }).select().single();
+  if (r.error) await sb.storage.from('verify').remove([path]).catch(() => {}); return ok(r); };
 L.verifyList = async () => { const rows = ok(await sb.from('verify_requests').select('*').eq('status', 'pending').order('created_at').limit(50)); await L.prof(rows.map(r => r.user_id));
   const bp = rows.length ? ((await sb.from('profile_private').select('id,birth_year').in('id', rows.map(r => r.user_id))).data || []) : []; rows.forEach(r => { const b = bp.find(x => x.id === r.user_id); r.byear = b ? b.birth_year : null; }); return rows; };
 L.verifyDoc = async (path) => { const r = await sb.storage.from('verify').createSignedUrl(path, 600); return r.data ? r.data.signedUrl : null; };

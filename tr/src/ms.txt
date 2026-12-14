@@ -1595,3 +1595,10 @@ c1316|Jualan sahaja: tambah gambar, penerangan dan harga. Pembeli menghubungi an
 c1317|Tanpa semakan pasport anda boleh memberi barang secara percuma. Untuk menjual, anda perlu disahkan.
 c1318|Contoh: Madu gunung dari kampung, 1 kg
 c1319|Apa dan dari mana, berat atau saiz, tarikh luput, tempat ambil
+c1320|Memaparkan {n} daripada {t}. Selebihnya akan muncul selepas yang ini selesai.
+c1321|Tanda semak diberikan, orang itu telah dimaklumkan
+c1322|Ditolak, sebabnya telah dihantar kepada orang itu
+c1323|Keputusan disimpan, tetapi mesej tidak sampai. Tulis kepada orang itu melalui Sokongan.
+c1324|Pasport sedang disemak
+c1325|Biasanya 24–48 jam. Jawapan akan sampai ke Sokongan.
+c1326|Kawasan Pusat

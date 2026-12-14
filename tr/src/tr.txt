@@ -1595,3 +1595,10 @@ c1316|Sadece satış: fotoğraf, açıklama ve fiyat ekleyin. Alıcılar size so
 c1317|Pasaport doğrulaması olmadan eşyaları ücretsiz verebilirsiniz. Satış yapmak için doğrulanmanız gerekir.
 c1318|Örneğin: Memleketten dağ balı, 1 kg
 c1319|Ne olduğu ve nereden geldiği, ağırlık veya boyut, son kullanma tarihi, nereden alınabileceği
+c1320|{t} talepten {n} tanesi gösteriliyor. Diğerleri siz bunları bitirdikçe görünecek.
+c1321|Onay işareti verildi, kişiye bildirildi
+c1322|Reddedildi, gerekçe kişiye gönderildi
+c1323|Karar kaydedildi ama mesaj iletilemedi. Kişiye Destek’ten yazın.
+c1324|Pasaport inceleniyor
+c1325|Genellikle 24–48 saat. Yanıt Destek’e gelecek.
+c1326|Merkez Bölge
