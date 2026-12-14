@@ -1618,3 +1618,5 @@ c1339|Traduction indisponible pour le moment — texte original affiché
 c1340|Discussions sur les annonces, contacts et boutiques des habitants de Médine
 c1341|Nous répondons généralement sous un jour
 c1342|Une photo où l’on voit bien votre visage.
+c1343|Modifier
+c1344|Modifier l’annonce

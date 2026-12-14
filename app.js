@@ -41,6 +41,7 @@ const img = (name) => (name && /^(https?:|data:|blob:)/.test(name) ? name : 'img
 
 /* ---------- icons ---------- */
 const P = {
+  pen: 'M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3zM13.5 7.5l3 3',
   scissors: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12', truck: 'M14 17V5H2v12h3M14 8h4l4 4v5h-3M14 17h-4M7.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', laptop: 'M5 5h14a1 1 0 0 1 1 1v10H4V6a1 1 0 0 1 1-1zM2 19h20', spark: 'M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z', dumbbell: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', heart: 'M12 20s-7-4.4-9.2-8.6C1.4 8.6 3 5 6.6 5c2 0 3.4 1.2 5.4 3.3C14 6.2 15.4 5 17.4 5 21 5 22.6 8.6 21.2 11.4 19 15.6 12 20 12 20z',
@@ -710,7 +711,7 @@ V.lst = (p) => {
     ${hl}${s === 'services' ? host : ''}${descBlock(x)}${incl}${s === 'services' ? '' : kv2}
     <div class="block"><h4>${t('location')}</h4>${mapBlock(x.dist, `<b>${esc(loc(x.dist))}</b><br>${t('location_note')}`)}</div>
     ${rvb}${s === 'services' ? '' : safe + host}
-    ${x.mine || isAdmin() ? `<button class="btn soft full" style="margin-top:14px;color:var(--rose)" data-act="lstdel" data-v="${x.id}">${small('x')}${FXL('act_delete')}</button>` : ''}
+    ${x.mine ? `<button class="btn primary full" style="margin-top:14px" data-act="lstedit" data-v="${x.id}">${small('pen')}${FXL('edit_b')}</button>` : ''}${x.mine || isAdmin() ? `<button class="btn soft full" style="margin-top:10px;color:var(--rose)" data-act="lstdel" data-v="${x.id}">${small('x')}${FXL('act_delete')}</button>` : ''}
     ${!x.mine ? `<button class="btn soft full" style="margin-top:10px" data-act="lrep" data-v="item:${x.id}">${small('flag')}${t('report')}</button>` : ''}
     <p class="note" style="margin-top:18px">${t('listing_no')} <b class="num">${x.id.slice(0, 8).toUpperCase()}</b></p>
   </div>${side}</div></div>` };
@@ -728,30 +729,31 @@ async function needVerified(then, purpose) {
   const w = sheet(`<h3>${small('shield')} ${XL('vf2_t')}</h3><p style="line-height:1.55;margin:0 0 12px">${XL('vf2_why')}</p><ul class="vf2">${['vf2_1', 'vf2_2', 'vf2_3'].map((k, n) => `<li><i>${ic(['pin', 'globe', 'idcard'][n])}</i><span>${XL(k)}</span></li>`).join('')}</ul><p class="note" style="margin:0 0 14px">${XL('vf2_free')}</p><button class="btn green full" id="nvgo">${small('check')}${XL('need_vf_go')}</button><button class="btn soft full" style="margin-top:8px" data-close>${t('later')}</button>`);
   w.querySelector('#nvgo').onclick = () => { w.remove(); verifySheet(false, purpose); };
 }
-function lstSheet(sec, pre) {
+function lstSheet(sec, pre, ed) { /* v122: ed = own listing to edit (same form, filled in) */
   const pr = LV.profile || {}; const freeOnly = sec === 'ads' && !vfOk(); if (freeOnly && !VF_FREE_ADS.includes(pre)) pre = 'free'; const sbSec = sec === 'housing' || sec === 'transport'; const st = { deal: sbSec && DEALS.includes(pre) ? pre : 'rent', term: 'daily', cat: sec === 'transport' ? 'cars' : sec === 'services' ? (pre && SVCK.some(x => x[0] === pre) ? pre : 'translate') : sec === 'ads' ? (pre && ADK.some(x => x[0] === pre) ? pre : 'other') : '', unit: sec === 'housing' ? 'night' : sec === 'transport' ? 'day' : sec === 'ads' ? 'fix' : 'hour', cond: 'used' }; const photos = [];
+  if (ed) { const tm = ed.term || ''; if (sbSec) { st.deal = tm === 'sale' || tm === 'buy' ? tm : 'rent'; if (st.deal === 'rent' && tm) st.term = tm; } if (ed.cat) st.cat = ed.cat; if (ed.unit) st.unit = ed.unit; if (ed.d && ed.d.cond) st.cond = ed.d.cond; (ed.photos || []).forEach(u => photos.push(u)); }
   const segH = (id, opts, on) => `<div class="seg" id="${id}">${opts.map(([v, lb]) => `<button type="button" class="${v === on ? 'on' : ''}" data-v="${v}">${lb}</button>`).join('')}</div>`;
   const units = sec === 'housing' ? ['night', 'month', 'year', 'neg'] : sec === 'transport' ? ['day', 'month', 'year', 'neg'] : sec === 'ads' ? ['fix', 'neg'] : ['hour', 'job', 'day', 'kg', 'neg'];
   const distSel = `<select id="lsd">${distKeys().map(k => `<option value="${k}" ${k === ((S.me && S.me.dist) || 'central') ? 'selected' : ''}>${esc(loc(k))}</option>`).join('')}</select>`;
   const num = (id, label, ph) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" inputmode="numeric" maxlength="4" placeholder="${ph || ''}"></div>`;
   const dealF = sbSec ? `<div class="field"><label>${XL('deal_l')}</label>${segH('lsdeal', DEALS.map(k => [k, XL('dl_' + k)]), st.deal)}</div><div class="banner" id="lsbuyn" style="font-size:12.5px;margin:0 0 12px">${ic('info')}<div>${XL('buy_note')}</div></div><div class="banner" id="lsvfn" style="font-size:12.5px;margin:0 0 12px" hidden>${ic('shield')}<div>${XL('vf2_inline')}</div></div>` : '';
-  const extra = (sec === 'housing' ? `<div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], 'daily')}</div>
+  const extra = (sec === 'housing' ? `<div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], st.term)}</div>
       <div class="field"><label for="lsht">${XL('htype')}</label><select id="lsht">${HT.map(k => `<option value="${k}">${esc(XL('h_' + k))}</option>`).join('')}</select></div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${num('lsr', t('rooms'), '2')}${num('lsb', t('baths'), '1')}<div class="rentonly">${num('lsg', t('guests'), '4')}</div><div class="sbonly">${num('lsar', XL('area_l'), '120')}</div></div>
       <div class="field rentonly"><label for="lsa">${XL('aud_l')}</label><select id="lsa"><option value="any">${XL('any')}</option><option value="families">${t('families')}</option><option value="singles">${t('singles')}</option></select></div>
       ${num('lsw', XL('walk_l'), '10')}<label class="check nobuy"><input type="checkbox" id="lsf" checked><span>${XL('furn_yes')}</span></label>
       <div class="field rentonly"><label>${RX('incl_pick')}</label><div class="chips amenpick">${AMEN_SEC.housing.map(k => `<button type="button" class="chip" data-am="${k}">${small(amenIc(k))}${esc(amenTx(k))}</button>`).join('')}</div></div>`
-    : sec === 'transport' ? `<div class="field"><label>${XL('vkind')}</label>${segH('lscat', VK.map(([k, , lb]) => [k, XL(lb)]), 'cars')}</div>
-      <div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], 'daily')}</div>
+    : sec === 'transport' ? `<div class="field"><label>${XL('vkind')}</label>${segH('lscat', VK.map(([k, , lb]) => [k, XL(lb)]), st.cat)}</div>
+      <div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], st.term)}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${num('lsy', t('year'), '2022')}<div class="rentonly">${num('lss', t('seats'), '5')}</div><div class="sbonly"><div class="field"><label for="lskm">${XL('mileage_l')}</label><input id="lskm" inputmode="numeric" maxlength="7" placeholder="80000"></div></div></div>
-      <div class="field" id="lsgearf"><label>${t('gearbox')}</label>${segH('lsgear', [['auto', t('auto')], ['manual', XL('manual')]], 'auto')}</div>
+      <div class="field" id="lsgearf"><label>${t('gearbox')}</label>${segH('lsgear', [['auto', t('auto')], ['manual', XL('manual')]], (ed && ed.d && ed.d.gear) || 'auto')}</div>
       <div class="field rentonly"><label>${RX('incl_pick')}</label><div class="chips amenpick">${AMEN_SEC.transport.map(k => `<button type="button" class="chip" data-am="${k}">${small(amenIc(k))}${esc(amenTx(k))}</button>`).join('')}</div></div>`
     : sec === 'ads' ? `<div class="field"><label for="lsac">${t('category')}</label><select id="lsac">${ADK.filter(x => !freeOnly || VF_FREE_ADS.includes(x[0])).map(([k, , n]) => `<option value="${k}" ${k === st.cat ? 'selected' : ''}>${esc(L(n))}</option>`).join('')}</select><small class="hint" id="lsach"></small></div>
-      <div class="field"><label>${XL('cond_l')}</label>${segH('lscond', Object.keys(COND).map(k => [k, L(COND[k])]), 'used')}</div>
+      <div class="field"><label>${XL('cond_l')}</label>${segH('lscond', Object.keys(COND).map(k => [k, L(COND[k])]), st.cond)}</div>
       ${freeOnly ? `<div class="banner" style="font-size:12.5px;margin:0 0 12px">${ic('info')}<div>${XL('vf_ads_free')} <button type="button" class="btn soft" style="margin-top:8px" id="lsvf">${small('check')}${XL('need_vf_go')}</button></div></div>` : ''}<label class="check"><input type="checkbox" id="lsneg"><span>${XL('neg_l')}</span></label><label class="check"><input type="checkbox" id="lsurg" ${st.cat === 'moving' ? 'checked' : ''}><span>${XL('urgent_l')}</span></label>`
     : `<div class="field"><label for="lscs">${XL('scat')}</label><select id="lscs">${SVCK.map(([k, , n]) => `<option value="${k}" ${k === st.cat ? 'selected' : ''}>${esc(L(n))}</option>`).join('')}</select></div>
       <div class="field"><label for="lsl">${XL('langs_l')}</label><input id="lsl" maxlength="80" value="${esc((S.me && S.me.langs) || '')}"></div>`);
-  const w = sheet(`<h3>${XL(sec === 'housing' ? 'new_h' : sec === 'transport' ? 'new_t' : sec === 'ads' ? 'new_a' : 'new_s')}</h3>
+  const w = sheet(`<h3>${ed ? FXL('edit_t') : XL(sec === 'housing' ? 'new_h' : sec === 'transport' ? 'new_t' : sec === 'ads' ? 'new_a' : 'new_s')}</h3>
     ${dealF}<div class="field"><label>${XL('photos_l')}<span id="lsphreq">${sec === 'services' || (sec === 'ads' && st.cat === 'wanted') ? ` <span class="opt-l">${t('optional')}</span>` : ' *'}</span></label><div class="lsths" id="lsth"></div><small class="hint">${XL('photos_h')}</small>${phHint()}</div>
     ${extra}
     <div class="field"><label for="lst">${XL('title_l')} *</label><input id="lst" maxlength="120" placeholder="${XL('title_ph_' + (sec === 'ads' ? 'a' : sec[0]))}"></div>
@@ -759,7 +761,11 @@ function lstSheet(sec, pre) {
     <div class="field"><label for="lsd">${t('district_l')}</label>${distSel}</div>
     <div class="field"><label for="lsp"><span id="lsplbl">${XL('price_l')}</span>, ${t('sar')}</label><div style="display:flex;gap:8px"><input id="lsp" inputmode="decimal" maxlength="9" placeholder="0" style="flex:1"><select id="lsu" style="flex:1">${units.map(u => `<option value="${u}" ${u === st.unit ? 'selected' : ''}>${esc(u === 'neg' ? XL('u_neg') : XL('u_' + u))}</option>`).join('')}</select></div></div>
     <div class="banner" style="font-size:12.5px;margin-top:6px">${ic('info')}<div>${XL('rules_note')}</div></div>
-    <p class="ferr" id="lserr" hidden></p><button class="btn green full" style="margin-top:14px" id="lsgo">${XL('publish')}</button>`);
+    <p class="ferr" id="lserr" hidden></p><button class="btn green full" style="margin-top:14px" id="lsgo">${ed ? t('save_l') : XL('publish')}</button>`);
+  if (ed) { const sv = (id, v) => { const e = w.querySelector('#' + id); if (e && v != null && v !== '') e.value = v; }; const ck = (id, v) => { const e = w.querySelector('#' + id); if (e) e.checked = !!v; }; const d0 = ed.d || {};
+    sv('lst', ed.title && ed.title.t != null ? ed.title.t : txt(ed.title)); sv('lsx', ed.desc ? (ed.desc.t != null ? ed.desc.t : txt(ed.desc)) : ''); sv('lsd', ed.dist); if (ed.unit !== 'neg' && ed.price != null) sv('lsp', ed.price);
+    sv('lsht', d0.htype); sv('lsr', d0.rooms); sv('lsb', d0.baths); sv('lsg', d0.guests); sv('lsar', d0.area); sv('lsa', d0.aud); sv('lsw', d0.walk); sv('lsy', d0.year); sv('lss', d0.seats); sv('lskm', d0.km); sv('lsl', d0.langs); sv('lsac', ed.cat); sv('lscs', ed.cat);
+    if (sec === 'housing') ck('lsf', d0.furnished !== false); ck('lsneg', d0.neg); ck('lsurg', d0.urgent); }
   const thumbs = () => { w.querySelector('#lsth').innerHTML = photos.map((u, i) => `<span class="lsth" style="background-image:${cu(u)}"><button type="button" data-rm="${i}" aria-label="x">${small('x')}</button></span>`).join('') + (photos.length < 8 ? `<button type="button" class="lsth add" id="lsadd">${ic('camera')}<small class="num">${photos.length}/8</small></button>` : '');
     const a = w.querySelector('#lsadd'); if (a) a.onclick = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.onchange = async () => { for (const f of [...inp.files].slice(0, 8 - photos.length)) { const d = await resizeImg(f, 1600, 0.86); if (d) photos.push(d); } thumbs(); }; inp.click(); };
     w.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { photos.splice(+b.dataset.rm, 1); thumbs(); }); };
@@ -776,11 +782,14 @@ function lstSheet(sec, pre) {
     w.querySelector('#lsphreq').innerHTML = buy ? ` <span class="opt-l">${t('optional')}</span>` : ' *';
     const ti = w.querySelector('#lst'); ti.placeholder = XL(buy ? (sec === 'housing' ? 'title_ph_hb' : 'title_ph_tb') : st.deal === 'sale' && sec === 'housing' ? 'title_ph_hs' : 'title_ph_' + sec[0]); };
   wireSeg('lsdeal', 'deal', applyDeal); applyDeal();
+  if (ed && ed.unit) { const u = w.querySelector('#lsu'); if (u && [...u.options].some(o => o.value === ed.unit)) u.value = ed.unit; }
   wireSeg('lscat', 'cat', () => { const g = w.querySelector('#lsgearf'); if (g) g.hidden = st.cat !== 'cars'; });
-  st.gear = 'auto'; wireSeg('lsgear', 'gear'); wireSeg('lscond', 'cond');
+  st.gear = (ed && ed.d && ed.d.gear) || 'auto'; wireSeg('lsgear', 'gear'); wireSeg('lscond', 'cond');
   const amen = new Set(); w.querySelectorAll('.amenpick [data-am]').forEach(b => b.onclick = () => { const k = b.dataset.am; if (amen.has(k)) amen.delete(k); else amen.add(k); b.classList.toggle('on', amen.has(k)); });
+  if (ed && ed.d && Array.isArray(ed.d.amen)) ed.d.amen.forEach(k => { amen.add(k); const b = w.querySelector('.amenpick [data-am="' + k + '"]'); if (b) b.classList.add('on'); });
   const vfb = w.querySelector('#lsvf'); if (vfb) vfb.onclick = () => { w.remove(); needVerified(() => lstSheet('ads'), 'ads'); };
   const acs = w.querySelector('#lsac'); if (acs) acs.onchange = () => { st.cat = acs.value; const pf = w.querySelector('#lsp').closest('.field'); pf.hidden = st.cat === 'free'; if (st.cat === 'moving') w.querySelector('#lsurg').checked = true; const ah = w.querySelector('#lsach'); if (ah) { ah.textContent = st.cat === 'free' ? '' : (st.cat === 'fromhome' ? XL('fh_desc') + ' ' : '') + XL('sell_h'); ah.hidden = st.cat === 'free'; } const fh = st.cat === 'fromhome'; w.querySelector('#lst').placeholder = XL(fh ? 'title_ph_fh' : 'title_ph_a'); w.querySelector('#lsx').placeholder = XL(fh ? 'desc_ph_fh' : 'desc_ph_a'); }; if (acs) acs.onchange();
+  if (ed && acs && acs.onchange) acs.onchange();
   const val = (id) => ((w.querySelector('#' + id) || {}).value || '').trim(); const int = (id) => { const n = parseInt(val(id).replace(/\D/g, ''), 10); return isNaN(n) ? null : n; };
   w.querySelector('#lsgo').onclick = async (ev) => { const er = w.querySelector('#lserr'); const fail = (k) => { er.hidden = true; fieldBad(w, w.querySelector({ err_photo: '#lsth', err_title: '#lst', err_desc: '#lsx', err_price: '#lsp' }[k] || '#lst'), XL(k)); };
     const title = val('lst'), desc = val('lsx'), unit = val('lsu'), pv = val('lsp').replace(',', '.'); const price = pv === '' ? null : +pv;
@@ -797,10 +806,12 @@ function lstSheet(sec, pre) {
     if (rentD && sbSec && amen.size) details.amen = [...amen]; // v112: «what's included»
     const cat = sec === 'services' ? val('lscs') : sec === 'ads' ? val('lsac') : sec === 'transport' ? st.cat : (details.htype || 'apt');
     const b = ev.currentTarget; b.disabled = true; b.textContent = '…';
-    try { const urls = []; for (const d of photos) urls.push(await LV.upload(d, 'item'));
-      const row = await LV.addItem({ kind: 'ad', section: sec, cat, term: sec === 'services' || sec === 'ads' ? null : st.deal === 'rent' ? st.term : st.deal, title, descr: desc, photos: urls, dist: val('lsd') || 'central', price_num: freeAd ? 0 : unit === 'neg' ? null : price, unit: freeAd ? 'fix' : unit, price: freeAd ? '0 SAR' : unit === 'neg' ? '' : price + ' SAR', details, lang });
+    try { const urls = []; for (const d of photos) urls.push(String(d).startsWith('data:') ? await LV.upload(d, 'item') : d);
+      const F = { cat, term: sec === 'services' || sec === 'ads' ? null : st.deal === 'rent' ? st.term : st.deal, title, descr: desc, photos: urls, dist: val('lsd') || 'central', price_num: freeAd ? 0 : unit === 'neg' ? null : price, unit: freeAd ? 'fix' : unit, price: freeAd ? '0 SAR' : unit === 'neg' ? '' : price + ' SAR', details, lang };
+      const row = ed ? await LV.updItem(ed.id, F, ed.photos) : await LV.addItem(Object.assign({ kind: 'ad', section: sec }, F));
+      if (ed) { w.remove(); toast(t('saved_ok')); dropData('c:items'); render(); return; }
       w.remove(); toast(XL('published')); dropData('c:items'); go('lst', { id: row.id });
-    } catch (e) { console.warn(e); b.disabled = false; b.textContent = XL('publish'); er.hidden = false; er.textContent = /verify_required/.test(String(e && (e.message || e))) ? XL('vf2_inline') : FXL('send_fail'); } };
+    } catch (e) { console.warn(e); b.disabled = false; b.textContent = ed ? t('save_l') : XL('publish'); er.hidden = false; er.textContent = /verify_required/.test(String(e && (e.message || e))) ? XL('vf2_inline') : FXL('send_fail'); } };
 }
 
 V.housing = (p) => {
@@ -1134,7 +1145,7 @@ function reviewCard(r, o) { o = o || {};
   if (isAdmin()) acts.push(`<button class="link" data-act="rvhide" data-v="${r.id}" data-id="${r.hidden ? 0 : 1}">${RX(r.hidden ? 'rv_show' : 'rv_hide')}</button>`, `<button class="link" data-act="rvdel" data-v="${r.id}">${RX('rv_del')}</button>`);
   if (tr1 || tr2) acts.unshift(`<button class="link" data-act="trorig" data-v="${key}">${ORIG[key] ? FXL('tr_show_tr') : FXL('tr_show_orig')}</button>`);
   if (!r.mine && LV && LV.user && !isAdmin()) acts.push(`<button class="link rvrep" data-act="rvreport" data-v="${r.id}">${t('report')}</button>`);
-  return `<div class="review rv2${r.hidden ? ' rvhid' : ''}"><div class="rvhead"><i aria-hidden="true">${esc(r.author_letter || '?')}</i><div class="rvwho"><b>${esc(r.author_name || '?')}${r.author_verified ? `<span class="vmk">${small('check')}</span>` : ''}${r.mine ? ` <span class="tag">${RX('rv_yours')}</span>` : ''}</b><small>${meta}</small></div>${rvStars(r.stars)}</div>
+  return `<div class="review rv2${r.hidden ? ' rvhid' : ''}"><div class="rvhead"><i aria-hidden="true">${esc(r.author_letter || '?')}</i><div class="rvwho"><b><bdi>${esc(r.author_name || '?')}</bdi>${r.author_verified ? `<span class="vmk">${small('check')}</span>` : ''}${r.mine ? ` <span class="tag">${RX('rv_yours')}</span>` : ''}</b><small>${meta}</small></div>${rvStars(r.stars)}</div>
     ${r.hidden ? `<small class="rvhn">${RX('rv_hidden')}</small>` : ''}${bt ? `<p class="rvtxt clamp4">${esc(bt)}</p><button class="link rvmore" data-act="rvmore" hidden>${RX('more')}</button>` : ''}
     ${rt ? `<div class="rvrep2"><b>${RX('rv_reply')}</b> <small>· ${esc(rvAgo(r.reply_at))}</small><p class="rvtxt">${esc(rt)}</p></div>` : ''}
     ${acts.length ? `<div class="rvacts">${acts.join('<span aria-hidden="true">·</span>')}</div>` : ''}</div>`; }
@@ -2317,6 +2328,7 @@ root.addEventListener('click', (e) => {
     case 'sharesite': { const url = 'https://nakhlio.com/', text = XL('share_site_text'); const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + url) : Promise.reject()).then(() => toast(XL('copied'))).catch(() => {});
       if (navigator.share) navigator.share({ title: 'Nakhlio', text, url }).catch(e => { if (e && e.name === 'NotAllowedError') copy(); }); else copy(); break; }
     case 'lstnew': if (v === 'ads') adsNew(id); else if (id === 'buy' && (v === 'housing' || v === 'transport')) { if (!LV || !LV.user) authSheet(); else lstSheet(v, id); } else needVerified(() => lstSheet(v, id), v); break;
+    case 'lstedit': { const x = lstFind(v); if (x && x.mine) lstSheet(x.section, null, x); break; }
     case 'lstdel': { if (!confirm(XL('del_q'))) break; LV.delItem(v).then(() => { toast(FXL('act_delete') + ' ✓'); dropData('c:items'); back(); }).catch(() => toast(FXL('send_fail'))); break; }
     case 'kind': cur().kind = v; render(); break;
     case 'filter': cur().f = v; render(); break;

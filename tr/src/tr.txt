@@ -1618,3 +1618,5 @@ c1339|Çeviri şu anda kullanılamıyor — orijinal metin gösteriliyor
 c1340|İlanlar hakkında yazışmalar, kişiler ve Medine sakinlerinin mağazaları
 c1341|Genellikle bir gün içinde yanıt veririz
 c1342|Yüzünüzün net göründüğü tek bir fotoğraf.
+c1343|Düzenle
+c1344|İlanı düzenle
