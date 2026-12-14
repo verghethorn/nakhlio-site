@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<rect width="1200" height="520" rx="28" fill="#E2EFEA"/>
+<text x="60" y="78" font-size="30" font-weight="800" fill="#0F5C4C">Поезд Харамейн: пять станций, около 450 км</text>
+<text x="60" y="114" font-size="20" fill="#5B6C66">Время в пути примерное, зависит от рейса и остановок</text>
+<line x1="130" y1="270" x2="1070" y2="270" stroke="#0F5C4C" stroke-width="8" stroke-linecap="round"/>
+<g text-anchor="middle">
+<circle cx="130" cy="270" r="30" fill="#E3A23B"/>
+<circle cx="415" cy="270" r="22" fill="#0F5C4C"/>
+<circle cx="650" cy="270" r="22" fill="#0F5C4C"/>
+<circle cx="860" cy="270" r="22" fill="#0F5C4C"/>
+<circle cx="1070" cy="270" r="30" fill="#E3A23B"/>
+<text x="130" y="335" font-size="25" font-weight="800" fill="#13251F">Медина</text>
+<text x="130" y="366" font-size="19" fill="#5B6C66">старт</text>
+<text x="415" y="335" font-size="23" font-weight="800" fill="#13251F">KAEC</text>
+<text x="415" y="366" font-size="19" fill="#5B6C66">город короля</text>
+<text x="415" y="392" font-size="19" fill="#5B6C66">Абдаллы</text>
+<text x="650" y="335" font-size="23" font-weight="800" fill="#13251F">Аэропорт</text>
+<text x="650" y="366" font-size="19" fill="#5B6C66">Джидды (KAIA)</text>
+<text x="860" y="335" font-size="23" font-weight="800" fill="#13251F">Джидда</text>
+<text x="860" y="366" font-size="19" fill="#5B6C66">Сулеймания</text>
+<text x="1070" y="335" font-size="25" font-weight="800" fill="#13251F">Мекка</text>
+<text x="1070" y="366" font-size="19" fill="#5B6C66">ар-Русейфа</text>
+<rect x="250" y="178" width="700" height="52" rx="26" fill="#fff"/>
+<text x="600" y="213" font-size="23" font-weight="700" fill="#0F5C4C">Медина → Мекка: около 2 ч 20 мин</text>
+<text x="600" y="460" font-size="20" fill="#5B6C66">Медина → аэропорт Джидды: около 1 ч 45 мин – 2 ч</text>
+</g>
+</svg>
