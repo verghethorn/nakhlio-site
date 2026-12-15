@@ -1774,3 +1774,6 @@ c1495|Numara belgeyle uyuşmuyor
 c1496|Fotoğraf bulanık — yazı zor okunuyor. Telefonu sabit tutun, odaklamak için ekrana dokunun ve yeniden çekin.
 c1497|Çok karanlık. Işığı açın ya da pencereye yaklaşın ve yeniden çekin.
 c1498|Hiçbir şey seçilmiyor: aşırı ışık ya da parlama var. Parlamayı önleyin, belgeyi çerçeveye yerleştirin ve yeniden çekin.
+c1499|Cevap bekleyen
+c1500|Cevap bekliyor
+c1501|Siz

@@ -1774,3 +1774,6 @@ c1495|Le numéro ne correspond pas au document
 c1496|La photo est floue — le texte est difficile à lire. Tenez le téléphone immobile, touchez l'écran pour faire la mise au point et reprenez la photo.
 c1497|Il fait trop sombre. Allumez la lumière ou approchez-vous d'une fenêtre et reprenez la photo.
 c1498|On ne distingue rien : trop de lumière ou un reflet. Évitez le reflet, placez le document dans le cadre et reprenez la photo.
+c1499|En attente de réponse
+c1500|Attend une réponse
+c1501|Vous
