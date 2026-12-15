@@ -603,7 +603,7 @@ if (LV) {
       if (x === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(m.body) : Promise.reject()).then(() => toast(M('copied'))).catch(() => {}); }
       if (x === 'del') LV.mgDelete(m.id).then(() => { m.deleted = true; m.body = ''; m.media_url = null; paintThread(); dropData('mg:inbox'); }).catch(fail0);
       if (x === 'adel') LV.mgDelete(m.id).then(() => { m.deleted = true; paintThread(); }).catch(fail0);
-      if (x === 'rep') LV.report('message', m.id, '', { snapshot: String(m.body || '').slice(0, 500), target_author: m.sender, place: 'mg:' + c.id }).then(() => toast(t('reported'))).catch(fail0); }); };
+      if (x === 'rep') NK.repAsk().then(why => why !== false && LV.report('message', m.id, why, { snapshot: String(m.body || '').slice(0, 500), target_author: m.sender, place: 'mg:' + c.id }).then(() => toast(t('reported'))).catch(fail0)); }); };
   const fail0 = (e) => { console.warn(e); toast(FXM('send_fail')); };
   const regAct = async (a, el) => {
     if (a === 'mgrsend') { const em = document.getElementById('mgem'); if (em) MR.email = em.value.trim().toLowerCase(); const ls = document.getElementById('mglang'); if (ls && ls.value !== NK.lang && NK.setLang) NK.setLang(ls.value);
@@ -857,7 +857,7 @@ if (LV) {
       case 'mgrqx': if (openChat) delete REPLY[openChat.id]; render(); return true;
       case 'mgedit': editLive(); return true;
       case 'mgcover': pickImg(async d => { try { const url = await LV.upload(d, 'cover'); const pr = await LV.updateProfile({ cover_url: url }); NK.S.me = NK.meFrom(pr); save(); render(); } catch (e) { fail(e); } }); return true;
-      case 'mgreport': LV.report(el.dataset.t || 'post', v).then(() => toast(t('reported'))).catch(fail); return true;
+      case 'mgreport': NK.repAsk().then(why => { if (why !== false) LV.report(el.dataset.t || 'post', v, why).then(() => toast(t('reported'))).catch(fail); }); return true;
       case 'mgaflag': LV.setFlag(v, { [el.dataset.f]: el.dataset.x === '1' }).then(() => { toast(t('saved_ok')); reload('mg:pf:'); }).catch(fail); return true;
       case 'mgawarn': { const w = sheet(`<h3>${FXM('act_warn')}: ${esc(mname(v))}</h3><div class="field"><textarea id="wtx" rows="4" placeholder="${FXM('warn_ph')}"></textarea></div><button class="btn primary full mgbtn" id="wgo">${FXM('act_warn')}</button>`);
         w.querySelector('#wgo').onclick = () => { const tx = w.querySelector('#wtx').value.trim(); if (!tx) return; LV.warn(v, tx, NK.lang).then(() => { w.remove(); toast(FXM('warn_sent')); NK.liveSyncChats(true); }).catch(fail); }; return true; }
@@ -888,7 +888,7 @@ if (LV) {
     const rows = list.map(c => { const un = Number(c.unread || 0); const mineLast = c.last_sender === meId(); const rd = c.other_read && new Date(c.other_read) >= new Date(c.last_at);
       return `<button class="m8row ${un ? 'un' : ''}" data-act="mgopen" data-v="${c.id}" data-u="${c.other}" data-nm="${esc(mname(c.other).toLowerCase())}">${ringAv(c.other, 'md')}<span class="grow"><span class="m8r1"><b>${esc(mname(c.other))}${vm(c.other)}</b><small class="num">${shortTime(c.last_at)}</small></span><span class="m8r2"><span>${mineLast ? `<i class="mgtick ${rd ? 'rd' : ''}">${rd ? '✓✓' : '✓'}</i> ` : ''}${esc(mineLast ? c.last_body || '' : trText('lb' + c.id + (c.last_body || '').length, c.last_body || '', prof(c.other).ui_lang))}</span>${un ? `<em class="num">${un > 99 ? '99+' : un}</em>` : ''}</span></span></button>`; }).join('');
     return wrapView('mgchats', `<div class="m8wrap"><div class="m10hd"><h1 class="m8big">${M8('chats')}</h1><button class="m8btn sm" data-act="mggo" data-v="mgcontacts">${ic('users')}${M8('contacts')}${window.__mgReq ? `<em class="mgtabn num">${window.__mgReq}</em>` : ''}</button></div><div class="m8search">${ic('search')}<input type="search" placeholder="${M('search')}" aria-label="${M('search')}" data-filt=".m8row"></div>
-      ${modeSw20()}<div class="m8list">${teamRow()}${isAdmin() ? (rows || '') : inb === undefined ? loading : rows || `<div class="m8empty">${mgLogo()}<p>${M('no_chats')}</p><button class="m8btn dark" data-act="mggo" data-v="mgcontacts">${M8('contacts')}</button></div>`}</div>
+      ${modeSw20()}<div class="m8list">${((tr0) => tr0 + (isAdmin() ? (rows || '') : inb === undefined ? loading : rows || (/m8row|data-act/.test(tr0) ? '' : `<div class="m8empty">${mgLogo()}<p>${M('no_chats')}</p><button class="m8btn dark" data-act="mggo" data-v="mgcontacts">${M8('contacts')}</button></div>`)))(teamRow())}</div>
       <p class="m8note">${small('translate')} ${M8('tr_auto')}</p></div>`, ''); };
   /* messages from the Administrator (warnings, verification answers) live in the team chat */
   const P20 = { me: D('Личный', 'Personal', 'شخصي'), adm: D('Администратор', 'Administrator', 'المشرف'),
@@ -1345,7 +1345,7 @@ if (LV) {
   { const U0 = window.__mgUnreadChats; window.__mgUnreadChats = () => (U0 ? U0() : 0) + (LV.user && NK.S.me ? REQ22.length : 0); }
   const myLink = () => 'https://nakhlio.com/?c=' + ((LV.profile || {}).invite_code || '');
   const contacts22 = () => want('mg:ct22', () => LV.contactIds());
-  const avBig = (name, url) => url ? `<span class="mgav xl" style="background-image:${cu(url)}"></span>` : `<span class="m22ill">${NK.avatar(name || '')}</span>`;
+  const avBig = (name, url, g) => url ? `<span class="mgav xl" style="background-image:${cu(url)}"></span>` : `<span class="m22ill">${g && NK.avatarSvg ? NK.avatarSvg(name || '?', g) : NK.avatar(name || '')}</span>`; /* v127: placeholder follows the person's gender */
 
   /* my link and QR */
   const linkSheet = () => { const link = myLink();
@@ -1382,9 +1382,9 @@ if (LV) {
     let body;
     if (inf === undefined) body = loading;
     else if (!inf || !inf.id) body = `<div class="m8empty m22empty">${mgLogo()}<p><b>${M22('bad_link')}</b>${M22('bad_link_d')}</p></div>`;
-    else if (inf.id === meId()) body = `<div class="m22card">${avBig(inf.name, inf.avatar)}<b class="m22nm">${M22('own_link')}</b><p>${M22('own_link_d')}</p><button class="m8btn dark" data-act="m22link">${ic('grid')}${M22('my_link')}</button></div>`;
+    else if (inf.id === meId()) body = `<div class="m22card">${avBig(inf.name, inf.avatar, inf.gender)}<b class="m22nm">${M22('own_link')}</b><p>${M22('own_link_d')}</p><button class="m8btn dark" data-act="m22link">${ic('grid')}${M22('my_link')}</button></div>`;
     else { const cts = contacts22() || []; const inC = cts.includes(inf.id);
-      body = `<div class="m22card">${avBig(inf.name, inf.avatar)}<b class="m22nm">${esc(inf.name)}${inf.verified ? vmark(window.VERIFIED[0]) : ''}</b>${inC ? `<p>${small('check')} ${M22('in_contacts')}</p>` : ''}
+      body = `<div class="m22card">${avBig(inf.name, inf.avatar, inf.gender)}<b class="m22nm">${esc(inf.name)}${inf.verified ? vmark(window.VERIFIED[0]) : ''}</b>${inC ? `<p>${small('check')} ${M22('in_contacts')}</p>` : ''}
         <button class="m8btn dark" data-act="mgdm" data-v="${inf.id}">${ic('chat')}${M22(inC ? 'open_chat' : 'write')}</button>${inC ? '' : `<p class="m22note">${esc(M22('link_note').replace('{n}', inf.name.split(' ')[0]))}</p>`}</div>`; }
     return wrapView('mglink', `<div class="m8wrap m22wrap">${body}</div>`, ''); };
 
@@ -1439,7 +1439,7 @@ if (LV) {
   r.html = r.html.replace('<div class="mg mgchatv"', '<div class="mg mgchatv mgdel"').replace('<div class="mgcomp">', '<div class="mgdelnote">' + small('info') + '<span>' + esc(L(window.FX.acc_deleted_note)) + '</span></div><div class="mgcomp">'); return r; }; }
 /* v112: a quiet one-time note in a chat about a listing: «How did it go? Leave a review». Not for the seller, no push. */
 { const C112 = V.mgchat; const NUD = {}, NUDV = {};
-  V.mgchat = (p) => { const r = C112(p); if (!r || !r.html || !p || !p.id || !LV || !LV.user || NK.isAdmin() || !window.NKRV) return r;
+  V.mgchat = (p) => { const r = C112(p); if (r && r.html && !NK.isAdmin()) setTimeout(rulesModal, 60); /* v127: rules also when the first chat is opened from a listing */ if (!r || !r.html || !p || !p.id || !LV || !LV.user || NK.isAdmin() || !window.NKRV) return r;
     const n = NK.want('nud:' + p.id, () => LV.reviewNudge(p.id)); if (!n) return r;
     let off = false; try { off = !!localStorage.getItem('nk_rvn_' + n.item_id); } catch (e) {} if (off || NUD[n.item_id]) return r;
     NUDV[n.item_id] = n; const tt = txt(NK.lt(n.title, n.lang));

@@ -1,16 +1,18 @@
 /* Nakhlio — first script (no inline scripts on the page, so the Content-Security-Policy can forbid them) */
 window.MG_APP = false;
-window.NAKHLIO_V = 126;
+window.NAKHLIO_V = 127;
 /* v102: open to search engines. Each language of the home page has its own address (/?lang=xx, English = /).
    Personal addresses (chats, profiles, personal links/QR, shops, admin, demo, verification) never go into search. */
 window.NK_BOT = /googlebot|google-inspectiontool|bingbot|yandexbot|duckduckbot|baiduspider|applebot|petalbot|crawler|spider/i.test(navigator.userAgent || '');
 (function () {
   var q = location.search, head = document.head;
   var add = function (tag, attrs) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); head.appendChild(e); };
-  if (/[?&](chat|u|c|i|shop|adm|demo)=|[?&]go=(passport|operator|verify|reports)/.test(q)) { var r = document.querySelector('meta[name=robots]'); if (r) r.setAttribute('content', 'noindex, nofollow'); else add('meta', { name: 'robots', content: 'noindex, nofollow' }); return; }
+  if (/[?&](chat|u|c|i|shop|adm|demo)=|[?&]go=(passport|operator|verify|reports)/.test(q)) { var r = document.querySelector('meta[name=robots]'); if (r) r.setAttribute('content', 'noindex, nofollow'); else add('meta', { name: 'robots', content: 'noindex, nofollow' }); var c0 = document.querySelector('link[rel=canonical]'); if (c0) c0.remove(); return; }
   var m = /[?&]lang=([a-z]{2})(?:&|$)/.exec(q), codes = ['ar', 'ru', 'ur', 'id', 'ms', 'tr', 'bn', 'hi', 'fa', 'fr'];
   var l = m && codes.indexOf(m[1]) >= 0 ? m[1] : '';
-  add('link', { rel: 'canonical', href: 'https://nakhlio.com/' + (l ? '?lang=' + l : '') });
+  var cn = document.querySelector('link[rel=canonical]'), href = 'https://nakhlio.com/' + (l ? '?lang=' + l : ''); /* v127: update the static one, never add a second */
+  if (cn) cn.setAttribute('href', href); else add('link', { rel: 'canonical', href: href });
+  if (l) document.documentElement.setAttribute('lang', l);
 })();
 (function () {
   // fonts stylesheet loads without blocking the first paint

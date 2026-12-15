@@ -1757,3 +1757,9 @@ c1478|Ya da nedeni kendi sözlerinizle yazın
 c1479|Bir neden seçin veya yazın
 c1480|Bunu yalnızca site sahibi yapabilir
 c1481|Bu ilan kaldırıldı
+c1482|Bu, yönetime şikâyet edilsin mi?
+c1483|Sorun ne? (isteğe bağlı)
+c1484|Giriş kodu bu e-postaya gönderilsin mi?
+c1485|Gönder
+c1486|Vazgeç
+c1487|Fotoğraf yok

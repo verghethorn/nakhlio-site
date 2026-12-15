@@ -1757,3 +1757,9 @@ c1478|Ou écrivez la raison avec vos mots
 c1479|Choisissez une raison ou écrivez-la
 c1480|Seul le propriétaire du site peut faire cela
 c1481|Cette annonce a été supprimée
+c1482|Signaler ceci à l’administration ?
+c1483|Quel est le problème ? (facultatif)
+c1484|Envoyer un code de connexion à cet e-mail ?
+c1485|Envoyer
+c1486|Annuler
+c1487|Pas de photo
