@@ -256,14 +256,14 @@ L.explore = async (n) => { const rows = ok(await sb.from('mg_posts').select(POST
 /* verification ("blue check") requests */
 L.geoCheck = async (pos) => { const r = await sb.functions.invoke('geo-check', { body: pos || {} }); if (r.error) throw r.error; return r.data; };
 L.verifyMine = async () => { const r = await sb.from('verify_requests').select('*').eq('user_id', L.user.id).order('created_at', { ascending: false }).limit(1); return (r.data || [])[0] || null; };
-L.verifySubmit = async (blob, app, purpose, selfie) => {
+L.verifySubmit = async (blob, app, purpose, selfie, docNo) => {
   // v119: no upload while a request is still waiting; v120: a live selfie with the passport goes with it; a refused insert removes both photos
   const last = await L.verifyMine(); if (last && last.status === 'pending') return last;
   const ts = Date.now(), path = `${L.user.id}/doc-${ts}.jpg`, spath = `${L.user.id}/selfie-${ts}.jpg`;
   ok(await sb.storage.from('verify').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
   const s1 = await sb.storage.from('verify').upload(spath, selfie, { contentType: 'image/jpeg', upsert: false });
   if (s1.error) { await sb.storage.from('verify').remove([path]).catch(() => {}); ok(s1); }
-  const r = await sb.from('verify_requests').insert({ user_id: L.user.id, doc_path: path, selfie_path: spath, app: app || 'nakhlio', purpose: purpose || null }).select().single();
+  const r = await sb.from('verify_requests').insert({ user_id: L.user.id, doc_path: path, selfie_path: spath, app: app || 'nakhlio', purpose: purpose || null, doc_no: docNo || null }).select().single();
   if (r.error) await sb.storage.from('verify').remove([path, spath]).catch(() => {}); return ok(r); };
 L.verifyList = async () => { const rows = ok(await sb.from('verify_requests').select('*').eq('status', 'pending').order('created_at').limit(50)); await L.prof(rows.map(r => r.user_id));
   const bp = rows.length ? ((await sb.from('profile_private').select('id,birth_year,passport_name').in('id', rows.map(r => r.user_id))).data || []) : []; rows.forEach(r => { const b = bp.find(x => x.id === r.user_id); r.byear = b ? b.birth_year : null; r.pname = b ? b.passport_name : null; });

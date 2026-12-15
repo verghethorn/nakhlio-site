@@ -1763,3 +1763,11 @@ c1484|Hantar kod log masuk ke e-mel ini?
 c1485|Hantar
 c1486|Batal
 c1487|Tiada foto
+c1488|Nombor pasport atau iqama
+c1489|Satu dokumen — satu akaun. Nombor hanya digunakan untuk semakan: selepas keputusan ia dipadam, hanya cap jari tersulit yang kekal.
+c1490|Masukkan nombor dokumen: 5 hingga 20 huruf Latin dan angka
+c1491|Akaun dengan dokumen ini sudah wujud di Nakhlio. Satu dokumen — satu akaun. Jika itu akaun anda, log masuk ke akaun itu. Dokumen hanya bebas selepas akaun itu dipadam.
+c1492|semak dengan foto dokumen
+c1493|Tiada nombor (permohonan dihantar sebelum peraturan ini)
+c1494|Dokumen ini sudah dikaitkan dengan akaun lain — tidak boleh diluluskan
+c1495|Nombor tidak sepadan dengan dokumen

@@ -1626,6 +1626,8 @@ function cameraShot(front) { // v120: front = the live selfie with the passport 
     }).catch(e => { console.warn(e); need(); });
   });
 }
+/* v129: the same rule as the server (doc_norm): Latin letters and digits only, Arabic/Persian digits allowed */
+const docNorm = (v) => String(v || '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const pnameNorm = (v) => String(v || '').trim().replace(/\s+/g, ' ').toUpperCase();
 const pnameOk = (v) => { const n = pnameNorm(v); return n.length >= 2 && n.length <= 60 && /^[A-Z]([A-Z' .-]*[A-Z.])?$/.test(n); };
 const pnameErr = (e) => { const m = String(e && (e.message || e)); return /pname_latin|pname_needed/.test(m) ? 'pname_err' : /pname_locked/.test(m) ? 'pname_locked' : /byear_needed|birth_year/.test(m) ? 'byear_err' : null; };
@@ -1642,6 +1644,7 @@ async function verifySheet(mg, purpose, geoOk, fromQr) {
   const w = sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p class="note" style="margin:0 0 12px;line-height:1.5"><b>${FXL('vf_adult')}</b> ${FXL('vf_d')}</p>${fromQr ? `<div class="banner green" style="font-size:13px;margin-bottom:10px">${ic('camera')}<div>${FXL('vf_qr_here')}</div></div>` : ''}
     ${last && last.status === 'rejected' ? `<div class="banner" style="font-size:13px;margin-bottom:10px">${ic('info')}<div>${FXL('vf_rejected')}${last.note ? ': ' + esc(last.note) : ''}</div></div>` : ''}
     <div class="field vfpn" style="margin-bottom:10px"><label for="vfpn">${FXL('pname_l')} *</label><input id="vfpn" maxlength="60" dir="ltr" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="MUHAMMAD ABDULLAH" value="${esc(priv.passport_name || '')}"><small class="hint">${small('lock')} ${FXL('pname_hint')}</small></div>
+    <div class="field vfpn" style="margin-bottom:10px"><label for="vfdn">${FXL('docno_l')} *</label><input id="vfdn" maxlength="30" dir="ltr" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" placeholder="A12345678"><small class="hint">${small('lock')} ${FXL('docno_hint')}</small></div><!-- v129: one document = one account -->
     ${priv.birth_year ? '' : `<div class="field" style="margin-bottom:10px"><label for="vfby">${FXL('byear_l')} *</label><select id="vfby"><option value="">—</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}</select></div>`}
     <div class="vfstep" id="vfselrow"><span class="vfn">1</span><div class="grow"><b>${FXL('vf_selfie')}</b><small>${FXL('vf_selfie_d')}</small></div><button class="btn sm soft" id="vfsel">${small('camera')}${t('add')}</button></div>
     <div class="vfstep" id="vfdocrow"><span class="vfn">2</span><div class="grow"><b>${FXL('vf_s2')}</b><small>${FXL('vf_s2_d')}</small></div><button class="btn sm soft" id="vfdoc">${small('camera')}${t('add')}</button></div>
@@ -1654,13 +1657,14 @@ async function verifySheet(mg, purpose, geoOk, fromQr) {
   w.querySelector('#vfgo').onclick = async (ev) => { const er = w.querySelector('#vferr'); const show = (k) => { er.hidden = false; er.textContent = FXL(k); };
     const pin = w.querySelector('#vfpn'); const pn = pnameNorm(pin.value); const bySel = w.querySelector('#vfby'); const by = bySel ? +bySel.value : null;
     if (!pnameOk(pn)) { fieldBad(w, pin, FXL('pname_err')); return show('pname_err'); }
+    const din = w.querySelector('#vfdn'); const dn = docNorm(din.value); if (!/^[A-Z0-9]{5,20}$/.test(dn)) { fieldBad(w, din, FXL('docno_err')); return show('docno_err'); }
     if (bySel && !by) { fieldBad(w, bySel, FXL('byear_err')); return show('byear_err'); }
     if (!selfie) { w.querySelector('#vfselrow').classList.add('bad'); return show('vf_need_selfie'); } if (!doc) { w.querySelector('#vfdocrow').classList.add('bad'); return show('vf_need_doc'); }
     const b = ev.currentTarget; b.disabled = true; b.textContent = '…';
     try { if (pn !== priv.passport_name || by) await LV.setPrivate(by, pn);
       const blob = await (await fetch(doc)).blob(); const sblob = await (await fetch(selfie)).blob();
-      await LV.verifySubmit(blob, mg ? 'magaam' : 'nakhlio', purpose || null, sblob); dropData('vf:'); w.remove(); sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p style="line-height:1.55">${FXL('vf_sent')}</p><p class="note" style="line-height:1.5">${small('lock')} ${FXL('vf_privacy2')}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
-    catch (e) { console.warn(e); b.disabled = false; b.textContent = FXL('vf_send'); if (/not_medina/.test(String(e && (e.message || e)))) { w.remove(); geoSorry(); return; } show(pnameErr(e) || 'send_fail'); } };
+      await LV.verifySubmit(blob, mg ? 'magaam' : 'nakhlio', purpose || null, sblob, dn); dropData('vf:'); w.remove(); sheet(`<h3>${small('check')} ${FXL('vf_t')}</h3><p style="line-height:1.55">${FXL('vf_sent')}</p><p class="note" style="line-height:1.5">${small('lock')} ${FXL('vf_privacy2')}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
+    catch (e) { console.warn(e); b.disabled = false; b.textContent = FXL('vf_send'); if (/not_medina/.test(String(e && (e.message || e)))) { w.remove(); geoSorry(); return; } const em = String(e && (e.message || e)); if (/doc_taken/.test(em)) { fieldBad(w, w.querySelector('#vfdn'), FXL('doc_taken')); return show('doc_taken'); } show(/doc_no_needed/.test(em) ? 'docno_err' : pnameErr(e) || 'send_fail'); } };
 }
 /* posting needs the person to be in Medina: the server checks the IP address, and the phone's location when a Saudi IP points elsewhere */
 function geoSorry(extra) { sheet(`<h3>${small('pin')} ${XL('geo_t')}</h3><p style="line-height:1.55">${XL('geo2_no')}${extra ? `<br><small class="note">${esc(extra)}</small>` : ''}</p><button class="btn green full" data-close>${t('understood')}</button>`); }
@@ -2258,7 +2262,7 @@ const operatorView = (p) => {
     else if (k === 'verify') { const vr0 = want('adm:vf', () => LV.verifyList()); const vr = vr0 && vr0.filter(r => !VF_BUSY.has(r.id)); const vtot = st && st.verify;
       body = vr === undefined ? `<p class="note">…</p>` : !vr || !vr.length ? `<p class="note">${FXL('vf_none')}</p>` : (vtot > vr.length ? `<p class="note" style="margin:0 0 10px">${FXL('vf_more').replace('{n}', nf(vr.length)).replace('{t}', nf(vtot))}</p>` : '') + `<div class="list one">${vr.map(r => { const pr = LV.cached(r.user_id) || {}; const docU = want('adm:vfd:' + r.id, () => LV.verifyDoc(r.doc_path)); const selU = r.selfie_path ? want('adm:vfs:' + r.id, () => LV.verifyDoc(r.selfie_path)) : null;
         return `<div class="card"><div style="display:flex;gap:10px;align-items:center"><button class="pbtn" data-act="admuser" data-v="${r.user_id}">${liveAv(r.user_id, 'lg')}</button><div style="flex:1;min-width:0"><b>${esc(pr.name || '…')}${pr.mg_name && pr.mg_name !== pr.name ? ` · ${esc(pr.mg_name)}` : ''}</b><div class="sub">${r.app === 'magaam' ? 'Magaam' : 'Nakhlio'} · ${new Date(r.created_at).toLocaleString(locale())}</div>${r.purpose ? `<div class="tag gold" style="margin-top:4px">${esc(XL('wants'))}: ${esc(r.purpose === 'services' ? XL('svc_title') : r.purpose === 'ads' ? t('s_ads') : t('s_' + r.purpose))}</div>` : ''}</div></div>
-          <div class="vfpnrow"><small>${FXL('pname_l')}</small><b dir="ltr">${r.pname ? esc(r.pname) : '—'}</b></div>
+          <div class="vfpnrow"><small>${FXL('pname_l')}</small><b dir="ltr">${r.pname ? esc(r.pname) : '—'}</b></div><div class="vfpnrow vfdocno"><small>${FXL('docno_l')}${r.doc_no ? ` · ${FXL('docno_chk')}` : ''}</small>${r.doc_no ? `<b dir="ltr" class="num">${esc(r.doc_no)}</b>` : `<b style="font-size:13px;font-weight:600">${FXL('docno_none')}</b>`}</div><!-- v129 -->
           <div class="vfcmp">${r.selfie_path ? `<figure class="doc">${selU ? `<a href="${esc(selU)}" target="_blank" rel="noopener"><span style="background-image:${cu(selU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_selfie')}</figcaption></figure>` : ''}<figure>${pr.photo_url || pr.mg_avatar ? `<span style="background-image:${cu(pr.photo_url || pr.mg_avatar)}"></span>` : `<span class="vfnoph">${FXL('no_photo')}</span>`}<figcaption>${FXL('vf_s1a')}</figcaption></figure><div class="banner" style="font-size:12.5px;margin:8px 0">${ic('info')}<div>${FXL('vf_age_chk')}${r.byear ? ` · ${FXL('byear_l')}: <b class="num">${r.byear}</b>` : ` · <b>${FXL('vf_age_none')}</b>`}</div></div><figure class="doc">${docU ? `<a href="${esc(docU)}" target="_blank" rel="noopener"><span style="background-image:${cu(docU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_s2')}</figcaption></figure></div>
           <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm green" data-act="vfyes" data-v="${r.id}">${small('check')}${FXL('vf_approve')}</button><button class="btn sm soft" data-act="vfno" data-v="${r.id}">${FXL('vf_reject')}</button></div></div>`; }).join('')}</div>`; }
     else if (k === 'umg' && isOwner()) { const ds = want('adm:umg:' + p.uid, () => LV.mgUserChats(p.uid));
@@ -2290,7 +2294,7 @@ const operatorView = (p) => {
 /* ---------- sheets ---------- */
 /* v126: declining a verification asks the reason in the site's own sheet (not the browser prompt); a reason is required.
    A ready reason is sent in the person's language; free text is added as written. */
-const VF_REASONS = ['vfr_blur', 'vfr_face', 'vfr_doc', 'vfr_name'];
+const VF_REASONS = ['vfr_blur', 'vfr_face', 'vfr_doc', 'vfr_name', 'vf_r_docno'];
 function vfNoSheet(rq) {
   const w = sheet(`<h3>${FXL('vf_reason')}</h3><div class="chips" role="radiogroup" style="flex-wrap:wrap;overflow:visible;margin:0;padding:8px 0 0">${VF_REASONS.map(k => `<button class="chip" role="radio" aria-checked="false" data-k="${k}">${FXL(k)}</button>`).join('')}</div>
     <div class="field" style="margin-top:12px"><label for="vfwhy">${FXL('vfr_more')}</label><textarea id="vfwhy" rows="3" maxlength="300"></textarea></div>
@@ -2311,7 +2315,7 @@ function vfDecide(rq, yes, key, tx) {
     return Promise.all([fxFor(yes ? 'vf_ok_msg' : 'vf_no_msg', rq.user_id), key ? fxFor(key, rq.user_id) : Promise.resolve(['', ''])])
       .then(([[t1, tl], [t2]]) => LV.warn(rq.user_id, [t1, t2 && t2 + '.', tx].filter(Boolean).join(' '), tl))
       .then(() => toast(FXL(yes ? 'vf_done_ok' : 'vf_done_no')), e => { console.warn(e); toast(FXL('vf_msg_fail')); }); })
-    .catch(e => { console.warn(e); VF_BUSY.delete(rq.id); if (stt) stt.verify = (stt.verify || 0) + 1; render(); toast(/under_18/.test(String(e && (e.message || e))) ? FXL('vf_age_chk') : FXL('send_fail')); });
+    .catch(e => { console.warn(e); VF_BUSY.delete(rq.id); if (stt) stt.verify = (stt.verify || 0) + 1; render(); toast(/under_18/.test(String(e && (e.message || e))) ? FXL('vf_age_chk') : /doc_taken/.test(String(e && (e.message || e))) ? FXL('doc_taken_adm') : FXL('send_fail')); });
 }
 
 /* v126: a report's place in the admin's language (topic:/room: keys), older reports keep their text */

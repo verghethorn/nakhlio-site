@@ -1763,3 +1763,11 @@ c1484|Giriş kodu bu e-postaya gönderilsin mi?
 c1485|Gönder
 c1486|Vazgeç
 c1487|Fotoğraf yok
+c1488|Pasaport veya ikame numarası
+c1489|Bir belge — bir hesap. Numara yalnızca kontrol için kullanılır: karardan sonra silinir, yalnızca şifreli bir iz kalır.
+c1490|Belge numarasını girin: 5 ile 20 arası Latin harf ve rakam
+c1491|Bu belgeyle Nakhlio’da zaten bir hesap var. Bir belge — bir hesap. Sizin hesabınızsa ona giriş yapın. Belge ancak o hesap silindikten sonra serbest kalır.
+c1492|belge fotoğrafıyla karşılaştırın
+c1493|Numara yok (talep bu kuraldan önce gönderildi)
+c1494|Bu belge zaten başka bir hesaba bağlı — onaylanamaz
+c1495|Numara belgeyle uyuşmuyor

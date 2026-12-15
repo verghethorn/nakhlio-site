@@ -337,5 +337,13 @@ window.FX = {
   b_send: D("Отправить", "Send", "إرسال"),
   b_cancel: D("Отмена", "Cancel", "إلغاء"),
   no_photo: D("Нет фото", "No photo", "لا توجد صورة"),
+  docno_l: D("Номер паспорта или икамы", "Passport or iqama number", "رقم الجواز أو الإقامة"),
+  docno_hint: D("Один документ — один аккаунт. Номер нужен только для проверки: после решения он стирается, остаётся лишь зашифрованный отпечаток.", "One document — one account. The number is used only for the check: after the decision it is erased, only an encrypted fingerprint stays.", "وثيقة واحدة = حساب واحد. نستخدم الرقم للتحقق فقط: يُمحى بعد القرار ولا تبقى إلا بصمة مشفّرة."),
+  docno_err: D("Введите номер документа: от 5 до 20 латинских букв и цифр", "Enter the document number: 5 to 20 Latin letters and digits", "أدخل رقم الوثيقة: من 5 إلى 20 حرفاً لاتينياً ورقماً"),
+  doc_taken: D("Под этим документом уже есть аккаунт на Nakhlio. Один документ — один аккаунт. Если это ваш аккаунт — войдите в него. Документ освободится только после удаления того аккаунта.", "An account with this document already exists on Nakhlio. One document — one account. If it is your account, sign in to it. The document becomes free only after that account is deleted.", "يوجد بالفعل حساب بهذه الوثيقة على نخليو. وثيقة واحدة = حساب واحد. إن كان حسابك فسجّل الدخول إليه. لا تتحرر الوثيقة إلا بعد حذف ذلك الحساب."),
+  docno_chk: D("сверьте с фото документа", "check it against the document photo", "طابقه مع صورة الوثيقة"),
+  docno_none: D("Номер не указан (заявка подана до этого правила)", "No number (request sent before this rule)", "لا يوجد رقم (طلب أُرسل قبل هذه القاعدة)"),
+  doc_taken_adm: D("Этот документ уже привязан к другому аккаунту — одобрить нельзя", "This document is already tied to another account — it cannot be approved", "هذه الوثيقة مرتبطة بحساب آخر — لا يمكن الموافقة"),
+  vf_r_docno: D("Номер не совпадает с документом", "The number does not match the document", "الرقم لا يطابق الوثيقة"),
 };
 })();
