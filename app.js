@@ -176,9 +176,11 @@ const root = document.getElementById('root');
 let stack = [{ v: window.MG_APP ? 'mg' : 'home' }];
 const cur = () => stack[stack.length - 1];
 function go(v, p) { stack.push(Object.assign({ v }, p || {})); try { history.pushState({ n: stack.length }, ''); } catch (e) {} render(true); }
-function back() { if (stack.length > 1) { stack.pop(); render(true); } }
-addEventListener('popstate', () => { if (stack.length > 1) { stack.pop(); render(true); } });
-function tab(v) { if (window.MG_APP && !String(v).startsWith('mg')) v = 'mg'; stack = [{ v }]; render(true); }
+/* v136: once the person leaves the screen a link opened (?go=, ?chat=, ?u=…), the address drops it, so a refresh or a shared link does not open that screen again */
+const urlClean = () => { if (stack.length !== 1 || !/[?&](go|chat|shop|u|id|k|adm|deal)=/.test(location.search)) return; try { const q = new URLSearchParams(location.search); ['go', 'chat', 'shop', 'u', 'id', 'k', 'adm', 'deal'].forEach(x => q.delete(x)); const s2 = q.toString(); history.replaceState(history.state, '', location.pathname + (s2 ? '?' + s2 : '') + location.hash); } catch (e) {} };
+function back() { if (stack.length > 1) { stack.pop(); urlClean(); render(true); } }
+addEventListener('popstate', () => { if (stack.length > 1) { stack.pop(); urlClean(); render(true); } });
+function tab(v) { if (window.MG_APP && !String(v).startsWith('mg')) v = 'mg'; stack = [{ v }]; urlClean(); render(true); }
 
 function toast(msg) { if (window.__guardT && Date.now() - window.__guardT < 1500) return; const LP = window.LIVE && window.LIVE.profile; if (LP && LP.banned && window.FX && window.FX.banned_note && msg === L(window.FX.send_fail)) msg = L(window.FX.banned_note); /* v125: a banned person is told why, not «check the internet» */ /* v100: the text-guard message stays alone */ const b = document.getElementById('toasts'); /* v128: the same note again only restarts its timer; at most 2 notes at once */ const same = [...b.children].find(x => x.textContent === msg); if (same) { clearTimeout(same._t); same._t = setTimeout(() => same.remove(), 2600); return; } while (b.children.length >= 2) b.firstChild.remove(); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); el._t = setTimeout(() => el.remove(), 2600); }
 
@@ -256,7 +258,7 @@ function doInstall() {
 }
 function instBar() {
   let el = document.getElementById('instbar');
-  const show = isPhone() && !window.NK_BOT && !window.MG_APP && !isStandalone() && !isInApp() && !S.installed && !S.instHide && !(DEMO && S.demoSkip) && !!document.querySelector('.app');
+  const show = isPhone() && !window.NK_BOT && !window.MG_APP && !isStandalone() && !isInApp() && !S.installed && !S.instHide && !(DEMO && S.demoSkip) && !!document.querySelector('.app') && (cur() || {}).v === 'home'; /* v136: only on the home screen, so it never covers a button of another screen */
   if (!show) { if (el) el.remove(); return; }
   const pf = platform(), m = INST[lang] || INST.en;
   if (!el) { el = document.createElement('div'); el.id = 'instbar'; document.body.appendChild(el); }
@@ -705,8 +707,8 @@ V.lst = (p) => {
   const incl = (s === 'housing' || s === 'transport') && dealOf(x) === 'rent' ? inclBlock(x) : '';
   const rvb = LV && mode === 'item' ? reviewsBlock(x) : '';
   const price = `<div class="p"><b class="num">${esc(lstPrice(x))}</b><small>${esc(unitTxt(x.unit))}</small></div>`;
-  const side = x.mine && !d.sample ? `<aside class="lside"><div class="lcardx">${price}<button class="btn primary full" data-act="lstedit" data-v="${x.id}">${small('pen')}${FXL('edit_b')}</button></div></aside>` /* v126: the owner sees the price too */ : `<aside class="lside"><div class="lcardx">${price}${ist && ist.n && mode === 'item' ? rateLine(ist.n, ist.avg, { jump: true }) : ''}<button class="btn primary full" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>${LV && uid ? hostCard(x, 'side') : ''}</div></aside>`;
-  return { raw: true, cta: x.mine && !d.sample ? `${price}<button class="btn primary" data-act="lstedit" data-v="${x.id}">${small('pen')}${FXL('edit_b')}</button>` : `${price}<button class="btn primary" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>`, html: head + `
+  const side = x.mine && !d.sample ? `<aside class="lside"><div class="lcardx">${price}<button class="btn primary full" data-act="lstedit" data-v="${x.id}">${small('pen')}${FXL('edit_b')}</button></div></aside>` /* v126: the owner sees the price too */ : `<aside class="lside"><div class="lcardx">${price}${ist && ist.n && mode === 'item' ? rateLine(ist.n, ist.avg, { jump: true }) : ''}<button class="btn primary full" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(x.seller.name)}">${mgBtnIc()}${writeTxt()}</button>${LV && uid ? hostCard(x, 'side') : ''}</div></aside>`;
+  return { raw: true, cta: x.mine && !d.sample ? `${price}<button class="btn primary" data-act="lstedit" data-v="${x.id}">${small('pen')}${FXL('edit_b')}</button>` : `${price}<button class="btn primary" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(x.seller.name)}">${mgBtnIc()}${writeTxt()}</button>`, html: head + `
   <div class="sheetbody wrap"><div class="lgrid"><div class="lmain">
     <span class="tag green">${s === 'services' ? esc(L(svcK(x.cat)[2])) : s === 'ads' ? esc(L(adK(x.cat)[2])) : s === 'transport' ? t('s_transport') : t('s_housing')}</span>${sb ? ` <span class="tag ${dealOf(x) === 'buy' ? 'gold' : 'green'}">${XL('tag_' + dealOf(x))}</span>` : ''}${x.mine ? ` <span class="tag gold">${XL('my_l')}</span>` : ''}${d.urgent ? ` <span class="tag rose">${XL('urgent_tag')}</span>` : ''}${d.sample ? ` <span class="tag gold">${XL('sample_tag')}</span>` : ''}
     <h2 class="d-title" dir="auto" style="margin-top:8px">${esc(otx(x, x.title))}</h2>${rl}${trNote(x)}
@@ -1351,7 +1353,7 @@ V.family = () => ({ tabs: true, html: topbar(t('s_family')) + `<div class="wrap 
 const allEvents = () => MEN_EVENTS.concat(WOMEN_EVENTS);
 function eventCard(e, full) {
   const g = e.live ? e.mineG : S.going[e.id]; const n = e.going + (g ? 1 : 0); const cn = (e.comments || []).length + (S.cm['e:' + e.id] || []).length;
-  return `<div class="event"><div class="top"><span class="date">${ic('calendar')}</span><div style="flex:1;min-width:0"><b>${esc(L(e.title))}</b><small>${esc(evWhen(e.when))}</small><small>${small('pin')} ${esc(e.where)}</small><small>${t('event_org')}: ${pBtn(e.org, `<b style="color:var(--palm)">${esc(who(e.org))}</b>`)}</small></div></div>
+  return `<div class="event"><div class="top"><span class="date">${ic('calendar')}</span><div style="flex:1;min-width:0"><b>${esc(L(e.title))}</b>${trTag(e.title)}<small>${esc(evWhen(e.when))}</small><small>${small('pin')} ${esc(e.where)}</small><small>${t('event_org')}: ${pBtn(e.org, `<b style="color:var(--palm)">${esc(who(e.org))}</b>`)}</small></div></div>
     <div class="progress"><i style="width:${Math.min(100, n / e.need * 100)}%"></i></div>
     <div class="foot"><span class="num">${nf(n)} / ${nf(e.need)} ${t('going_n')}</span>${full ? '' : `<button class="btn sm soft" data-act="go" data-v="event" data-id="${e.id}">${small('chat')}<span class="num">${nf(cn)}</span></button>`}<button class="btn sm ${g ? 'green' : 'primary'}" data-act="going" data-v="${e.id}">${g ? ic('check') : '✋'} ${t('going')}</button></div></div>`;
 }
@@ -2018,7 +2020,11 @@ const VER = new Set(window.VERIFIED || []);
 const vmark = (n) => n === '@nk' || (window.LIVE && LV.byName(n) && LV.byName(n).id === LV.SYS) ? `<span class="vmk">${small('shield')}</span>` : (window.LIVE && LV.byName(n) ? LV.byName(n).verified : VER.has(n)) ? `<span class="vmk" title="${t('v_nakhlio')}">${small('check')}</span>` : '';
 let HELPS = null;
 function helpsOf(n) { if (!HELPS) { HELPS = {}; const all = [].concat(...Object.values(POSTS), FAMILY); for (const x of all) { HELPS[x.who] = (HELPS[x.who] || 0) + (x.helped || 0); for (const a of x.a || []) HELPS[a.who] = (HELPS[a.who] || 0) + (a.helped || 0); } } return HELPS[n] || 0; }
-function badgesOf(n, p) { const b = []; if (VER.has(n)) b.push('verified'); const h = helpsOf(n); if (h >= 30) b.push('mentor'); else if (h >= 10) b.push('helper'); if (p && p.rating >= 4.5 && (p.reviews || []).length >= 3) b.push('seller'); return b; }
+function badgesOf(n, p) { if (LV && LV.user && p && p.me) { /* v136: my own badges from the live data (was the demo list, so «Verified» stayed grey after the passport check) */
+    const id = meU(); const s = want('bdg:' + id, () => LV.badgeStats([id]).then(r => (r || [])[0] || {})) || {}; const off = s.badges_off || []; const b = [];
+    if ((LV.profile || {}).verified) b.push('verified'); const h = s.helps || 0; if (h >= 30) b.push('mentor'); else if (h >= 10) b.push('helper');
+    if ((s.reviews || 0) >= 3 && Number(s.rating) >= 4.5) b.push('seller'); return b.filter(k => k === 'verified' || !off.includes(k)); }
+  const b = []; if (VER.has(n)) b.push('verified'); const h = helpsOf(n); if (h >= 30) b.push('mentor'); else if (h >= 10) b.push('helper'); if (p && p.rating >= 4.5 && (p.reviews || []).length >= 3) b.push('seller'); return b; }
 const BADGE_UI = { verified: ['shield', () => t('v_nakhlio'), 'b_verified_d'], helper: ['star', () => FXL('b_helper'), 'b_helper_d'], mentor: ['star', () => FXL('b_mentor'), 'b_mentor_d'], seller: ['tag', () => FXL('b_seller'), 'b_seller_d'] };
 const daysTo = (d) => Math.ceil((new Date(d + 'T23:59:59+03:00') - Date.now()) / 864e5);
 function docsDue() { const out = []; for (const d of DOCS) { const v = (S.docs || {})[d.k]; if (v) { const n = daysTo(v); if (n <= 30) out.push({ d, n }); } } return out.sort((a, b) => a.n - b.n); }
@@ -2257,7 +2263,7 @@ function admUserSheet(uid) {
   const u = LV.cached(uid); if (!u) return; const meId = meU();
   const canBan = !u.is_owner && uid !== meId && (isOwner() || !u.is_admin);
   const btn = (act, label, cls) => `<button class="btn ${cls || 'soft'} full" style="margin-top:8px" data-x="${act}">${label}</button>`;
-  const w = sheet(`<div style="display:flex;gap:12px;align-items:center">${liveAv(uid, 'lg')}<div><h3 style="margin:0">${esc(u.name || '…')}</h3><small class="note">${u.is_owner ? FXL('owner_l') : u.is_admin ? FXL('adm') : ''}${u.banned ? ' · ' + FXL('banned_l') : ''}</small></div></div>
+  const w = sheet(`<div style="display:flex;gap:12px;align-items:center">${liveAv(uid, 'lg')}<div><h3 style="margin:0">${esc(u.name || '…')}${u.verified ? ' ✓' : ''}</h3><small class="note">${[u.is_owner ? FXL('owner_l') : u.is_admin ? FXL('adm') : '', u.banned ? FXL('banned_l') : '', u.gender === 'f' ? t('female') : u.gender === 'm' ? t('male') : '', u.mg_handle ? '@' + esc(u.mg_handle) : '', u.created_at ? new Date(u.created_at).toLocaleDateString(locale()) : ''].filter(Boolean).join(' · ')}</small></div></div>
     ${btn('open', t('open'))}${uid !== meId ? btn('verify', FXL(u.verified ? 'act_unverify' : 'act_verify')) + btn('warn', FXL('act_warn')) : ''}${canBan ? btn('ban', FXL(u.banned ? 'act_unban' : 'act_ban'), u.banned ? 'soft' : 'soft') : ''}${isOwner() && uid !== meId ? btn('udms', FXL('tab_dms')) + btn('umgdms', FXL('tab_dms') + ' · Magaam') : ''}${isOwner() && uid !== meId && !u.is_owner ? btn('admin', FXL(u.is_admin ? 'unmake_admin' : 'make_admin'), u.is_admin ? 'soft' : 'green') : ''}`);
   const done = (q) => { w.remove(); dropData('adm:u:'); dropData('adm:stats'); if (q !== 0) toast(FXL('saved')); render(); };
   const fail = (e) => toast(/admin_limit/.test(String(e && e.message)) ? FXL('admin_limit') : FXL('send_fail'));
@@ -2280,7 +2286,7 @@ const operatorView = (p) => {
     const st = want('adm:stats', () => LV.stats());
     const stat = (n, label, act, v) => `<button class="opstat" ${act ? `data-act="${act}" data-v="${v}"` : 'data-act="noop"'}><b class="num">${n == null ? '…' : nf(n)}</b><small>${label}</small></button>`;
     const strip = `<div class="opstats">${stat(st && st.users, FXL('st_users') + ' Nakhlio', 'ufilt', 'all')}${stat(st && st.mg_users, FXL('st_mg_users'), 'ufilt', 'mg')}${stat(st && st.verify, FXL('tab_verify'), 'opk', 'verify')}${stat(st && st.new7, FXL('st_new7'), 'ufilt', 'new7')}${stat(st && st.reports, FXL('tab_reports'), 'opk', 'reports')}${stat(st && st.support, FXL('sup_wait'), 'opk', 'chats')}${stat(st && st.banned, FXL('st_banned'), 'ufilt', 'banned')}${stat(st && st.verified, FXL('st_verified'), 'ufilt', 'verified')}${stat(st && st.admins, FXL('st_admins') + ' / 5', 'ufilt', 'admins')}${(() => { want('adm:usage', () => LV.usage()); const mx = usageMax(); return `<button class="opstat" data-act="opuse"><b class="num ${mx >= 85 ? 'bad' : mx >= 60 ? 'mid' : ''}">${mx == null ? '…' : pctTxt(mx)}</b><small>${FXL('use_t')}</small></button>`; })()}</div>${p.use ? usageCard('op') : ''}`;
-    const seg = `<div class="seg adseg" style="margin:4px 0 14px">${['chats', 'reports', 'verify', 'users'].map(x => `<button class="${x === k || ((k === 'udms' || k === 'umg') && x === 'users') ? 'on' : ''}" data-act="opk" data-v="${x}">${FXL('tab_' + x)}${x === 'verify' && st && st.verify ? ` <span class="num">${st.verify}</span>` : ''}</button>`).join('')}</div>`;
+    const seg = `<div class="seg adseg" style="margin:4px 0 14px">${['chats', 'reports', 'verify', 'users'].map(x => `<button class="${x === k || ((k === 'udms' || k === 'umg') && x === 'users') ? 'on' : ''}" data-act="opk" data-v="${x}">${FXL('tab_' + x)}${((n) => n ? ` <span class="num">${nf(n)}</span>` : '')(st && (x === 'verify' ? st.verify : x === 'reports' ? st.reports : x === 'chats' ? st.support : 0))}</button>`).join('')}</div>`;
     const uRow = (u) => `<button class="row-card" data-act="admuser" data-v="${u.id}">${liveAv(u.id)}<span class="grow"><span class="ttl" style="display:block">${esc(u.name || '…')}${u.verified ? ' ✓' : ''}</span><span class="sub" style="display:block">${u.is_owner ? FXL('owner_l') + ' · ' : u.is_admin ? FXL('adm') + ' · ' : ''}${u.banned ? `<b style="color:var(--rose)">${FXL('banned_l')}</b> · ` : ''}${u.gender === 'f' ? t('female') : t('male')} · ${new Date(u.created_at).toLocaleDateString(locale())}</span></span></button>`;
     let body = '';
     if (k === 'chats') { /* v131: questions waiting for an answer first, marked */ const wait = (id) => { const c = S.chats[id], l = c.msgs[c.msgs.length - 1]; return !!(l && l.who === c.user1); };
@@ -2621,7 +2627,7 @@ function parcelSheet() {
 let prayerTimer = null;
 let lastNavKey = '';
 function render(scrollTop) {
-  setDoc();
+  setDoc(); if (scrollTop === true) setTimeout(() => { try { if (typeof boot === 'function' && boot.dl !== undefined) instBar(); } catch (e) {} }, 0); /* v136: the install bar follows the screen (home only) */
   const c = cur(); const fn = V[c.v] || V.home; const r = fn(c);
   if (isAdmin() && r && r.html) r.html = r.html.replace(/<button[^>]*data-act="(?:compose|levent|lstnew|postad|postparcel)"[^>]*>[\s\S]*?<\/button>/g, '');
   const rootTabs = ['home', 'explore', 'chats', 'saved', 'profile'];
