@@ -556,7 +556,7 @@ const DEALS = ['rent', 'sale']; // v109: «Хочу купить» removed by th
 const dealOf = (x) => (x.term === 'sale' || x.term === 'buy' ? x.term : 'rent');
 const isSB = (x) => (x.section === 'housing' || x.section === 'transport') && dealOf(x) !== 'rent';
 const dealTag = (x) => (isSB(x) ? `<span class="chip-on-photo deal ${dealOf(x)}">${XL('tag_' + dealOf(x))}</span>` : '');
-const postKey = (sec, deal) => (sec === 'housing' ? { sale: 'post_hs', buy: 'post_hb' }[deal] || 'post_h' : sec === 'transport' ? { sale: 'post_ts', buy: 'post_tb' }[deal] || 'post_t' : 'post_s');
+const postKey = (sec, deal) => (sec === 'housing' ? { sale: 'post_hs', buy: 'post_hb' }[deal] || 'post_h' : sec === 'transport' ? { sale: 'post_ts', buy: 'post_tb' }[deal] || 'post_t' : sec === 'ads' ? 'post_a' : 'post_s');
 const dealSeg = (deal) => `<div class="seg deal-seg">${DEALS.map(k => `<button class="${k === deal ? 'on' : ''}" data-act="deal" data-v="${k}">${XL('tab_' + k)}</button>`).join('')}</div>`;
 const lstSort = (items, sort) => items.slice().sort((a, b) => sort === 'cheap' ? (a.price ?? 1e12) - (b.price ?? 1e12) : sort === 'exp' ? (b.price ?? -1) - (a.price ?? -1) : new Date(b.at) - new Date(a.at));
 const sampleTag = (x) => (x.d && x.d.sample ? `<span class="chip-on-photo sample">${XL('sample_tag')}</span>` : '');
@@ -659,8 +659,9 @@ function liveAds(p) {
     <div style="margin-top:12px">${items.length ? lstList(items, 'ads') : `<div class="empty">${emptyIllus('chat')}<b>${XL('none_yet')}</b>${XL('ads_be_first')}</div>`}</div>
     <button class="btn primary full" style="margin-top:16px" data-act="lstnew" data-v="ads" data-id="${k[0]}">${ic('plus')}${XL('post_a')}</button></div>` };
   }
-  return { tabs: true, html: topbar(t('s_ads')) + `<div class="wrap">
+  return { tabs: true, html: topbar(t('s_ads'), { right: postBtn('ads') }) + `<div class="wrap">
     <div class="card svc-top"><span>${ic('tag')}</span><div><b>${t('s_ads')}</b><div>${XL('ads_sub')}</div></div></div>
+    <button class="btn primary full" style="margin-top:12px" data-act="lstnew" data-v="ads">${ic('plus')}${XL('post_a')}</button>
     <div class="topics" style="margin-top:14px">${ADK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="ads" data-id="${k}">${nbadge(newN('ads:' + k, all.filter(x => x.cat === k)))}<i class="svc-ph b-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]} c-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]}">${ic(i)}<img src="img/ads/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${cntN(cnt(k))}</small></span></button>`).join('')}</div>
     ${all.length ? `<h3 class="svc-h">${XL('svc_latest')}</h3>${lstList(all.slice().sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 6), 'ads')}` : ''}</div>` };
 }
@@ -1385,7 +1386,7 @@ const PLEDGE = {
 S.pledge = S.pledge || {};
 function pledgeView(which) {
   const col = which === 'men' ? 'sky' : 'rose';
-  const q = (k) => `<figure class="ayah"><p class="ar" dir="rtl" lang="ar">${PLEDGE[k].ar}</p>${lang !== 'ar' ? `<p class="tr">${esc(L(PLEDGE[k]))}</p>` : ''}<figcaption>${esc(L(PLEDGE[k].src))}</figcaption></figure>`;
+  const q = (k) => `<figure class="ayah"><p class="ar" dir="rtl" lang="ar">${PLEDGE[k].ar}</p>${lang !== 'ar' ? `<p class="tr">${esc(L(PLEDGE[k]))}</p>` : ''}<figcaption>${esc(L(PLEDGE[k].src).replace(/\d+/g, (m) => nfy(+m)))}</figcaption></figure>`;
   return { tabs: true, html: topbar(t('s_' + which)) + `<div class="wrap narrow"><div class="card pledge">
     <span class="pl-ic b-${col} c-${col}">${ic(which === 'men' ? 'male' : 'female')}</span>
     <h2>${esc(L(PLEDGE.title))}</h2><p class="pl-intro">${esc(L(PLEDGE['intro_' + which]))}</p>
@@ -1559,7 +1560,7 @@ function trMsg(m) { if (!LV || !m.lang || m.lang === lang || m.from === 'me') re
 function applyLive(pr) {
   S.hadAcc = 1;
   for (const k of Object.keys(S.chats)) if (!S.chats[k].live) delete S.chats[k];
-  if (pr) { S.me = meFrom(pr); if (pr.ui_lang && pr.ui_lang !== lang && LANGS.some(l => l.code === pr.ui_lang)) { lang = pr.ui_lang; S.lang = lang; } LV.onMessage(onLiveMessage); liveSyncChats(true); }
+  if (pr) { S.me = meFrom(pr); if (!S.me.admin && S.adminMode) { S.adminMode = false; save(); } /* v137: rights taken away — forget the saved admin mode */ if (pr.ui_lang && pr.ui_lang !== lang && LANGS.some(l => l.code === pr.ui_lang)) { lang = pr.ui_lang; S.lang = lang; } LV.onMessage(onLiveMessage); liveSyncChats(true); }
   else if (S.me && !(LV && LV.offline)) delete S.me;
   save();
 }
@@ -1723,6 +1724,7 @@ function openDeep0(url) {
   if (u.searchParams.get('adm') && canAdmin() && !isAdmin()) { S.adminMode = true; save(); dropData('mg:'); window.__admWait = 0; }
   /* v125: a link to a chat or shop that does not exist says so (was: an empty card with an active «Write» button) */
   const badLink = () => { stack = [{ v: 'home' }]; render(true); setTimeout(() => toast(FXL('link_bad')), 300); };
+  if (ch && !uu) return badLink(); /* v137: a cut-off chat link says so instead of silently showing home */
   if (ch && uu) { if (!/^[0-9a-f-]{36}$/i.test(ch)) return badLink(); LV.mgChatById(ch).then(c => { if (!c || (c.user1 !== uu && c.user2 !== uu)) return badLink(); stack = [{ v: 'mgchats' }, { v: 'mgchat', id: ch, u: uu }]; render(true); deepHist(); }).catch(badLink); return; }
   const sh = u.searchParams.get('shop'); if (sh) { if (!/^[0-9a-f-]{36}$/i.test(sh)) return badLink(); LV.fetchProfile(sh).then(p => { if (!p) return badLink(); stack = [{ v: 'mg' }, { v: 'mgshop', id: sh }]; render(true); deepHist(); }).catch(badLink); return; }
   if (uu && !ch && window.LIVE && LIVE.byHandle) { LIVE.byHandle(uu).then(p => { if (p) { stack = [{ v: 'mg' }, { v: p.shop_on ? 'mgshop' : 'mgp', id: p.id }]; render(true); } }).catch(() => {}); return; }
