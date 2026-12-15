@@ -1757,3 +1757,9 @@ c1478|Atau tulis sebabnya dengan perkataan sendiri
 c1479|Pilih sebab atau tuliskannya
 c1480|Hanya pemilik laman boleh melakukan ini
 c1481|Iklan ini telah dipadam
+c1482|Laporkan ini kepada pentadbiran?
+c1483|Apa masalahnya? (pilihan)
+c1484|Hantar kod log masuk ke e-mel ini?
+c1485|Hantar
+c1486|Batal
+c1487|Tiada foto

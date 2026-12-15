@@ -331,5 +331,11 @@ window.FX = {
   vfr_need: D("Выберите причину или напишите её", "Choose a reason or write one", "اختر سبباً أو اكتبه"),
   no_rights: D("Это может сделать только владелец сайта", "Only the site owner can do this", "لا يستطيع ذلك إلا مالك الموقع"),
   item_gone: D("Объявление удалено", "This listing was removed", "تم حذف هذا الإعلان"),
+  rep_q: D("Пожаловаться администрации?", "Report this to the administration?", "إبلاغ الإدارة عن هذا؟"),
+  rep_opt: D("Что не так? (необязательно)", "What is wrong? (optional)", "ما المشكلة؟ (اختياري)"),
+  code_q: D("Отправить код для входа на эту почту?", "Send a sign-in code to this e-mail?", "إرسال رمز الدخول إلى هذا البريد؟"),
+  b_send: D("Отправить", "Send", "إرسال"),
+  b_cancel: D("Отмена", "Cancel", "إلغاء"),
+  no_photo: D("Нет фото", "No photo", "لا توجد صورة"),
 };
 })();

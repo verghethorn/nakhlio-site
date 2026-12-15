@@ -181,7 +181,7 @@ ru: {
   photo_credit: 'Фото в прототипе: Unsplash.',
   reset: 'Сбросить демо',
   majlis_tag: 'Спросите — ответят те, кто уже прошёл',
-  ask_q: 'Задать вопрос', share_exp: 'Рассказать, как я это сделал',
+  ask_q: 'Задать вопрос', share_exp: 'Поделиться опытом',
   helped: 'Помогло', answers: 'ответа', experience_from: 'Опыт от',
   official: 'Официальный источник',
   rules_title: 'Правила Nakhlio 🤝',

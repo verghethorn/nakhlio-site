@@ -344,13 +344,13 @@ V.home = () => {
       <h1 class="hero4-loc">${esc(XL('h4_loc'))}</h1>
       <p class="hero5-tag">${esc(XL('h5_tag'))}</p></div>
   </div>
-  ${LV && LV.profile && LV.profile.banned ? `<button class="banner" data-act="support" style="margin:12px auto 0;width:calc(100% - 32px);max-width:1180px;text-align:start">${ic('shield')}<div>${FXL('banned_note')}</div></button>` : ''}<!-- v126: a banned person sees it on the home page -->
   <div class="prayer" id="prayerCard">
     <div class="prayer-head"><span class="prayer-ico">${ic('moon')}</span><div><small>${t('next_prayer')}</small><b>${t(np.nx)} · <span class="num">${hm(np.pt[np.nx])}</span></b></div>
     <div class="cd"><small>${t('in_time')}</small><b class="num" id="cd">${cdTxt(np.left)}</b></div></div>
     <div class="prayer-row">${prow}</div><div class="prayer-note">${t('prayer_note')}</div>
   </div>
   <div class="wrap">
+    ${LV && LV.profile && LV.profile.banned ? `<button class="banner" data-act="support" style="margin:0 0 14px;width:100%;text-align:start">${ic('shield')}<div>${FXL('banned_note')}</div></button>` : ''}<!-- v127: below the prayer card, where it is seen -->
     <div class="bigcats">
       <button class="bigcat" data-act="go" data-v="housing">${nbadge(secNew('housing'), 'big')}<img loading="lazy" decoding="async" src="${img('liv1')}" alt=""><span><b>${t('s_housing')}</b><small>${t('s_housing_d')}</small></span></button>
       <button class="bigcat" data-act="go" data-v="transport">${nbadge(secNew('transport'), 'big')}<img loading="lazy" decoding="async" src="${img('car2')}" alt=""><span><b>${t('s_transport')}</b><small>${t('s_transport_d')}</small></span></button>
@@ -977,7 +977,7 @@ function commentsBlock(key, list, opts) {
     const mine = c.who === '@me';
     return `<div class="cmt ${c.to ? 'sub' : ''}">${pBtn(c.who, avatar(c.who))}<div class="cb">
       <div class="cw">${pBtn(c.who, `<b>${esc(who(c.who))}</b>${vmark(c.who)}`)}${c.to ? `<span class="to">${small('chev')}${esc(who(c.to))}</span>` : ''}${c.date ? `<small class="num">${c.date}</small>` : ''}</div>
-      <p>${esc(txt(c.text))}</p>
+      <p dir="auto">${esc(txt(c.text))}</p>
       ${mine ? '' : `<div class="ca"><button data-act="reply" data-k="${key}" data-v="${esc(c.who)}">${small('chat')}${t('reply')}</button>${opts.nodm ? '' : `<button data-act="dm" data-v="${esc(c.who)}">${small('send')}${t('dm')}</button>`}${c.cid && LV && c.helped != null ? `<button class="${c.mineH ? 'on' : ''}" data-act="lhelp" data-v="cm:${c.cid}" data-on="${c.mineH ? 1 : 0}">${small('check')}${t('helped')} · <span class="num">${nf(c.helped)}</span></button>` : c.helped != null ? `<span class="num">${small('check')}${nf(c.helped)}</span>` : ''}${c.cid && LV ? `<button data-act="lrep" data-v="cm:${c.cid}" data-a="${c.uid || ''}" aria-label="${t('report')}">${small('flag')}${t('report')}</button>` : ''}</div>`}
     </div></div>`;
   }).join('');
@@ -1214,7 +1214,7 @@ function inclBlock(x) { const a = (x.d && x.d.amen || []).filter(k => AMEN_X[k] 
   const open = RVUI.incl === x.id; const show = open ? a : a.slice(0, 6);
   return `<div class="block"><h4>${RX('incl_t')}</h4><div class="amen">${show.map(k => `<span>${ic(amenIc(k))}${esc(amenTx(k))}</span>`).join('')}</div>${a.length > 6 && !open ? `<button class="btn soft" style="margin-top:12px" data-act="inclall" data-v="${x.id}">${RX('incl_all', { n: nf(a.length) })}</button>` : ''}</div>`; }
 /* 6.9 description folded to 6 lines with «Show more» */
-const descBlock = (x) => (x.desc ? `<div class="block"><h4>${t('description')}</h4><p class="dtxt clamp6" style="white-space:pre-wrap">${esc(otx(x, x.desc))}</p><button class="link rvmore" data-act="rvmore" hidden>${RX('more')}</button></div>` : '');
+const descBlock = (x) => (x.desc ? `<div class="block"><h4>${t('description')}</h4><p class="dtxt clamp6" dir="auto" style="white-space:pre-wrap">${esc(otx(x, x.desc))}</p><button class="link rvmore" data-act="rvmore" hidden>${RX('more')}</button></div>` : '');
 // after render: show «Show more» only where the text is really cut
 function clampCheck() { document.querySelectorAll('.clamp4,.clamp6').forEach(p => { const b = p.nextElementSibling; if (b && b.classList.contains('rvmore')) b.hidden = !(p.scrollHeight > p.clientHeight + 2) && !p.classList.contains('open'); }); }
 /* 6.5 all reviews sheet */
@@ -1275,7 +1275,7 @@ function rvAct(a, v, el, after) {
   if (a === 'rvdel') { if (!confirm(RX('rv_del_q'))) return true; LV.delReview(+v).then(re).catch(() => toast(FXL('send_fail'))); return true; }
   if (a === 'rvhide') { LV.hideReview(+v, el.dataset.id === '1').then(re).catch(() => toast(FXL('send_fail'))); return true; }
   if (a === 'rvreply') { const r = rvFind(+v); if (r) rvReplySheet(r); return true; }
-  if (a === 'rvreport') { if (!LV || !LV.user) return authSheet(), true; LV.report('review', v, '').then(() => toast(t('reported'))).catch(() => toast(FXL('send_fail'))); return true; }
+  if (a === 'rvreport') { if (!LV || !LV.user) return authSheet(), true; repAsk().then(why => { if (why !== false) LV.report('review', v, why).then(() => toast(t('reported'))).catch(() => toast(FXL('send_fail'))); }); return true; }
   if (a === 'trorig' && /^r[vr]\d+$/.test(v || '')) { ORIG[v] = !ORIG[v]; const box = document.querySelector('.rvsheet'); if (box && after) after(); else render(); return true; }
   return false; }
 window.NKRV = { RX, rvN, rvAvgTxt, rvStars, reviewCard, rvBig, rvBars, rateLine, rateChip, rvFormSheet, rvPickSheet, rvAllSheet, rvAct, clampCheck, rvAgo };
@@ -1310,7 +1310,7 @@ const postsFor = (k) => (window.LIVE ? [] : S.posts[k] || []).concat(POSTS[k] ||
 function postHtml(pst, i, k) {
   if (pst.id && LV) { const key = 'f:' + pst.id; const n = (pst.a || []).length; const mine = pst.who === '@me';
     return `<div class="post ${pst.hidden ? 'hid' : ''}"><div class="who">${pBtn(pst.who, avatar(pst.who, 'sm'))}${pBtn(pst.who, `<b style="color:var(--ink)">${esc(who(pst.who))}</b>${vmark(pst.who)}`)}<span class="num">· ${pst.date}</span><span class="tag ${pst.q ? 'gold' : 'green'}">${pst.q ? t('q_tag') : t('e_tag')}</span></div>
-    <p>${esc(txt(pst.text))}</p>${pst.text.lang && pst.text.lang !== lang ? ((st) => st === 'wait' ? '' : `<span class="mgtr" style="margin:0 0 6px">${small('translate')}${st === 'ok' ? t('auto_tr') : st === 'guest' ? FXL('tr_login') : FXL('tr_fail')}</span>`)(pst.text.__live ? trState(pst.text) : 'ok') : ''}
+    <p dir="auto">${esc(txt(pst.text))}</p>${pst.text.lang && pst.text.lang !== lang ? ((st) => st === 'wait' ? '' : `<span class="mgtr" style="margin:0 0 6px">${small('translate')}${st === 'ok' ? t('auto_tr') : st === 'guest' ? FXL('tr_login') : FXL('tr_fail')}</span>`)(pst.text.__live ? trState(pst.text) : 'ok') : ''}
     <div class="acts">${mine ? `<span class="hlself">${ic('check')}${t('helped')} · <span class="num">${nf(pst.helped)}</span></span>` : `<button class="${pst.mineH ? 'on' : ''}" data-act="lhelp" data-v="forum:${pst.id}" data-on="${pst.mineH ? 1 : 0}">${ic('check')}${t('helped')} · <span class="num">${nf(pst.helped)}</span></button>`}
     <button data-act="comment" data-k="${key}">${ic('chat')}${t('comment')} · <span class="num">${nf(n)}</span></button>
     ${mine ? '' : `<button data-act="dm" data-v="${esc(pst.who)}" aria-label="${t('dm')}" title="${t('dm')}">${ic('send')}</button>`}
@@ -1320,7 +1320,7 @@ function postHtml(pst, i, k) {
   if (S.reported[id]) return '';
   const key = 'p:' + id; const n = (pst.a || []).length + (S.cm[key] || []).length;
   return `<div class="post"><div class="who">${pBtn(pst.who, avatar(pst.who, 'sm'))}${pBtn(pst.who, `<b style="color:var(--ink)">${esc(who(pst.who))}</b>${vmark(pst.who)}`)}${pst.date ? `<span class="num">· ${pst.date}</span>` : ''}<span class="tag ${pst.q ? 'gold' : 'green'}">${pst.q ? t('q_tag') : t('e_tag')}</span></div>
-    <p>${esc(txt(pst.text))}</p>
+    <p dir="auto">${esc(txt(pst.text))}</p>
     <div class="acts"><button class="${hl ? 'on' : ''}" data-act="helped" data-v="${id}">${ic('check')}${t('helped')} · <span class="num">${nf((pst.helped || 0) + (hl ? 1 : 0))}</span></button>
     <button data-act="comment" data-k="${key}">${ic('chat')}${t('comment')} · <span class="num">${nf(n)}</span></button>
     ${pst.who !== '@me' ? `<button data-act="dm" data-v="${esc(pst.who)}" aria-label="${t('dm')}" title="${t('dm')}">${ic('send')}</button>` : ''}
@@ -1328,7 +1328,7 @@ function postHtml(pst, i, k) {
     ${n || openC[key] ? `<div class="thread">${commentsBlock(key, pst.a, { collapsed: true })}</div>` : ''}</div>`;
 }
 V.majlis = () => {
-  if (!S.rulesOk) setTimeout(rulesSheet, 250);
+  if (!S.rulesOk && !rulesSheet.t) rulesSheet.t = setTimeout(() => { rulesSheet.t = 0; if (cur().v === 'majlis' || cur().v === 'topic') rulesSheet(); }, 250);
   return { tabs: true, html: topbar(t('s_majlis')) + `<div class="wrap">
   <div class="card" style="background:var(--palm);color:#fff;display:flex;gap:14px;align-items:center"><span style="width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none">${ic('majlis').replace('<svg', '<svg style="width:28px;height:28px"')}</span><div><b style="font-size:17px">${t('s_majlis')}</b><div style="opacity:.85;font-size:13.5px">${t('majlis_tag')}</div></div></div>
   <button class="banner" style="margin-top:12px;width:100%;text-align:start" data-act="rules">${ic('info')}<div><b>${t('rules_title')}</b>${t('rules_text').split('<br>')[0]}</div></button>
@@ -1418,7 +1418,7 @@ V.room = (p) => {
   const msgs = r.msgs.concat(mine);
   const bub = msgs.map(m => m.who === '@me'
     ? `<div class="bubble me">${m.to ? `<span class="rto">${small('chev')}${esc(who(m.to))}</span>` : ''}${esc(txt(m.text))}</div>`
-    : `<div class="msg">${pBtn(m.who, avatar(m.who))}<div class="bubble op">${pBtn(m.who, `<b class="nm">${esc(who(m.who))}${vmark(m.who)}</b>`)}${m.to ? `<span class="rto">${small('chev')}${esc(who(m.to))}</span>` : ''}${esc(txt(m.text))}<div class="ma">${LV && m.mid ? (isAdmin() ? `<button data-act="ldel" data-v="room:${m.mid}">${FXL('act_delete')}</button>${m.uid && m.who !== '@nk' ? `<button data-act="admuser" data-v="${m.uid}">${FXL('act_ban')}</button>` : ''}` : m.who === '@nk' ? '' : `<button data-act="lrep" data-v="room:${m.mid}" data-a="${m.uid || ''}">${t('report')}</button>`) : ''}${m.who === '@nk' ? '' : `<button data-act="rreply" data-v="${esc(m.who)}">${t('reply')}</button><button data-act="dm" data-v="${esc(m.who)}">${t('dm')}</button>`}</div></div></div>`).join('');
+    : `<div class="msg">${pBtn(m.who, avatar(m.who))}<div class="bubble op">${pBtn(m.who, `<b class="nm">${esc(who(m.who))}${vmark(m.who)}</b>`)}${m.to ? `<span class="rto">${small('chev')}${esc(who(m.to))}</span>` : ''}<span dir="auto">${esc(txt(m.text))}</span>${trTag(m.text)}<div class="ma">${LV && m.mid ? (isAdmin() ? `<button data-act="ldel" data-v="room:${m.mid}">${FXL('act_delete')}</button>${m.uid && m.who !== '@nk' ? `<button data-act="admuser" data-v="${m.uid}">${FXL('act_ban')}</button>` : ''}` : m.who === '@nk' ? '' : `<button data-act="lrep" data-v="room:${m.mid}" data-a="${m.uid || ''}">${t('report')}</button>`) : ''}${m.who === '@nk' ? '' : `<button data-act="rreply" data-v="${esc(m.who)}">${t('reply')}</button><button data-act="dm" data-v="${esc(m.who)}">${t('dm')}</button>`}</div></div></div>`).join('');
   const wt = watching(sp); const asA = LV && isAdmin();
   const asBar = LV && isAdmin() ? `<div class="banner ${asA ? 'green' : ''}" style="font-size:12.5px">${ic('shield')}<div style="flex:1">${FXL('adm_invis')}</div></div>` : '';
   return { composer: 'room', html: topbar(L(r.name), isAdmin() ? { right: `<span class="tag green num">${nf(r.n)} ${tn('members', r.n)}</span>` } : {}) + `<div class="wrap chat-wrap">
@@ -1825,6 +1825,7 @@ function gateRegLive() {
     if (a === 'send' || a === 'send2') {
       if (a === 'send') { lreg.email = scope.querySelector('#lemail').value.trim().toLowerCase(); const nl = scope.querySelector('#llang').value; if (nl !== lang) { lang = nl; S.lang = nl; save(); } }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lreg.email)) { lreg.errs.email = t('err_email'); return gateRegLive(); }
+      if (a === 'send' && !(await askSheet(FXL('code_q'), `<b dir="ltr" style="word-break:break-all">${esc(lreg.email)}</b>`))) return; /* v127: the e-mail is shown before a code is sent */
       busy(b, true);
       try { await LV.sendCode(lreg.email, lang); lreg.step = 2; toast(FXL('code_sent') + ' ' + lreg.email); } catch (e) { toast(FXL('send_fail')); console.warn(e); }
       busy(b, false); return TR_LANGS.includes(lang) && !(window.TR && window.TR[lang]) ? boot() : gateRegLive();
@@ -1865,10 +1866,15 @@ function gateRegLive() {
 }
 
 /* v121: a failed translation is marked (c[k+'!'] = time) so the note says «translation unavailable», not «translated»; retried after a minute; repaints are batched */
-const trPaint = () => { clearTimeout(trPaint.t); trPaint.t = setTimeout(() => { if (!document.querySelector('.sheet-wrap') && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) render(); }, 250); };
+/* v127: the chat composer keeps its text and focus across the repaint (a room opened with the cursor in it never showed translations); otherwise a busy screen is retried, not skipped */
+const trPaint = () => { clearTimeout(trPaint.t); trPaint.t = setTimeout(() => { const a = document.activeElement; const comp = a && a.id === 'msg';
+  if (document.querySelector('.sheet-wrap') || (!comp && a && /TEXTAREA|INPUT/.test(a.tagName))) return void (trPaint.t2 = setTimeout(trPaint, 1500));
+  if (!comp) return render(); const v = a.value, c = cur(); c.draft = v; render(); const m = document.getElementById('msg'); if (m) { m.value = v; m.focus(); try { m.setSelectionRange(v.length, v.length); } catch (e) {} } }, 250); };
 function liveTx(o) { const c = liveTx.c || (liveTx.c = {}); if (!o.lang || o.lang === lang || !window.LIVE || !window.LIVE.user) return o.t; const k = o.lang + '|' + lang + '|' + o.t; if (c[k]) return c[k]; /* v124: guests are not translated (the server needs a sign-in) — no failing calls */
   if (c[k + '!'] && Date.now() - c[k + '!'] > 60000) { delete c[k + '!']; delete c[k + '#']; }
   if (!c[k + '#']) { c[k + '#'] = 1; window.LIVE.translate(o.t, o.lang, lang, true).then(r => { if (r) { c[k] = r; window.__trDown = 0; } else { c[k + '!'] = Date.now(); window.__trDown = Date.now(); } trPaint(); }); } return o.t; }
+/* v127: the «translated / translation unavailable» note, the same in rooms as in the Majlis */
+const trTag = (o) => (o && o.__live && o.lang && o.lang !== lang ? ((st) => st === 'wait' ? '' : `<span class="mgtr" style="margin:4px 0 0;display:flex">${small('translate')}${st === 'ok' ? t('auto_tr') : st === 'guest' ? FXL('tr_login') : FXL('tr_fail')}</span>`)(trState(o)) : '');
 const trState = (o) => { if (!window.LIVE || !window.LIVE.user) return 'guest'; const c = liveTx.c || {}; const k = o.lang + '|' + lang + '|' + o.t; return c[k] ? 'ok' : c[k + '!'] ? 'fail' : 'wait'; };
 const lt = (body, lg) => ({ __live: 1, t: body || '', lang: lg || '' });
 const ym = (d) => postedTxt(d); /* v125: «сегодня» / «14 дек.» in the reader's language, not raw «2026-12» */
@@ -2251,7 +2257,7 @@ const operatorView = (p) => {
       body = vr === undefined ? `<p class="note">…</p>` : !vr || !vr.length ? `<p class="note">${FXL('vf_none')}</p>` : (vtot > vr.length ? `<p class="note" style="margin:0 0 10px">${FXL('vf_more').replace('{n}', nf(vr.length)).replace('{t}', nf(vtot))}</p>` : '') + `<div class="list one">${vr.map(r => { const pr = LV.cached(r.user_id) || {}; const docU = want('adm:vfd:' + r.id, () => LV.verifyDoc(r.doc_path)); const selU = r.selfie_path ? want('adm:vfs:' + r.id, () => LV.verifyDoc(r.selfie_path)) : null;
         return `<div class="card"><div style="display:flex;gap:10px;align-items:center"><button class="pbtn" data-act="admuser" data-v="${r.user_id}">${liveAv(r.user_id, 'lg')}</button><div style="flex:1;min-width:0"><b>${esc(pr.name || '…')}${pr.mg_name && pr.mg_name !== pr.name ? ` · ${esc(pr.mg_name)}` : ''}</b><div class="sub">${r.app === 'magaam' ? 'Magaam' : 'Nakhlio'} · ${new Date(r.created_at).toLocaleString(locale())}</div>${r.purpose ? `<div class="tag gold" style="margin-top:4px">${esc(XL('wants'))}: ${esc(r.purpose === 'services' ? XL('svc_title') : r.purpose === 'ads' ? t('s_ads') : t('s_' + r.purpose))}</div>` : ''}</div></div>
           <div class="vfpnrow"><small>${FXL('pname_l')}</small><b dir="ltr">${r.pname ? esc(r.pname) : '—'}</b></div>
-          <div class="vfcmp">${r.selfie_path ? `<figure class="doc">${selU ? `<a href="${esc(selU)}" target="_blank" rel="noopener"><span style="background-image:${cu(selU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_selfie')}</figcaption></figure>` : ''}<figure><span style="background-image:${cu(pr.photo_url || pr.mg_avatar || '')}"></span><figcaption>${FXL('vf_s1a')}</figcaption></figure><div class="banner" style="font-size:12.5px;margin:8px 0">${ic('info')}<div>${FXL('vf_age_chk')}${r.byear ? ` · ${FXL('byear_l')}: <b class="num">${r.byear}</b>` : ` · <b>${FXL('vf_age_none')}</b>`}</div></div><figure class="doc">${docU ? `<a href="${esc(docU)}" target="_blank" rel="noopener"><span style="background-image:${cu(docU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_s2')}</figcaption></figure></div>
+          <div class="vfcmp">${r.selfie_path ? `<figure class="doc">${selU ? `<a href="${esc(selU)}" target="_blank" rel="noopener"><span style="background-image:${cu(selU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_selfie')}</figcaption></figure>` : ''}<figure>${pr.photo_url || pr.mg_avatar ? `<span style="background-image:${cu(pr.photo_url || pr.mg_avatar)}"></span>` : `<span class="vfnoph">${FXL('no_photo')}</span>`}<figcaption>${FXL('vf_s1a')}</figcaption></figure><div class="banner" style="font-size:12.5px;margin:8px 0">${ic('info')}<div>${FXL('vf_age_chk')}${r.byear ? ` · ${FXL('byear_l')}: <b class="num">${r.byear}</b>` : ` · <b>${FXL('vf_age_none')}</b>`}</div></div><figure class="doc">${docU ? `<a href="${esc(docU)}" target="_blank" rel="noopener"><span style="background-image:${cu(docU)}"></span></a>` : '<span></span>'}<figcaption>${FXL('vf_s2')}</figcaption></figure></div>
           <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm green" data-act="vfyes" data-v="${r.id}">${small('check')}${FXL('vf_approve')}</button><button class="btn sm soft" data-act="vfno" data-v="${r.id}">${FXL('vf_reject')}</button></div></div>`; }).join('')}</div>`; }
     else if (k === 'umg' && isOwner()) { const ds = want('adm:umg:' + p.uid, () => LV.mgUserChats(p.uid));
       body = `<h3 style="margin:0 0 10px">${esc(pname(p.uid))} · ${FXL('tab_dms')} · Magaam</h3>` + (ds === undefined ? `<p class="note">…</p>` : !ds || !ds.length ? `<p class="note">${FXL('no_dms')}</p>` : `<div class="list one">${ds.map(c => { const o = c.user1 === p.uid ? c.user2 : c.user1; return `<button class="row-card" data-act="admmgw" data-v="${c.id}">${liveAv(o)}<span class="grow"><span class="ttl" style="display:block">${esc(pname(p.uid))} ↔ ${esc(pname(o))}</span><span class="sub" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last_body || '')}</span></span><small class="num">${new Date(c.last_at).toLocaleDateString(locale())}</small></button>`; }).join('')}</div>`); }
@@ -2316,10 +2322,17 @@ function sheet(html) {
   host.appendChild(w); return w;
 }
 function rulesSheet() {
-  const w = sheet(`<h3>${t('rules_title')}</h3><p style="line-height:1.6;margin:8px 0 10px">${t('rules_text')}</p><button class="btn green full" data-close>${t('understood')}</button>`);
+  if (document.querySelector('.sheet-wrap.rules-w')) return; // v127: one rules sheet at a time, however many renders ask for it
+  const w = sheet(`<h3>${t('rules_title')}</h3><p style="line-height:1.6;margin:8px 0 10px">${t('rules_text')}</p><div class="sheet-foot"><button class="btn green full" data-close>${t('understood')}</button></div>`); w.classList.add('rules-w');
   w.querySelector('[data-close]').addEventListener('click', () => { S.rulesOk = true; save(); });
 }
 
+/* v127: a small «are you sure?» sheet; resolves true/false. withNote adds an optional text box (resolves the text, '' allowed) */
+function askSheet(title, body, okLbl, withNote) { return new Promise(res => { let done = false; const fin = (v) => { if (done) return; done = true; res(v); };
+  const w = sheet(`<h3>${title}</h3>${body ? `<p style="line-height:1.55;margin:6px 0 12px">${body}</p>` : ''}${withNote ? `<div class="field"><label for="asknote">${FXL('rep_opt')}</label><textarea id="asknote" rows="3" maxlength="500"></textarea></div>` : ''}<div class="two-btn" style="margin-top:12px"><button class="btn soft" data-close>${FXL('b_cancel')}</button><button class="btn primary" data-ok>${okLbl || FXL('b_send')}</button></div>`);
+  w.querySelector('[data-ok]').addEventListener('click', () => { const n = w.querySelector('#asknote'); w.remove(); fin(withNote ? (n ? n.value.trim().slice(0, 500) : '') : true); });
+  new MutationObserver((m, o) => { if (!w.isConnected) { o.disconnect(); fin(false); } }).observe(w.parentNode, { childList: true }); }); }
+const repAsk = () => askSheet(FXL('rep_q'), '', t('report'), true); /* false = cancelled, string = optional reason */
 function authSheet() {
   const w = sheet(`<div style="width:64px;margin:4px 0 12px">${logo()}</div><h3>${t('auth_t')}</h3><p style="line-height:1.55;margin:6px 0 16px;color:var(--ink-2)">${t('auth_d')}</p>
     <button class="btn primary full" data-startreg>${ic('user')}${t('create_profile')}</button><button class="btn soft full" style="margin-top:10px" data-close>${t('later')}</button>`);
@@ -2413,8 +2426,9 @@ root.addEventListener('click', (e) => {
     case 'compose': composeSheet(v, id); break;
     case 'going': if (LV) { const e = allEvents().find(x => x.id === v); if (!e) break; e.mineG = !e.mineG; render(); LV.going(v, e.mineG).then(() => dropData('c:sp:')).catch(er => toast(FXL('send_fail'))); break; } S.going[v] = !S.going[v]; save(); render(); break;
     case 'lhelp': { const on = el.dataset.on !== '1'; LV.setHelpful(v, on).then(() => { dropData('c:forum'); dropData('bdg:'); render(); }).catch(er => toast(FXL('send_fail'))); break; }
-    case 'lrep': { const box = el.closest('.bubble,.card,.post,.cmt'); const snap = box ? box.innerText.replace(/\s+/g, ' ').trim().slice(0, 500) : ''; const cv = cur(); const place = cv.v === 'topic' && cv.id ? 'topic:' + cv.id : cv.v === 'room' && cv.id ? 'room:' + cv.id : (document.querySelector('.topbar h1') || {}).innerText || ''; /* v126: a key, shown to the admin in the admin's language */ LV.report('post', v, '', { snapshot: snap, target_author: el.dataset.a || null, place: place.slice(0, 120) }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); break; }
-    case 'lrepm': { const c = S.chats[cur().id] || {}; const m = c.msgs && c.msgs.find(x => String(x.mid) === v); LV.report('message', v, '', { snapshot: m ? String(m.text).slice(0, 500) : '', target_author: m ? m.who : null, place: 'dm:' + (c.cid || '') }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); break; }
+    case 'lrep': repAsk().then(why => { if (why === false) return;
+      const box = el.closest('.bubble,.card,.post,.cmt'); const snap = box ? box.innerText.replace(/\s+/g, ' ').trim().slice(0, 500) : ''; const cv = cur(); const place = cv.v === 'topic' && cv.id ? 'topic:' + cv.id : cv.v === 'room' && cv.id ? 'room:' + cv.id : (document.querySelector('.topbar h1') || {}).innerText || ''; /* v126: a key, shown to the admin in the admin's language */ LV.report('post', v, why, { snapshot: snap, target_author: el.dataset.a || null, place: place.slice(0, 120) }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); }); break;
+    case 'lrepm': repAsk().then(why => { if (why === false) return; const c = S.chats[cur().id] || {}; const m = c.msgs && c.msgs.find(x => String(x.mid) === v); LV.report('message', v, why, { snapshot: m ? String(m.text).slice(0, 500) : '', target_author: m ? m.who : null, place: 'dm:' + (c.cid || '') }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); }); break;
     case 'admmode': S.adminMode = !S.adminMode; save(); dropData('mg:'); window.__admWait = 0; if (!S.adminMode) setTimeout(admWaitPoll, 500); toast(S.adminMode ? FXL('adm_badge') : t('saved_ok')); if (window.MG_APP || String(cur().v).startsWith('mg')) render(); else tab('profile'); break;
     case 'udms': go('operator', { k: 'udms', uid: v }); break;
     case 'oprep': { const cid = v; LV.chat(cid).then(c => { if (!c) return toast(FXL('send_fail')); const key = 'O:' + c.id; S.chats[key] = { live: true, cid: c.id, kind: c.kind, user1: c.user1, user2: c.user2, t: Date.now(), msgs: [], watch: true }; LV.prof([c.user1, c.user2]).then(() => go('chat', { id: key })); }); break; }
@@ -2664,7 +2678,7 @@ if (LV) {
 }
 if (LV) { const t0 = LV.mgTyping; LV.asAdmin = () => isAdmin(); LV.sysLabel = () => FXL('nk_admin'); LV.delLabel = () => FXL('acc_deleted');
   if (t0) LV.mgTyping = function () { const h = t0.apply(this, arguments); if (h && h.send) { const s0 = h.send; h.send = function () { if (isAdmin()) return; return s0.apply(this, arguments); }; } return h; }; }
-window.NK = { phHint, cu, lt, lstPrice, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
+window.NK = { avatarSvg, repAsk, askSheet, phHint, cu, lt, lstPrice, openDeep, needVerified, vfOk, canBack: () => stack.length > 1, lstCard, lstAll, usageCard, openSupport, fieldBad, errReq: () => XL('err_req'), verifySheet, canAdmin, chime, setBadge, isStandalone, isInApp, notifSheet, setLang: (l) => { if (!LANGS.some(x => x.code === l)) return; lang = l; S.lang = l; save(); if (LV && LV.user && LV.profile) LV.updateProfile({ ui_lang: l }).catch(() => {}); }, boot: () => boot(), isPhone, isAdmin, want, dropData, liveAv, pname, meFrom, applyLive, liveSyncChats, loadChat, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, back, render, save, openDM, authSheet, resizeImg, txt, cur,
   get S() { return S; }, get lang() { return lang; }, get stack() { return stack; } };
 boot();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !DEMO) {
