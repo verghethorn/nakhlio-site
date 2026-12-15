@@ -1271,7 +1271,15 @@ if (LV) {
         const o = { section: x.section, cat: x.cat || '', unit: x.unit || 'neg', price: x.price_num, term: x.term || '', d: x.details || {} }; /* same shape as app.js lstFromRow */
         DBREF21[id] = { k: 'lst', id: x.id, t: NK.txt(x.title), p: NK.lstPrice(o), pv: Object.assign({}, o, { d: { neg: !!o.d.neg } }), ph }; }); }).catch(() => {}); };
   const refOf21 = (id) => { if (PREF21[id]) return PREF21[id]; const l = MGM[id] || []; for (let i = l.length - 1; i >= 0; i--) { const mm = l[i].media_meta; if (mm && mm.ref && mm.ref.id) return mm.ref; } if (DBREF21[id]) return DBREF21[id]; dbRef21(id); return null; };
-  const refHtml21 = (id) => { const x = refOf21(id); if (!x) return ''; return '<button class="m21ref" data-act="mgref" data-v="' + esc(x.k + '|' + x.id) + '">' + (x.ph ? '<img src="' + esc(x.ph) + '" alt="" loading="lazy">' : '<i>' + ic('tag') + '</i>') + '<span class="grow"><small>' + L(P21.about) + '</small><b>' + esc(x.t || '') + '</b>' + (x.p ? '<em class="num">' + esc(x.pv && NK.lstPrice ? NK.lstPrice(x.pv) : x.p) + '</em>' : '') + '</span>' + ic('chev', 'flip chev') + '</button>'; };
+  /* v135: the card's title is the listing's own title shown in the viewer's language (was: the text saved in the sender's language) */
+  const TT21 = {};
+  const title21 = (x) => { if (!x || x.k !== 'lst' || !x.id) return x ? x.t || '' : '';
+    const loc0 = (NK.lstAll ? NK.lstAll() : []).find(z => z && z.id === x.id); if (loc0 && loc0.title) return NK.txt(loc0.title);
+    if (TT21[x.id]) return NK.txt(NK.lt(TT21[x.id].title, TT21[x.id].lang));
+    if (TT21[x.id] === undefined && LV && LV.sb) { TT21[x.id] = null; LV.sb.from('items').select('title,lang').eq('id', x.id).maybeSingle().then(q => { if (!q.data || !q.data.title) return; TT21[x.id] = q.data;
+      const b = document.querySelector('#m21slot .m21ref b'); if (b) b.textContent = NK.txt(NK.lt(q.data.title, q.data.lang)); }).catch(() => {}); }
+    return x.t || ''; };
+  const refHtml21 = (id) => { const x = refOf21(id); if (!x) return ''; return '<button class="m21ref" data-act="mgref" data-v="' + esc(x.k + '|' + x.id) + '">' + (x.ph ? '<img src="' + esc(x.ph) + '" alt="" loading="lazy">' : '<i>' + ic('tag') + '</i>') + '<span class="grow"><small>' + L(P21.about) + '</small><b>' + esc(title21(x)) + '</b>' + (x.p ? '<em class="num">' + esc(x.pv && NK.lstPrice ? NK.lstPrice(x.pv) : x.p) + '</em>' : '') + '</span>' + ic('chev', 'flip chev') + '</button>'; };
   /* v126: a card of a listing that was deleted says so and does nothing (was: a tap silently opened the home page) */
   const GONE21 = {};
   const gone21 = (s, x) => { const b = s.querySelector('.m21ref'); if (!b) return; b.disabled = true; b.removeAttribute('data-act'); b.style.opacity = '.6'; const sm = b.querySelector('small'); if (sm) sm.textContent = L(window.FX.item_gone); const em = b.querySelector('em'); if (em) em.remove(); };
