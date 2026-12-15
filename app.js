@@ -2049,13 +2049,18 @@ function profileHtml(n) {
   const p = person(n); const me = !!p.me;
   const items = me ? (LV ? lstAll().concat(ADS, PARCELS).filter(x => x.seller && x.seller.uid === meU()) : myAds()) : p.items;
   const reviews = me ? [] : p.reviews;
+  // v135: own profile shows the reviews about me (count, rating, cards with «Reply»), the same tab others see
+  const myId = me && LV && LV.user ? meU() : null; if (myId) want('rs:s:' + myId, () => LV.reviewStats([], [myId]));
+  const myRs = myId ? (LV.rstat('seller', myId) || { n: 0 }) : null;
+  const rtTop = myRs ? (myRs.n ? '★ ' + rvAvgTxt(myRs.avg) : '—') : p.rating ? '★ ' + nf(p.rating, 1) : '—';
+  const rvCnt = myRs ? myRs.n : reviews.length;
   const badges = `${LV ? '' : `<span class="vb">${small('check')}${t('v_phone')}</span>`}${LV || me || p.rating >= 4.8 ? `<span class="vb">${small('check')}${t('v_email')}</span>` : ''}${me ? '' : badgesOf(n, p).map(k => `<span class="vb gold">${small(BADGE_UI[k][0])}${esc(BADGE_UI[k][1]())}</span>`).join('')}`;
   const photos = p.photos || [];
   return `<div class="phead"><div class="pcover">${skyline()}</div>
     <div class="pmain-row">${photos[0] ? `<span class="av xl" style="background:${cu(photos[0])} center/cover"></span>` : `<span class="av xl ill">${avatarSvg(me ? (S.me ? S.me.name + '@' : 'guest') : n)}</span>`}
       <div class="pid"><h2>${esc(p.display)}${me ? (LV && (LV.profile || {}).verified ? `<span class="vmk" title="${t('v_nakhlio')}">${small('check')}</span>` : '') : vmark(n)}</h2>${p.job ? `<div class="pjob">${esc(txt(p.job))}</div>` : ''}</div></div>
     <div class="badges">${badges}</div>${me && LV && LV.user && !(LV.profile || {}).verified ? (vfPend() ? `<button class="vfbtn pend" data-act="vfopen">${small('clock')}<span><b>${FXL('vf_pend_t')}</b><small>${FXL('vf_pend_d')}</small></span>${ic('chev', 'flip chev')}</button>` : `<button class="vfbtn" data-act="vfopen">${small('check')}<span><b>${FXL('vf_t')}</b><small>${FXL('vf_short')}</small></span>${ic('chev', 'flip chev')}</button>`) : ''}
-    <div class="pstats"><div><b class="num">${p.rating ? '★ ' + nf(p.rating, 1) : '—'}</b><small>${t('reviews_l')} · <span class="num">${nf(reviews.length)}</span></small></div><div><b class="num">${nf(items.length)}</b><small>${t('listings_l')}</small></div><div><b class="num">${esc(p.since || '2026')}</b><small>${t('since_l')}</small></div></div>
+    <div class="pstats"><div><b class="num">${rtTop}</b><small>${t('reviews_l')} · <span class="num">${nf(rvCnt)}</span></small></div><div><b class="num">${nf(items.length)}</b><small>${t('listings_l')}</small></div><div><b class="num">${esc(p.since || '2026')}</b><small>${t('since_l')}</small></div></div>
     <div class="pmeta">${p.dist ? `<span>${small('pin')}${esc(loc(p.dist))}</span>` : ''}${p.langs ? `<span>${small('globe')}${esc(p.langs)}</span>` : ''}</div>
     ${p.about ? `<p class="pabout">${esc(txt(p.about))}</p>` : ''}
     ${photos.length > 1 ? `<div class="pphotos">${photos.map(u => `<span style="background-image:${cu(u)}"></span>`).join('')}</div>` : ''}
@@ -2063,7 +2068,7 @@ function profileHtml(n) {
   </div>
   ${me ? docsBlock() + accBlock() : ''}${badgesBlock(n, p, me)}
   <div class="block"><h4>${t('listings_l')}</h4>${items.length ? `<div class="list">${items.map(x => x.section && LST[x.section] ? lstCard(x) : PARCELS.includes(x) ? parcelRow(x) : HELP.includes(x) ? helpRow(x) : adRow(x)).join('')}</div>` : `<p class="note">${t('no_listings')}</p>`}</div>
-  ${me ? '' : `<div class="block"><h4>${t('reviews_l')}</h4>${reviews.length ? reviews.map(r => `<div class="review"><div class="who">${avatar(r.who, 'sm')}${pBtn(r.who, esc(r.who) + vmark(r.who))}<span class="stars">${ic('star').repeat(r.stars)}</span></div><p>${esc(L(r.text))}</p></div>`).join('') : `<p class="note">${t('no_reviews')}</p>`}</div>`}`;
+  ${me ? (myId && window.__rev16 ? `<div class="block" id="myrev"><h4>${t('reviews_l')}</h4>${window.__rev16.body(myId)}</div>` : '') : `<div class="block"><h4>${t('reviews_l')}</h4>${reviews.length ? reviews.map(r => `<div class="review"><div class="who">${avatar(r.who, 'sm')}${pBtn(r.who, esc(r.who) + vmark(r.who))}<span class="stars">${ic('star').repeat(r.stars)}</span></div><p>${esc(L(r.text))}</p></div>`).join('') : `<p class="note">${t('no_reviews')}</p>`}</div>`}`;
 }
 V.person = (p) => (p && (p.id === '@nk' || (LV && LV.isSys && LV.isSys(p.id)))) ? { tabs: true, html: topbar(t('profile_l')) } : ({ tabs: true, html: topbar(t('profile_l')) + `<div class="wrap narrow">${profileHtml(p.id)}</div>` });
 V.editprofile = () => {
