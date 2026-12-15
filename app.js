@@ -1533,12 +1533,14 @@ async function liveSyncChats(force) {
       if (c.kind === 'dm' && c.user1 !== me && c.user2 !== me) return;
       const k = c.kind === 'dm' ? 'D:' + (c.user1 === me ? c.user2 : c.user1) : c.user1 === me ? (c.topic || 'support') : 'A:' + c.id;
       const o = old[k] && old[k].cid === c.id ? old[k] : null;
-      S.chats[k] = { live: true, cid: c.id, kind: c.kind, topic: c.topic, user1: c.user1, t: new Date(c.last_at).getTime(), msgs: o && o.full ? o.msgs : c.last ? [liveMsg(c.last)] : [], full: o && o.full };
+      S.chats[k] = { live: true, cid: c.id, kind: c.kind, topic: c.topic, user1: c.user1, t: new Date(c.last_at).getTime(), msgs: o ? mergeMsgs(o.msgs, o.msgs.some(m => c.last && m.mid === c.last.id) || !c.last ? [] : [liveMsg(c.last)]) : c.last ? [liveMsg(c.last)] : [], full: o && o.full };
     });
     save(); if (['chats', 'operator'].includes(cur().v) && !document.querySelector('.sheet-wrap')) render();
   } catch (e) { console.warn(e); }
 }
-function loadChat(key) { const c = S.chats[key]; if (!c || !c.live) return; LV.messages(c.cid).then(ms => { c.msgs = ms.map(liveMsg); c.full = true; save(); if (cur().v === 'chat' && cur().id === key) { render(); setTimeout(scrollEnd, 30); } }).catch(e => console.warn(e)); }
+/* v131: a message sent while the history was still loading (or a list refresh in between) must not vanish from the sender's screen: merge, never overwrite */
+function mergeMsgs(local, server) { const ids = new Set(server.map(m => m.mid)); const out = server.slice(); (local || []).forEach(m => { if (m.mid ? !ids.has(m.mid) : !server.some(x => x.from === m.from && x.text === m.text && !x._used && (x._used = 1))) out.push(m); }); out.forEach(m => delete m._used); return out; }
+function loadChat(key) { const c0 = S.chats[key]; if (!c0 || !c0.live) return; const cid = c0.cid; LV.messages(cid).then(ms => { const c = S.chats[key]; if (!c || c.cid !== cid) return; c.msgs = mergeMsgs(c.msgs, ms.map(liveMsg)); c.full = true; save(); if (cur().v === 'chat' && cur().id === key) { render(); setTimeout(scrollEnd, 30); } }).catch(e => console.warn(e)); }
 function onLiveMessage(m) {
   if (!LV || !LV.user || m.sender === LV.user.id || (m.sender === LV.SYS && isAdmin())) return;
   const key = Object.keys(S.chats).find(k => S.chats[k].cid === m.chat_id);
@@ -2275,7 +2277,7 @@ const operatorView = (p) => {
     const uRow = (u) => `<button class="row-card" data-act="admuser" data-v="${u.id}">${liveAv(u.id)}<span class="grow"><span class="ttl" style="display:block">${esc(u.name || '…')}${u.verified ? ' ✓' : ''}</span><span class="sub" style="display:block">${u.is_owner ? FXL('owner_l') + ' · ' : u.is_admin ? FXL('adm') + ' · ' : ''}${u.banned ? `<b style="color:var(--rose)">${FXL('banned_l')}</b> · ` : ''}${u.gender === 'f' ? t('female') : t('male')} · ${new Date(u.created_at).toLocaleDateString(locale())}</span></span></button>`;
     let body = '';
     if (k === 'chats') { /* v131: questions waiting for an answer first, marked */ const wait = (id) => { const c = S.chats[id], l = c.msgs[c.msgs.length - 1]; return !!(l && l.who === c.user1); };
-      const ids = Object.keys(S.chats).filter(x => x.startsWith('A:')).sort((a, b) => (wait(b) - wait(a)) || (S.chats[b].t - S.chats[a].t));
+      const ids = Object.keys(S.chats).filter(x => x.startsWith('A:') && S.chats[x].msgs.length).sort((a, b) => (wait(b) - wait(a)) || (S.chats[b].t - S.chats[a].t));
       body = ids.length ? `<div class="list one">${ids.map(id => { const c = S.chats[id]; const li = listingInfo(id); const last = c.msgs[c.msgs.length - 1]; const wt = wait(id);
         return `<button class="row-card${wt ? ' supwait' : ''}" data-act="go" data-v="chat" data-id="${id}">${liveAv(c.user1)}<span class="grow"><span class="ttl" style="display:block">${esc(li.title)}</span><span class="sub" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last ? (last.from === 'me' ? FXL('sup_you') + ': ' : '') + esc(String(txt(last.text)).slice(0, 80)) : ''}</span>${wt ? `<span class="tag gold" style="margin-top:4px">${FXL('sup_wait1')}</span>` : ''}</span><small class="num">${new Date(c.t).toLocaleDateString(locale())}</small></button>`; }).join('')}</div>` : emptyBlock(t('chats_empty'), 'chat').replace(t('nothing_d'), ''); }
     else if (k === 'users') { const f = p.f || 'all', q = p.q || '', n = p.n || 50;
@@ -2517,7 +2519,7 @@ function openChat(id) {
 }
 function sendChat(text, num) {
   const id = cur().id; const c = S.chats[id]; if (!text.trim() && !num) return;
-  if (c && c.live) { const tx = text.trim(); c.msgs.push({ from: 'me', text: tx }); c.t = Date.now(); save(); render(); setTimeout(scrollEnd, 30); LV.send(c.cid, tx, lang).catch(e => { toast(FXL('send_fail')); console.warn(e); }); return; }
+  if (c && c.live) { const tx = text.trim(); const mine = { from: 'me', text: tx }; c.msgs.push(mine); c.t = Date.now(); save(); render(); setTimeout(scrollEnd, 30); LV.send(c.cid, tx, lang).then(r => { const row = Array.isArray(r) ? r[0] : r; if (row && row.id) { mine.mid = row.id; save(); } }).catch(e => { toast(FXL('send_fail')); console.warn(e); }); return; }
   c.msgs.push({ from: 'me', text: num ? t('share_number') + ': +966 5•• ••• ••' : text.trim(), num: !!num }); c.t = Date.now(); save(); render();
   const nOp = c.msgs.filter(m => m.from === 'op').length;
   if (num || nOp > 1) return;
