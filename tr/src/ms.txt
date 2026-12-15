@@ -1745,3 +1745,7 @@ c1466|Orang lain menandakan “Membantu” 30+ kali. Diberikan secara automatik.
 c1467|3+ ulasan daripada orang yang menghubunginya, purata 4.5+. Diberikan secara automatik.
 c1468|Log masuk untuk melihat terjemahan
 c1469|Log masuk untuk membuka pautan ini
+c1470|Pautan ini tidak berfungsi: halaman tidak wujud
+c1471|Akaun anda dihadkan: anda tidak boleh menulis sekarang. Sila hubungi sokongan.
+c1472|Disekat
+c1473|Sekatan dibuka

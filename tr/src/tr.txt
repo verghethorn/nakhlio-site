@@ -1745,3 +1745,7 @@ c1466|Diğerleri 30+ kez “Faydalı” olarak işaretledi. Otomatik verilir.
 c1467|Kendisine yazan kişilerden 3+ yorum, ortalama 4,5+. Otomatik verilir.
 c1468|Çeviriyi görmek için giriş yapın
 c1469|Bu bağlantıyı açmak için giriş yapın
+c1470|Bu bağlantı çalışmıyor: sayfa mevcut değil
+c1471|Hesabınız kısıtlandı: şu anda yazamazsınız. Lütfen destekle iletişime geçin.
+c1472|Engellendi
+c1473|Engel kaldırıldı

@@ -48,7 +48,8 @@ L.deleteAccount = async () => {
   const r = await sb.rpc('delete_my_account');
   if (r.error) { const e = new Error(r.error.message || 'del_fail'); e.code = /admin/.test(r.error.message || '') ? 'admin' : 'del_fail'; throw e; }
   try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
-  await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  /* v125: the account no longer exists on the server, so drop the session here without a network call (was: a 403 on /logout in the console) */
+  try { if (sb.auth._removeSession) await sb.auth._removeSession(); else await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
   L.user = null; L.profile = null; L.trClear && L.trClear();
 };
 /* Sign-in codes are sent by our own server function (through Brevo). If it is not set up yet, Supabase's built-in email is used. */

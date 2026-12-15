@@ -1745,3 +1745,7 @@ c1466|Orang lain menandai “Membantu” 30+ kali. Diberikan otomatis.
 c1467|3+ ulasan dari orang yang menghubunginya, rata-rata 4,5+. Diberikan otomatis.
 c1468|Masuk untuk melihat terjemahan
 c1469|Masuk untuk membuka tautan ini
+c1470|Tautan ini tidak berfungsi: halaman tidak ada
+c1471|Akun Anda dibatasi: Anda tidak bisa menulis sekarang. Silakan hubungi dukungan.
+c1472|Diblokir
+c1473|Blokir dibuka
