@@ -36,8 +36,8 @@ const cu = (u) => { u = String(u || ''); if (/^[a-z][a-z0-9+.-]*:/i.test(u) && !
 const locale = () => ({ ar: 'ar-SA', fa: 'fa-IR', ur: 'ur-PK', ru: 'ru-RU', tr: 'tr-TR', fr: 'fr-FR', id: 'id-ID', ms: 'ms-MY', bn: 'bn-BD', hi: 'hi-IN' }[lang] || 'en-US');
 const nf = (n, d) => new Intl.NumberFormat(locale(), { maximumFractionDigits: d == null ? 0 : d }).format(n);
 const nfy = (n) => new Intl.NumberFormat(locale(), { useGrouping: false }).format(n);
-const PLF = { ru: { results: ['объявление', 'объявления', 'объявлений'], answers: ['ответ', 'ответа', 'ответов'], members: ['участник', 'участника', 'участников'] }, en: { results: ['listing', 'listings'], answers: ['answer', 'answers'], members: ['member', 'members'] } };
-const tn = (k, n) => { const f = PLF[lang] && PLF[lang][k]; if (!f) return t(k); if (lang === 'en') return f[n === 1 ? 0 : 1]; const a = n % 10, b = n % 100; return f[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2]; };
+const PLF = { ru: { results: ['объявление', 'объявления', 'объявлений'], answers: ['ответ', 'ответа', 'ответов'], members: ['участник', 'участника', 'участников'] }, en: { results: ['listing', 'listings'], answers: ['answer', 'answers'], members: ['member', 'members'] }, fr: { results: ['annonce', 'annonces'], answers: ['réponse', 'réponses'], members: ['membre', 'membres'] } }; /* v128: «1 annonce», not «1 annonces» */
+const tn = (k, n) => { const f = PLF[lang] && PLF[lang][k]; if (!f) return t(k); if (lang === 'en') return f[n === 1 ? 0 : 1]; if (lang === 'fr') return f[n < 2 ? 0 : 1]; const a = n % 10, b = n % 100; return f[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2]; };
 const money = (n) => nf(n) + ' ' + t('sar');
 const img = (name) => (name && /^(https?:|data:|blob:)/.test(name) ? name : 'img/' + name + '.jpg');
 
@@ -180,7 +180,7 @@ function back() { if (stack.length > 1) { stack.pop(); render(true); } }
 addEventListener('popstate', () => { if (stack.length > 1) { stack.pop(); render(true); } });
 function tab(v) { if (window.MG_APP && !String(v).startsWith('mg')) v = 'mg'; stack = [{ v }]; render(true); }
 
-function toast(msg) { if (window.__guardT && Date.now() - window.__guardT < 1500) return; const LP = window.LIVE && window.LIVE.profile; if (LP && LP.banned && window.FX && window.FX.banned_note && msg === L(window.FX.send_fail)) msg = L(window.FX.banned_note); /* v125: a banned person is told why, not «check the internet» */ /* v100: the text-guard message stays alone */ const b = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
+function toast(msg) { if (window.__guardT && Date.now() - window.__guardT < 1500) return; const LP = window.LIVE && window.LIVE.profile; if (LP && LP.banned && window.FX && window.FX.banned_note && msg === L(window.FX.send_fail)) msg = L(window.FX.banned_note); /* v125: a banned person is told why, not «check the internet» */ /* v100: the text-guard message stays alone */ const b = document.getElementById('toasts'); /* v128: the same note again only restarts its timer; at most 2 notes at once */ const same = [...b.children].find(x => x.textContent === msg); if (same) { clearTimeout(same._t); same._t = setTimeout(() => same.remove(), 2600); return; } while (b.children.length >= 2) b.firstChild.remove(); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); el._t = setTimeout(() => el.remove(), 2600); }
 
 /* ---------- gates ---------- */
 /* v102: title and description of the page in the site's language (search results show them) */
@@ -659,7 +659,7 @@ function liveAds(p) {
   }
   return { tabs: true, html: topbar(t('s_ads')) + `<div class="wrap">
     <div class="card svc-top"><span>${ic('tag')}</span><div><b>${t('s_ads')}</b><div>${XL('ads_sub')}</div></div></div>
-    <div class="topics" style="margin-top:14px">${ADK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="ads" data-id="${k}">${nbadge(newN('ads:' + k, all.filter(x => x.cat === k)))}<i class="svc-ph b-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]} c-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]}">${ic(i)}<img src="img/ads/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
+    <div class="topics" style="margin-top:14px">${ADK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="ads" data-id="${k}">${nbadge(newN('ads:' + k, all.filter(x => x.cat === k)))}<i class="svc-ph b-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]} c-${['palm', 'sky', 'date', 'clay', 'rose'][j % 5]}">${ic(i)}<img src="img/ads/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${cntN(cnt(k))}</small></span></button>`).join('')}</div>
     ${all.length ? `<h3 class="svc-h">${XL('svc_latest')}</h3>${lstList(all.slice().sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 6), 'ads')}` : ''}</div>` };
 }
 function liveServices(p) {
@@ -675,7 +675,7 @@ function liveServices(p) {
   const C = ['palm', 'sky', 'date', 'clay', 'rose'];
   return { tabs: true, html: topbar(XL('svc_title')) + `<div class="wrap">
     <div class="card svc-top"><span>${ic('headset')}</span><div><b>${XL('svc_title')}</b><div>${XL('svc_sub')}</div></div></div>
-    <div class="topics" style="margin-top:14px">${SVCK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="services" data-id="${k}">${nbadge(newN('services:' + k, all.filter(x => x.cat === k)))}<i class="svc-ph b-${C[j % 5]} c-${C[j % 5]}">${ic(i)}<img src="img/svc/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${nf(cnt(k))} ${XL('count_n')}</small></span></button>`).join('')}</div>
+    <div class="topics" style="margin-top:14px">${SVCK.map(([k, i, n], j) => `<button class="topic" data-act="go" data-v="services" data-id="${k}">${nbadge(newN('services:' + k, all.filter(x => x.cat === k)))}<i class="svc-ph b-${C[j % 5]} c-${C[j % 5]}">${ic(i)}<img src="img/svc/${k}.jpg" alt="" loading="lazy" data-rmerr></i><span>${esc(L(n))}<small class="num">${cntN(cnt(k))}</small></span></button>`).join('')}</div>
     ${all.length ? `<h3 class="svc-h">${XL('svc_latest')}</h3>${lstList(all.slice(0, 6), 'services')}` : ''}</div>` };
 }
 V.lst = (p) => {
@@ -1518,6 +1518,8 @@ const DATA = {};
 function want(key, fn) { const d = DATA[key]; if (d && d.v !== undefined && Date.now() - d.t < 20000) return d.v; if (!d || !d.p) { DATA[key] = Object.assign(d || {}, { p: fn().then(v => { DATA[key] = { v, t: Date.now() }; render.passive = true; try { render(); } finally { render.passive = false; } }).catch(e => { DATA[key] = { v: d ? d.v : null, t: Date.now() }; console.warn(e); }) }); } return d ? d.v : undefined; }
 const vfPend = () => { const m = want('vf:mine:' + LV.user.id, () => LV.verifyMine()); return !!(m && m.status === 'pending'); }; // v119: «passport under review» in the own profile
 const VF_BUSY = new Set(); // v119: passport requests being decided right now (hidden from the queue)
+/* v128: closing the page while a decision is still being saved would lose it (seen in the 103-account test): the browser asks first */
+window.addEventListener('beforeunload', (e) => { if (VF_BUSY.size) { e.preventDefault(); e.returnValue = ''; } });
 const dropData = (prefix) => Object.keys(DATA).forEach(k => { if (!prefix || k.startsWith(prefix)) delete DATA[k]; });
 const liveMsg = (m) => ({ from: m.sender === (LV && LV.user && LV.user.id) || (LV && m.sender === LV.SYS && isAdmin()) ? 'me' : 'op', text: m.body, lang: m.lang || '', mid: m.id, who: m.sender });
 const pname = (uid) => ((LV && LV.cached(uid)) || {}).name || '…';
