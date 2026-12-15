@@ -396,7 +396,7 @@ L.translate = async (text, from, to, keep) => { /* v121: keep = public text (lis
 };
 
 /* community: Majlis/family, classifieds, parcels, rooms, events */
-L.byName = (n) => (typeof n === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(n) ? PC[n] || null : Object.values(PC).find(p => p.name === n) || null);
+L.byName = (n) => { if (typeof n === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(n)) return PC[n] || null; /* v136: a name is not an address — two people may share one; only a single match counts */ const m = Object.values(PC).filter(p => p.name === n); return m.length === 1 ? m[0] : null; };
 L.forum = async () => { const rows = ok(await sb.from('forum_posts').select('*').order('created_at', { ascending: false }).limit(500)); await L.prof(rows.map(r => r.author)); return rows; };
 L.forumPost = async (topic, kind, body, lang) => (guard(body, true), ok(await sb.from('forum_posts').insert({ author: L.user.id, topic, kind, body, lang: L.detectLang(body, lang) }).select().single()));
 L.items = async () => { const rows = ok(await sb.from('items').select('*').order('created_at', { ascending: false }).limit(300)); await L.prof(rows.map(r => r.author)); return rows; };
