@@ -1763,3 +1763,11 @@ c1484|Kirim kode masuk ke e-mail ini?
 c1485|Kirim
 c1486|Batal
 c1487|Tidak ada foto
+c1488|Nomor paspor atau iqama
+c1489|Satu dokumen — satu akun. Nomor hanya dipakai untuk pemeriksaan: setelah keputusan nomor dihapus, hanya sidik terenkripsi yang tersisa.
+c1490|Masukkan nomor dokumen: 5 sampai 20 huruf Latin dan angka
+c1491|Sudah ada akun dengan dokumen ini di Nakhlio. Satu dokumen — satu akun. Jika itu akun Anda, masuklah ke akun tersebut. Dokumen baru bebas setelah akun itu dihapus.
+c1492|cocokkan dengan foto dokumen
+c1493|Tanpa nomor (permintaan dikirim sebelum aturan ini)
+c1494|Dokumen ini sudah terkait dengan akun lain — tidak bisa disetujui
+c1495|Nomor tidak sesuai dengan dokumen

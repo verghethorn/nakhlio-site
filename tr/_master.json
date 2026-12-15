@@ -1807,5 +1807,13 @@
 "c1484": "Send a sign-in code to this e-mail?",
 "c1485": "Send",
 "c1486": "Cancel",
-"c1487": "No photo"
+"c1487": "No photo",
+"c1488": "Passport or iqama number",
+"c1489": "One document — one account. The number is used only for the check: after the decision it is erased, only an encrypted fingerprint stays.",
+"c1490": "Enter the document number: 5 to 20 Latin letters and digits",
+"c1491": "An account with this document already exists on Nakhlio. One document — one account. If it is your account, sign in to it. The document becomes free only after that account is deleted.",
+"c1492": "check it against the document photo",
+"c1493": "No number (request sent before this rule)",
+"c1494": "This document is already tied to another account — it cannot be approved",
+"c1495": "The number does not match the document"
 }
