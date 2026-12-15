@@ -1615,7 +1615,7 @@ c1336|Prenez un selfie avec votre passeport
 c1337|Seul l’administrateur chargé de la vérification voit ces deux photos. Juste après la décision, elles sont supprimées définitivement — conservées nulle part et montrées à personne.
 c1338|1. Pointez l’appareil photo du téléphone vers ce code.<br>2. Connectez-vous à Nakhlio avec le même e-mail qu’ici.<br>3. Prenez un selfie en tenant votre passeport ouvert, puis photographiez la page du passeport ou de l’iqama avec votre photo et votre nom, et touchez « Envoyer pour vérification ».<br>Une fois envoyé depuis le téléphone, vous pouvez fermer cette fenêtre.
 c1339|Traduction indisponible pour le moment — texte original affiché
-c1340|Discussions sur les annonces, contacts et boutiques des habitants de Médine
+c1340|Discussions sur les annonces et contacts des habitants de Médine
 c1341|Nous répondons généralement sous un jour
 c1342|Une photo où l’on voit bien votre visage.
 c1343|Modifier
@@ -1777,3 +1777,9 @@ c1498|On ne distingue rien : trop de lumière ou un reflet. Évitez le reflet, p
 c1499|En attente de réponse
 c1500|Attend une réponse
 c1501|Vous
+c1502|Enregistré
+c1503|Mode administrateur désactivé
+c1504|l’auteur du signalement a supprimé son compte
+c1505|Nombre de participants
+c1506|Date et heure
+c1507|Choisissez la date et l’heure de la rencontre

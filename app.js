@@ -813,7 +813,7 @@ function lstSheet(sec, pre, ed) { /* v122: ed = own listing to edit (same form, 
     try { const urls = []; for (const d of photos) urls.push(String(d).startsWith('data:') ? await LV.upload(d, 'item') : d);
       const F = { cat, term: sec === 'services' || sec === 'ads' ? null : st.deal === 'rent' ? st.term : st.deal, title, descr: desc, photos: urls, dist: val('lsd') || 'central', price_num: freeAd ? 0 : unit === 'neg' ? null : price, unit: freeAd ? 'fix' : unit, price: freeAd ? '0 SAR' : unit === 'neg' ? '' : price + ' SAR', details, lang };
       const row = ed ? await LV.updItem(ed.id, F, ed.photos) : await LV.addItem(Object.assign({ kind: 'ad', section: sec }, F));
-      if (ed) { w.remove(); toast(t('saved_ok')); dropData('c:items'); render(); return; }
+      if (ed) { w.remove(); toast(FXL('saved')); dropData('c:items'); render(); return; }
       w.remove(); toast(XL('published')); dropData('c:items'); go('lst', { id: row.id });
     } catch (e) { console.warn(e); b.disabled = false; b.textContent = ed ? t('save_l') : XL('publish'); er.hidden = false; er.textContent = /verify_required/.test(String(e && (e.message || e))) ? XL('vf2_inline') : FXL('send_fail'); } };
 }
@@ -1351,7 +1351,7 @@ V.family = () => ({ tabs: true, html: topbar(t('s_family')) + `<div class="wrap 
 const allEvents = () => MEN_EVENTS.concat(WOMEN_EVENTS);
 function eventCard(e, full) {
   const g = e.live ? e.mineG : S.going[e.id]; const n = e.going + (g ? 1 : 0); const cn = (e.comments || []).length + (S.cm['e:' + e.id] || []).length;
-  return `<div class="event"><div class="top"><span class="date">${ic('calendar')}</span><div style="flex:1;min-width:0"><b>${esc(L(e.title))}</b><small>${esc(L(e.when))}</small><small>${small('pin')} ${esc(e.where)}</small><small>${t('event_org')}: ${pBtn(e.org, `<b style="color:var(--palm)">${esc(who(e.org))}</b>`)}</small></div></div>
+  return `<div class="event"><div class="top"><span class="date">${ic('calendar')}</span><div style="flex:1;min-width:0"><b>${esc(L(e.title))}</b><small>${esc(evWhen(e.when))}</small><small>${small('pin')} ${esc(e.where)}</small><small>${t('event_org')}: ${pBtn(e.org, `<b style="color:var(--palm)">${esc(who(e.org))}</b>`)}</small></div></div>
     <div class="progress"><i style="width:${Math.min(100, n / e.need * 100)}%"></i></div>
     <div class="foot"><span class="num">${nf(n)} / ${nf(e.need)} ${t('going_n')}</span>${full ? '' : `<button class="btn sm soft" data-act="go" data-v="event" data-id="${e.id}">${small('chat')}<span class="num">${nf(cn)}</span></button>`}<button class="btn sm ${g ? 'green' : 'primary'}" data-act="going" data-v="${e.id}">${g ? ic('check') : '✋'} ${t('going')}</button></div></div>`;
 }
@@ -1593,8 +1593,8 @@ function notifSheet() {
     <label class="optrow"><i class="b-palm c-palm">${ic('play')}</i><span class="grow">${FXL('notif_sound')}<small>${FXL('notif_sound_d')}</small></span><input type="checkbox" id="nts" ${snd ? 'checked' : ''}></label></div>${hint}
     <button class="btn green full" style="margin-top:14px" data-close>${t('understood')}</button>`);
   const p1 = w.querySelector('#ntp'), p2 = w.querySelector('#nts');
-  p1.addEventListener('change', async () => { if (p1.checked) { try { await pushEnable(); S.notifOn = true; save(); if (LV && LV.user) LV.updateProfile({ notify_on: true }).catch(() => {}); toast(t('saved_ok')); } catch (e) { p1.checked = false; toast(String(e.message) === 'denied' ? FXL('notif_denied') : FXL('notif_install')); } }
-    else { await pushDisable(); S.notifOn = false; save(); toast(t('saved_ok')); } });
+  p1.addEventListener('change', async () => { if (p1.checked) { try { await pushEnable(); S.notifOn = true; save(); if (LV && LV.user) LV.updateProfile({ notify_on: true }).catch(() => {}); toast(FXL('saved')); } catch (e) { p1.checked = false; toast(String(e.message) === 'denied' ? FXL('notif_denied') : FXL('notif_install')); } }
+    else { await pushDisable(); S.notifOn = false; save(); toast(FXL('saved')); } });
   p2.addEventListener('change', () => { S.sound = p2.checked; save(); unlockAudio(); if (S.sound) { lastChime = 0; chime(); } if (LV && LV.user) LV.updateProfile({ notify_sound: S.sound }).catch(() => {}); });
 }
 /* passport photo: live camera only, inside the page (no gallery, no file picker) */
@@ -1942,15 +1942,17 @@ function liveSpace(space) {
     evs.filter(e => e.space === space).forEach(e => arr.push({ id: e.id, live: 1, title: lt(e.title, e.lang), when: e.when_text, where: e.place, org: nm(e.author), uid: e.author, need: e.need || 10, going: (e.event_going || []).filter(g => g.user_id !== meU()).length, mineG: (e.event_going || []).some(g => g.user_id === meU()), comments: byT['event:' + e.id] || [] }));
     return true; });
 }
+/* v134: a meetup's time is stored as 2026-12-20T20:00 and shown in the reader's language; older free-text times stay as written */
+const evWhen = (w) => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(String(w || '')); if (!m) return L(w); try { return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) { return w; } };
 function eventSheet(space) {
   const w = sheet(`<h3>${t('create_event')}</h3>
     <div class="field"><label for="ev1">${t('title_f')}</label><input id="ev1"></div>
-    <div class="field"><label for="ev2">${t('date')}</label><input id="ev2" placeholder="${lang === 'ru' ? 'Суббота, 20:00' : 'Saturday, 8 pm'}"></div>
+    <div class="field"><label for="ev2">${FXL('ev_when')}</label><input id="ev2" type="datetime-local"></div>
     <div class="field"><label for="ev3">${t('location')}</label><input id="ev3" placeholder="Al Aziziyah"></div>
-    <div class="field"><label for="ev4">${t('members')}</label><input id="ev4" inputmode="numeric" value="10"></div>
+    <div class="field"><label for="ev4">${FXL('ev_need')}</label><input id="ev4" type="number" inputmode="numeric" min="2" max="500" value="10"></div>
     <button class="btn green full" style="margin-top:14px" id="evgo">${t('publish')}</button>`);
-  w.querySelector('#evgo').addEventListener('click', () => { const ti = w.querySelector('#ev1').value.trim(); if (!ti) { fieldBad(w, w.querySelector('#ev1'), XL('err_title')); return; }
-    LV.addEvent({ space, title: ti, when_text: w.querySelector('#ev2').value.trim(), place: w.querySelector('#ev3').value.trim(), need: Math.max(2, parseInt(w.querySelector('#ev4').value, 10) || 10), lang }).then(() => { w.remove(); toast(t('published')); dropData('c:sp:'); render(); }).catch(e => toast(FXL('send_fail'))); });
+  w.querySelector('#evgo').addEventListener('click', () => { const ti = w.querySelector('#ev1').value.trim(); if (!ti) { fieldBad(w, w.querySelector('#ev1'), XL('err_title')); return; } const wv = w.querySelector('#ev2').value; if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(wv)) { fieldBad(w, w.querySelector('#ev2'), FXL('ev_when_err')); return; }
+    LV.addEvent({ space, title: ti, when_text: wv.slice(0, 16), place: w.querySelector('#ev3').value.trim(), need: Math.max(2, parseInt(w.querySelector('#ev4').value, 10) || 10), lang }).then(() => { w.remove(); toast(t('published')); dropData('c:sp:'); render(); }).catch(e => toast(FXL('send_fail'))); });
 }
 const OWNER_H = '81d40b4d82d36fea86c23f3b610f9626bb16e35459c65aa15ce8ea88377b5c13';
 async function ownerCheck(phone) { try { const d = String(phone).replace(/\D/g, '').slice(-9); const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(d)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('') === OWNER_H; } catch (e) { return false; } }
@@ -2252,7 +2254,7 @@ function admUserSheet(uid) {
   const btn = (act, label, cls) => `<button class="btn ${cls || 'soft'} full" style="margin-top:8px" data-x="${act}">${label}</button>`;
   const w = sheet(`<div style="display:flex;gap:12px;align-items:center">${liveAv(uid, 'lg')}<div><h3 style="margin:0">${esc(u.name || '…')}</h3><small class="note">${u.is_owner ? FXL('owner_l') : u.is_admin ? FXL('adm') : ''}${u.banned ? ' · ' + FXL('banned_l') : ''}</small></div></div>
     ${btn('open', t('open'))}${uid !== meId ? btn('verify', FXL(u.verified ? 'act_unverify' : 'act_verify')) + btn('warn', FXL('act_warn')) : ''}${canBan ? btn('ban', FXL(u.banned ? 'act_unban' : 'act_ban'), u.banned ? 'soft' : 'soft') : ''}${isOwner() && uid !== meId ? btn('udms', FXL('tab_dms')) + btn('umgdms', FXL('tab_dms') + ' · Magaam') : ''}${isOwner() && uid !== meId && !u.is_owner ? btn('admin', FXL(u.is_admin ? 'unmake_admin' : 'make_admin'), u.is_admin ? 'soft' : 'green') : ''}`);
-  const done = (q) => { w.remove(); dropData('adm:u:'); dropData('adm:stats'); if (q !== 0) toast(t('saved_ok')); render(); };
+  const done = (q) => { w.remove(); dropData('adm:u:'); dropData('adm:stats'); if (q !== 0) toast(FXL('saved')); render(); };
   const fail = (e) => toast(/admin_limit/.test(String(e && e.message)) ? FXL('admin_limit') : FXL('send_fail'));
   w.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
     if (x === 'open') { w.remove(); go('person', { id: u.name }); }
@@ -2299,12 +2301,12 @@ const operatorView = (p) => {
       const openBtn = (r) => { const tid = r.target_id;
         if (r.target_type === 'user') return `<button class="btn sm soft" data-act="admuser" data-v="${tid}">${t('open')}</button>`;
         if (r.target_type === 'message') return !isOwner() ? '' : r.place.startsWith('dm:') ? `<button class="btn sm soft" data-act="oprep" data-v="${r.place.slice(3)}">${FXL('open_chat')}</button>` : r.place.startsWith('mg:') ? `<button class="btn sm soft" data-act="admmgw" data-v="${r.place.slice(3)}">${FXL('open_chat')} · Magaam</button>` : '';
-        if (tid.startsWith('item:')) return `<button class="btn sm soft" data-act="go" data-v="item" data-id="${tid.slice(5)}">${t('open')}</button>`;
+        if (tid.startsWith('item:')) return `<button class="btn sm soft" data-act="go" data-v="lst" data-id="${tid.slice(5)}">${t('open')}</button>`;
         if (!tid.includes(':')) return `<button class="btn sm soft" data-act="mgpost" data-v="${tid}">${t('open')}</button>`;
         return ''; };
       const delBtn = (r) => r.target_type === 'user' ? '' : r.target_type === 'message' ? `<button class="btn sm soft" data-act="ldelmsg" data-v="${r.target_id}" data-mg="${(r.place || '').startsWith('mg:') ? 1 : ''}" data-r="${r.id}">${FXL('act_delete')}</button>` : r.target_id.includes(':') ? `<button class="btn sm soft" data-act="ldel" data-v="${r.target_id}" data-r="${r.id}">${FXL('act_delete')}</button>` : `<button class="btn sm soft" data-act="admdelpost" data-v="${r.target_id}">${FXL('act_delete')}</button>`;
       body = reps === undefined ? `<p class="note">…</p>` : !reps || !reps.length ? `<p class="note">${FXL('no_reports')}</p>` : `<div class="list one">${reps.map(r => { const au = r.target_type === 'user' ? r.target_id : r.target_author;
-        return `<div class="card rep ${r.status}"><div class="sub" style="margin:0 0 6px">${new Date(r.created_at).toLocaleString(locale())} · ${FXL('reported_by')}: ${esc(pname(r.reporter))}</div>
+        return `<div class="card rep ${r.status}"><div class="sub" style="margin:0 0 6px">${new Date(r.created_at).toLocaleString(locale())} · ${FXL('reported_by')}: ${r.reporter ? esc(pname(r.reporter)) : r.reporter_gone ? FXL('rep_gone') : '…'}</div>
         ${au ? `<b>${FXL('violator')}: ${esc(pname(au))}</b>` : ''}${r.place ? `<div class="sub">${esc(r.place.startsWith('dm:') || r.place.startsWith('mg:') ? FXL('in_dm') + (r.place.startsWith('mg:') ? ' · Magaam' : '') : placeLbl(r.place))}</div>` : ''}
         ${r.snapshot ? `<p style="margin:8px 0 0;padding:8px 10px;background:var(--sand);border-radius:10px;white-space:pre-wrap">${admTx(r.snapshot)}</p>` : ''}${r.reason ? `<p style="margin:6px 0 0">${admTx(r.reason)}</p>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${openBtn(r)}${r.status === 'open' ? delBtn(r) : ''}${au && r.status === 'open' ? `<button class="btn sm soft" data-act="admuser" data-v="${au}">${FXL('act_ban')} / ${FXL('act_warn')}</button>` : ''}${r.status === 'open' ? `<button class="btn sm green" data-act="admdone" data-v="${r.id}">${FXL('act_done')}</button>` : `<span class="tag green">${FXL('act_done')}</span>`}</div></div>`; }).join('')}</div>`; }
@@ -2461,7 +2463,7 @@ root.addEventListener('click', (e) => {
     case 'lrep': repAsk().then(why => { if (why === false) return;
       const box = el.closest('.bubble,.card,.post,.cmt'); const snap = box ? box.innerText.replace(/\s+/g, ' ').trim().slice(0, 500) : ''; const cv = cur(); const place = cv.v === 'topic' && cv.id ? 'topic:' + cv.id : cv.v === 'room' && cv.id ? 'room:' + cv.id : (document.querySelector('.topbar h1') || {}).innerText || ''; /* v126: a key, shown to the admin in the admin's language */ LV.report('post', v, why, { snapshot: snap, target_author: el.dataset.a || null, place: place.slice(0, 120) }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); }); break;
     case 'lrepm': repAsk().then(why => { if (why === false) return; const c = S.chats[cur().id] || {}; const m = c.msgs && c.msgs.find(x => String(x.mid) === v); LV.report('message', v, why, { snapshot: m ? String(m.text).slice(0, 500) : '', target_author: m ? m.who : null, place: 'dm:' + (c.cid || '') }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); }); break;
-    case 'admmode': S.adminMode = !S.adminMode; save(); dropData('mg:'); window.__admWait = 0; if (!S.adminMode) setTimeout(admWaitPoll, 500); toast(S.adminMode ? FXL('adm_badge') : t('saved_ok')); if (window.MG_APP || String(cur().v).startsWith('mg')) render(); else tab('profile'); break;
+    case 'admmode': S.adminMode = !S.adminMode; save(); dropData('mg:'); window.__admWait = 0; if (!S.adminMode) setTimeout(admWaitPoll, 500); toast(S.adminMode ? FXL('adm_badge') : FXL('adm_off')); if (window.MG_APP || String(cur().v).startsWith('mg')) render(); else tab('profile'); break;
     case 'udms': go('operator', { k: 'udms', uid: v }); break;
     case 'oprep': { const cid = v; LV.chat(cid).then(c => { if (!c) return toast(FXL('send_fail')); const key = 'O:' + c.id; S.chats[key] = { live: true, cid: c.id, kind: c.kind, user1: c.user1, user2: c.user2, t: Date.now(), msgs: [], watch: true }; LV.prof([c.user1, c.user2]).then(() => go('chat', { id: key })); }); break; }
     case 'umore': cur().n = (cur().n || 50) + 50; render(); break;
@@ -2640,7 +2642,7 @@ function render(scrollTop) {
   document.documentElement.classList.toggle('gtop', c.v === 'home' && !dsk && !window.MG_APP);
   if (keepF) { const el = document.getElementById(keepF.id); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(keepF.s, keepF.e); } catch (x) {} } }
   if (rootTabs.includes(c.v) && stack.length === 1) stack[0] = c;
-  const fid = document.getElementById('faceid'); if (fid) fid.addEventListener('change', async () => { if (fid.checked) { try { await faceidEnable(); S.me.faceid = true; save(); toast(t('saved_ok')); } catch (e) { fid.checked = false; toast(FXL('faceid_fail')); } } else { S.me.faceid = false; delete S.faceidCred; save(); toast(t('saved_ok')); } });
+  const fid = document.getElementById('faceid'); if (fid) fid.addEventListener('change', async () => { if (fid.checked) { try { await faceidEnable(); S.me.faceid = true; save(); toast(FXL('saved')); } catch (e) { fid.checked = false; toast(FXL('faceid_fail')); } } else { S.me.faceid = false; delete S.faceidCred; save(); toast(t('saved_ok')); } });
   const oath = document.getElementById('oath'); if (oath) oath.addEventListener('change', () => { document.getElementById('oathgo').disabled = !oath.checked; });
   // gallery dots
   const tr = document.getElementById('gtrack');

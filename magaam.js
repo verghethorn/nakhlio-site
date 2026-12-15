@@ -571,7 +571,7 @@ if (LV) {
   const sendText = async () => { if (!openChat) return; const ta = document.getElementById('mgmsg'); const tx = ta ? ta.value.trim() : ''; if (!tx) return; const id = openChat.id;
     ta.value = ''; DRAFT[id] = ''; ta.style.height = 'auto'; const rw = ta.closest('.mgcrow'); if (rw) rw.classList.remove('has'); const rp = REPLY[id]; delete REPLY[id]; const rqb = document.querySelector('.mgrq'); if (rqb) rqb.remove();
     try { const m = await LV.mgSend(id, tx, NK.lang, null, rp); const l = MGM[id] = MGM[id] || []; if (!l.some(x => x.id === m.id)) l.push(m); paintThread(); scrollEnd(); dropData('mg:inbox'); }
-    catch (e) { console.warn(e); toast(FXM('send_fail')); ta.value = tx; } };
+    catch (e) { console.warn(e); if (!(e && e.shown)) { toast(FXM('send_fail')); ta.value = tx; } } };
   window.MGAFTER = (c) => {
     if (c.v !== 'mgchat') { if (REC) recStop(false); if (openChat) { if (typingCh) typingCh.leave(); typingCh = null; openChat = null; dropData('mg:inbox'); } return; }
     if (c.w) { openChat = { id: c.id, u: c.u, watch: true }; if (typingCh) { typingCh.leave(); typingCh = null; } return; }
@@ -604,7 +604,7 @@ if (LV) {
       if (x === 'del') LV.mgDelete(m.id).then(() => { m.deleted = true; m.body = ''; m.media_url = null; paintThread(); dropData('mg:inbox'); }).catch(fail0);
       if (x === 'adel') LV.mgDelete(m.id).then(() => { m.deleted = true; paintThread(); }).catch(fail0);
       if (x === 'rep') NK.repAsk().then(why => why !== false && LV.report('message', m.id, why, { snapshot: String(m.body || '').slice(0, 500), target_author: m.sender, place: 'mg:' + c.id }).then(() => toast(t('reported'))).catch(fail0)); }); };
-  const fail0 = (e) => { console.warn(e); toast(FXM('send_fail')); };
+  const fail0 = (e) => { console.warn(e); if (!(e && e.shown)) toast(FXM('send_fail')); };
   const regAct = async (a, el) => {
     if (a === 'mgrsend') { const em = document.getElementById('mgem'); if (em) MR.email = em.value.trim().toLowerCase(); const ls = document.getElementById('mglang'); if (ls && ls.value !== NK.lang && NK.setLang) NK.setLang(ls.value);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(MR.email)) { MR.err = t('err_email'); MR.step = 1; return render(); }
@@ -1340,7 +1340,7 @@ if (LV) {
     LV.linkInfo = async (code) => { const r = await LV.sb.rpc('mg_link_info', { code }); return r.error ? null : r.data; };
     LV.linkReset = async () => { const r = await LV.sb.rpc('mg_link_reset'); if (r.error) throw r.error; if (LV.profile) LV.profile.invite_code = r.data; return r.data; };
     LV.contactIds = async () => { const r = await LV.sb.from('mg_contacts').select('contact,created_at').eq('owner', LV.user.id); if (r.error) throw r.error; const ids = (r.data || []).map(x => x.contact); await LV.prof(ids); return ids; };
-    const SD0 = LV.mgSend; LV.mgSend = function () { return SD0.apply(this, arguments).catch(e => { if (String(e && e.message || '').includes('request_limit')) { toast(M22('limit')); dropData('mg:inbox'); setTimeout(render, 50); } throw e; }); };
+    const SD0 = LV.mgSend; LV.mgSend = function () { return SD0.apply(this, arguments).catch(e => { if (String(e && e.message || '').includes('request_limit')) { toast(M22('limit')); try { e.shown = 1; } catch (x) {} dropData('mg:inbox'); setTimeout(render, 50); } throw e; }); };
   }
   { const U0 = window.__mgUnreadChats; window.__mgUnreadChats = () => (U0 ? U0() : 0) + (LV.user && NK.S.me ? REQ22.length : 0); }
   const myLink = () => 'https://nakhlio.com/?c=' + ((LV.profile || {}).invite_code || '');
