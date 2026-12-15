@@ -1605,6 +1605,26 @@ function qrShot(front) {
     w.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => done(null)));
   });
 }
+/* v130: the phone checks the passport photo before it is accepted: too dark, washed out / empty, or blurry → retake.
+   Blur = Crete-Roffet re-blur ratio on the middle of the frame (a sharp photo loses much of its edge strength when blurred again, a blurry one hardly any); a light 3x3 smoothing first so camera grain does not pass for detail. */
+function shotQuality(src, front) {
+  const W = src.width, H = src.height, fx = front ? 0.15 : 0.1, fy = front ? 0.15 : 0.2;
+  const sx = W * fx, sy = H * fy, sw = W * (1 - 2 * fx), sh = H * (1 - 2 * fy);
+  const k = Math.min(1, 800 / Math.max(sw, sh)), w = Math.max(16, Math.round(sw * k)), h = Math.max(16, Math.round(sh * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, n = w * h, g = new Float32Array(n), f = new Float32Array(n); let s = 0, s2 = 0, hi = 0;
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const v = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]; g[i] = v; s += v; s2 += v * v; if (v > 248) hi++; }
+  const mean = s / n, sd = Math.sqrt(Math.max(0, s2 / n - mean * mean));
+  for (let y = 1; y < h - 1; y++) for (let i = y * w + 1, e = y * w + w - 1; i < e; i++) f[i] = (g[i - w - 1] + 2 * g[i - w] + g[i - w + 1] + 2 * g[i - 1] + 4 * g[i] + 2 * g[i + 1] + g[i + w - 1] + 2 * g[i + w] + g[i + w + 1]) / 16;
+  let sF = 0, sV = 0; const R = 4, bl = new Float32Array(Math.max(w, h));
+  for (const [st, len, cnt, step] of [[1, w, h, w], [w, h, w, 1]]) for (let a = 1; a < cnt - 1; a++) { const b0 = a * step; let acc = 0;
+    for (let q = 0; q <= R; q++) acc += f[b0 + q * st]; bl[0] = acc / (2 * R + 1);
+    for (let t = 1; t < len; t++) { if (t + R < len) acc += f[b0 + (t + R) * st]; if (t - R - 1 >= 0) acc -= f[b0 + (t - R - 1) * st]; bl[t] = acc / (2 * R + 1); }
+    for (let t = R + 2; t < len - R - 1; t++) { const dF = Math.abs(f[b0 + t * st] - f[b0 + (t - 1) * st]); if (dF < 2) continue; sF += dF; sV += Math.max(0, dF - Math.abs(bl[t] - bl[t - 1])); } }
+  const blur = sF ? 1 - sV / sF : 1;
+  return mean < 50 ? 'cam_dark' : mean > 228 || sd < 14 || hi > n * 0.4 ? 'cam_flat' : blur > (front ? 0.68 : 0.58) ? 'cam_blur' : null;
+}
 function cameraShot(front) { // v120: front = the live selfie with the passport (front camera, no frame)
   return new Promise((done) => {
     const ttl = FXL(front ? 'vf_selfie' : 'vf_s2');
@@ -1621,7 +1641,10 @@ function cameraShot(front) { // v120: front = the live selfie with the passport 
       o.querySelector('[data-c=shot]').onclick = () => {
         const w0 = v.videoWidth, h0 = v.videoHeight; if (!w0 || !h0) return;
         const k = Math.min(1, 2000 / Math.max(w0, h0)); const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
-        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); close(c.toDataURL('image/jpeg', 0.9));
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        let bad = null; try { bad = shotQuality(c, front); } catch (e) { console.warn(e); } // v130
+        if (bad) { const hn = o.querySelector('.camhint'); hn.textContent = FXL(bad); hn.classList.add('bad'); clearTimeout(hn._t); hn._t = setTimeout(() => { hn.classList.remove('bad'); hn.textContent = FXL(front ? 'cam_hint_selfie' : 'cam_hint'); }, 5000); return; }
+        close(c.toDataURL('image/jpeg', 0.9));
       };
     }).catch(e => { console.warn(e); need(); });
   });

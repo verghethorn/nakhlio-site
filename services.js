@@ -345,5 +345,8 @@ window.FX = {
   docno_none: D("Номер не указан (заявка подана до этого правила)", "No number (request sent before this rule)", "لا يوجد رقم (طلب أُرسل قبل هذه القاعدة)"),
   doc_taken_adm: D("Этот документ уже привязан к другому аккаунту — одобрить нельзя", "This document is already tied to another account — it cannot be approved", "هذه الوثيقة مرتبطة بحساب آخر — لا يمكن الموافقة"),
   vf_r_docno: D("Номер не совпадает с документом", "The number does not match the document", "الرقم لا يطابق الوثيقة"),
+  cam_blur: D("Фото нечёткое — текст плохо видно. Держите телефон ровно, коснитесь экрана для фокуса и переснимите.", "The photo is blurry — the text is hard to read. Hold the phone steady, tap the screen to focus and take it again.", "الصورة غير واضحة — النص صعب القراءة. ثبّت الهاتف، والمس الشاشة للتركيز، ثم أعد التصوير."),
+  cam_dark: D("Слишком темно. Включите свет или подойдите к окну и переснимите.", "It is too dark. Turn on a light or move closer to a window and take it again.", "الإضاءة ضعيفة جدًا. شغّل الضوء أو اقترب من نافذة ثم أعد التصوير."),
+  cam_flat: D("На фото ничего не разобрать: засвет или блик. Уберите блик, поместите документ в рамку и переснимите.", "Nothing can be made out: too bright or a glare. Avoid the glare, fit the document in the frame and take it again.", "لا يمكن تمييز شيء: إضاءة زائدة أو انعكاس. تجنّب الانعكاس، وضع المستند داخل الإطار ثم أعد التصوير."),
 };
 })();

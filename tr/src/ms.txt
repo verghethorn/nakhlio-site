@@ -1771,3 +1771,6 @@ c1492|semak dengan foto dokumen
 c1493|Tiada nombor (permohonan dihantar sebelum peraturan ini)
 c1494|Dokumen ini sudah dikaitkan dengan akaun lain — tidak boleh diluluskan
 c1495|Nombor tidak sepadan dengan dokumen
+c1496|Foto kabur — teks sukar dibaca. Pegang telefon dengan stabil, ketik skrin untuk fokus dan ambil semula.
+c1497|Terlalu gelap. Hidupkan lampu atau dekati tingkap dan ambil semula.
+c1498|Tiada apa yang jelas: terlalu terang atau ada silau. Elakkan silau, letakkan dokumen dalam bingkai dan ambil semula.

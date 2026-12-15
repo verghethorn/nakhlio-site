@@ -1771,3 +1771,6 @@ c1492|comparez avec la photo du document
 c1493|Pas de numéro (demande envoyée avant cette règle)
 c1494|Ce document est déjà lié à un autre compte — impossible d’approuver
 c1495|Le numéro ne correspond pas au document
+c1496|La photo est floue — le texte est difficile à lire. Tenez le téléphone immobile, touchez l'écran pour faire la mise au point et reprenez la photo.
+c1497|Il fait trop sombre. Allumez la lumière ou approchez-vous d'une fenêtre et reprenez la photo.
+c1498|On ne distingue rien : trop de lumière ou un reflet. Évitez le reflet, placez le document dans le cadre et reprenez la photo.
