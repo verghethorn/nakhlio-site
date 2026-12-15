@@ -1771,3 +1771,6 @@ c1492|cocokkan dengan foto dokumen
 c1493|Tanpa nomor (permintaan dikirim sebelum aturan ini)
 c1494|Dokumen ini sudah terkait dengan akun lain — tidak bisa disetujui
 c1495|Nomor tidak sesuai dengan dokumen
+c1496|Foto buram — teks sulit dibaca. Pegang ponsel dengan stabil, ketuk layar untuk fokus, lalu foto ulang.
+c1497|Terlalu gelap. Nyalakan lampu atau mendekat ke jendela, lalu foto ulang.
+c1498|Tidak ada yang terlihat jelas: terlalu terang atau ada pantulan. Hindari pantulan, masukkan dokumen ke dalam bingkai, lalu foto ulang.
