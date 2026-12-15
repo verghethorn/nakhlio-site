@@ -1500,7 +1500,7 @@ c1220|Setelah itu, dari negara mana pun
 c1221|Foto wajah dan paspor atau iqama, diperiksa dalam 48 jam
 c1222|Melihat, mengobrol, dan iklan “Dicari” tanpa verifikasi, dari negara mana pun.
 c1223|Untuk menjual atau menyewakan perlu verifikasi paspor: pertama kali saat di Arab Saudi, lalu dari negara mana pun.
-c1224|Iklan pertama hanya bisa dipasang saat berada di Arab Saudi. Setelah itu, dari negara mana pun. Melihat, mengobrol, dan “Dicari” bisa dari mana saja.
+c1224|Iklan pertama hanya bisa dipasang saat berada di Arab Saudi. Setelah itu, dari negara mana pun. Melihat dan mengobrol bisa dari mana saja.
 c1225|Nama ini sudah dipakai di situs — silakan ubah, misalnya tambahkan nama keluarga.
 c1226|Akun dihapus
 c1227|Orang ini telah menghapus akunnya. Obrolan tetap tersimpan, tetapi Anda tidak bisa membalas lagi di sini.
@@ -1749,3 +1749,11 @@ c1470|Tautan ini tidak berfungsi: halaman tidak ada
 c1471|Akun Anda dibatasi: Anda tidak bisa menulis sekarang. Silakan hubungi dukungan.
 c1472|Diblokir
 c1473|Blokir dibuka
+c1474|Foto buram
+c1475|Wajah di swafoto tidak terlihat atau tidak sesuai dengan dokumen
+c1476|Paspor atau iqama tidak terlihat sepenuhnya
+c1477|Nama tidak sesuai dengan dokumen
+c1478|Atau tulis alasannya dengan kata-kata sendiri
+c1479|Pilih alasan atau tuliskan
+c1480|Hanya pemilik situs yang bisa melakukan ini
+c1481|Iklan ini sudah dihapus

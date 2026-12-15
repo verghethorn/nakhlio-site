@@ -323,5 +323,13 @@ window.FX = {
   banned_note: D("Ваш аккаунт ограничен: писать сейчас нельзя. Напишите в поддержку.", "Your account is restricted: you cannot post right now. Please contact support.", "حسابك مقيّد: لا يمكنك النشر الآن. يرجى التواصل مع الدعم."),
   banned_ok: D("Заблокирован", "Blocked", "تم الحظر"),
   unbanned_ok: D("Разблокирован", "Unblocked", "تم رفع الحظر"),
+  vfr_blur: D("Фото нечёткое", "The photo is blurry", "الصورة غير واضحة"),
+  vfr_face: D("Лицо на селфи не видно или не совпадает с документом", "The face in the selfie is not visible or does not match the document", "الوجه في الصورة الشخصية غير ظاهر أو لا يطابق الوثيقة"),
+  vfr_doc: D("Паспорт или икама видны не полностью", "The passport or iqama is not fully visible", "الجواز أو الإقامة غير ظاهرين بالكامل"),
+  vfr_name: D("Имя не совпадает с документом", "The name does not match the document", "الاسم لا يطابق الوثيقة"),
+  vfr_more: D("Или напишите причину своими словами", "Or write the reason in your own words", "أو اكتب السبب بكلماتك"),
+  vfr_need: D("Выберите причину или напишите её", "Choose a reason or write one", "اختر سبباً أو اكتبه"),
+  no_rights: D("Это может сделать только владелец сайта", "Only the site owner can do this", "لا يستطيع ذلك إلا مالك الموقع"),
+  item_gone: D("Объявление удалено", "This listing was removed", "تم حذف هذا الإعلان"),
 };
 })();

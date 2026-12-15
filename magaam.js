@@ -542,7 +542,12 @@ if (LV) {
   const threadHtml = (chatId) => { const list = MGM[chatId] || []; let last = ''; return list.map(m => { const d = new Date(m.created_at).toDateString(); const sep = d !== last ? `<div class="mgday"><span>${dayLabel(m.created_at)}</span></div>` : ''; last = d; const W_ = WATCH[chatId]; const mine = m.sender === (W_ ? W_.a : meId()); return sep + `<div class="mgbrow ${mine ? 'me' : ''}"><button class="pbtn m8bav" data-act="mgp" data-v="${m.sender}" aria-label="${esc(t('profile_l') + ': ' + mname(m.sender))}">${av(m.sender, 'bb')}</button>${bubble(m, chatId)}</div>`; }).join(''); };
   const paintThread = () => { if (!openChat) return; const th = document.getElementById('mgthread'); if (!th) return; const rb = document.getElementById('mgreqbox'); if (rb) rb.innerHTML = reqBanner(openChat.u, openChat.id); const atEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 120; th.innerHTML = threadHtml(openChat.id); if (atEnd) scrollEnd(); };
   const scrollEnd = () => setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 20);
-  const markRead = (chatId) => { LV.mgRead(chatId).catch(() => {}); };
+  const markRead = (chatId) => { LV.mgRead(chatId).catch(() => {});
+    /* v126: the counters drop at once (header, chat list), not after a reload */
+    const inb = want('mg:inbox', () => LV.mgInbox()); const c = inb && inb.find(x => x.id === chatId); if (!c || !Number(c.unread)) return;
+    c.unread = 0; window.__mgUnread = inb.reduce((s2, x) => s2 + Number(x.unread || 0), 0); if (window.MG_APP) NK.setBadge(window.__mgUnread);
+    document.querySelectorAll('.m11c[data-v="' + chatId + '"]').forEach(b => { b.classList.remove('un'); const em = b.querySelector('.m11c2 em'); if (em) em.remove(); });
+    const n = window.__mgUnreadChats ? window.__mgUnreadChats() : 0; document.querySelectorAll('[data-act="tab"][data-v="chats"] .dot').forEach(d => { if (n) d.textContent = NK.nf(n); else d.remove(); }); };
 
   const pins = () => NK.S.mgPins || (NK.S.mgPins = []);
 
@@ -1267,7 +1272,13 @@ if (LV) {
         DBREF21[id] = { k: 'lst', id: x.id, t: NK.txt(x.title), p: NK.lstPrice(o), pv: Object.assign({}, o, { d: { neg: !!o.d.neg } }), ph }; }); }).catch(() => {}); };
   const refOf21 = (id) => { if (PREF21[id]) return PREF21[id]; const l = MGM[id] || []; for (let i = l.length - 1; i >= 0; i--) { const mm = l[i].media_meta; if (mm && mm.ref && mm.ref.id) return mm.ref; } if (DBREF21[id]) return DBREF21[id]; dbRef21(id); return null; };
   const refHtml21 = (id) => { const x = refOf21(id); if (!x) return ''; return '<button class="m21ref" data-act="mgref" data-v="' + esc(x.k + '|' + x.id) + '">' + (x.ph ? '<img src="' + esc(x.ph) + '" alt="" loading="lazy">' : '<i>' + ic('tag') + '</i>') + '<span class="grow"><small>' + L(P21.about) + '</small><b>' + esc(x.t || '') + '</b>' + (x.p ? '<em class="num">' + esc(x.pv && NK.lstPrice ? NK.lstPrice(x.pv) : x.p) + '</em>' : '') + '</span>' + ic('chev', 'flip chev') + '</button>'; };
-  const fill21 = (id, n) => { const s = document.getElementById('m21slot'); if (!s || s.dataset.c !== id) return; const h = refHtml21(id); if (h && !s.innerHTML) s.innerHTML = h; else if (!h && n < 20) setTimeout(() => fill21(id, n + 1), 300); };
+  /* v126: a card of a listing that was deleted says so and does nothing (was: a tap silently opened the home page) */
+  const GONE21 = {};
+  const gone21 = (s, x) => { const b = s.querySelector('.m21ref'); if (!b) return; b.disabled = true; b.removeAttribute('data-act'); b.style.opacity = '.6'; const sm = b.querySelector('small'); if (sm) sm.textContent = L(window.FX.item_gone); const em = b.querySelector('em'); if (em) em.remove(); };
+  const chk21 = (id) => { const x = refOf21(id); const s = document.getElementById('m21slot'); if (!x || !s || x.k !== 'lst' || !LV || !LV.sb) return;
+    if (GONE21[x.id] === true) return gone21(s, x); if (GONE21[x.id] === false) return;
+    LV.sb.from('items').select('id').eq('id', x.id).maybeSingle().then(q => { GONE21[x.id] = !q.error && !q.data; const s2 = document.getElementById('m21slot'); if (GONE21[x.id] && s2 && s2.dataset.c === id) gone21(s2, x); }).catch(() => {}); };
+  const fill21 = (id, n) => { const s = document.getElementById('m21slot'); if (!s || s.dataset.c !== id) return; const h = refHtml21(id); if (h && !s.innerHTML) s.innerHTML = h; else if (!h && n < 20) setTimeout(() => fill21(id, n + 1), 300); if (s.innerHTML) chk21(id); };
   const C21 = V.mgchat;
   V.mgchat = (p) => { if (PEND21 && p && PEND21.u === p.u) { PREF21[p.id] = PEND21.ref; PEND21 = null; } const r = C21(p); if (!r || !r.html || !p) return r;
     const i = r.html.indexOf('</header>'); if (i >= 0) { r.html = r.html.slice(0, i + 9) + '<div id="m21slot" data-c="' + esc(p.id) + '">' + refHtml21(p.id) + '</div>' + r.html.slice(i + 9); setTimeout(() => fill21(p.id, 0), 300); } return r; };
