@@ -204,6 +204,14 @@ L.meAs = () => (L.asAdmin() ? L.SYS : L.user && L.user.id);
 /* chats */
 L.myChats = async () => {
   const me = L.user.id;
+  if (L.asAdmin()) { /* v131: the admin inbox comes in one request (was one request per chat), only chats this admin may see (women's — owner and female admins) */
+    const [own, inbox] = await Promise.all([sb.from('chats').select('*').or(`user1.eq.${me},user2.eq.${me}`).order('last_at', { ascending: false }).limit(50), sb.rpc('adm_support_inbox')]);
+    const mine = ok(own); const ownLast = await Promise.all(mine.map(c => sb.from('messages').select('*').eq('chat_id', c.id).order('created_at', { ascending: false }).limit(1).then(r => (r.data || [])[0] || null)));
+    mine.forEach((c, i) => c.last = ownLast[i]);
+    const sup = ok(inbox).filter(r => !mine.some(c => c.id === r.id)).map(r => ({ id: r.id, kind: 'support', user1: r.user1, user2: null, topic: r.topic, last_at: r.last_created || r.last_at, waiting: r.waiting,
+      last: r.last_id ? { id: r.last_id, chat_id: r.id, body: r.last_body, sender: r.last_sender, lang: r.last_lang, created_at: r.last_created } : null }));
+    const all = mine.concat(sup); await L.prof(all.map(c => c.user1)); return { mine, all };
+  }
   let q = sb.from('chats').select('*').or(`user1.eq.${me},user2.eq.${me},kind.eq.support`).order('last_at', { ascending: false });
   const rows = ok(await q);
   const mine = rows.filter(c => c.user1 === me || c.user2 === me);
