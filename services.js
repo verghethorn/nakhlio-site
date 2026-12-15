@@ -319,5 +319,9 @@ window.FX = {
   vf_s1a: D("Фото в профиле", "Profile photo", "صورة الملف الشخصي"),
   tr_login: D("Войдите, чтобы увидеть перевод", "Sign in to see the translation", "سجّل الدخول لرؤية الترجمة"),
   link_login: D("Войдите, чтобы открыть эту ссылку", "Sign in to open this link", "سجّل الدخول لفتح هذا الرابط"),
+  link_bad: D("Ссылка не работает: такой страницы нет", "This link does not work: the page does not exist", "هذا الرابط لا يعمل: الصفحة غير موجودة"),
+  banned_note: D("Ваш аккаунт ограничен: писать сейчас нельзя. Напишите в поддержку.", "Your account is restricted: you cannot post right now. Please contact support.", "حسابك مقيّد: لا يمكنك النشر الآن. يرجى التواصل مع الدعم."),
+  banned_ok: D("Заблокирован", "Blocked", "تم الحظر"),
+  unbanned_ok: D("Разблокирован", "Unblocked", "تم رفع الحظر"),
 };
 })();

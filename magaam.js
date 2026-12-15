@@ -4,6 +4,9 @@ const PHH = () => (window.NK && window.NK.phHint ? window.NK.phHint() : ''); /* 
 (function () {
 const NK = window.NK;
 const { cu, V, t, L, ic, esc, small, img, avatar, vmark, commentsBlock, loc, nf, toast, sheet, go, render, save, openDM, authSheet, resizeImg, txt, cur } = NK;
+/* v125: reporting a person looks the same everywhere: our own sheet with an optional reason (was: the browser's prompt from the profile, nothing from the chat menu) */
+const repUser = (uid) => { const w = sheet(`<h3>${t('report')}</h3><div class="field"><label for="repwhy">${M('rep_why')}</label><textarea id="repwhy" rows="3" maxlength="500"></textarea></div><button class="btn primary full" id="repgo">${t('report')}</button>`);
+  w.querySelector('#repgo').onclick = () => { const tx = w.querySelector('#repwhy').value.trim(); w.remove(); LV.report('user', uid, tx.slice(0, 500), { target_author: uid, place: 'Magaam' }).then(() => toast(t('reported'))).catch(e => { console.warn(e); toast(L(window.FX.send_fail)); }); }; };
 const D = (ru, en, ar) => ({ ru, en, ar });
 const T = {
   tag: D('Фото и сторис от тех, кто живёт в Медине', 'Photos and stories from people living in Medina', 'صور وقصص وريلز من سكان المدينة'),
@@ -805,7 +808,7 @@ if (LV) {
       case 'mguncontact': LV.removeContact(v).then(() => { toast(M('removed_contact')); reload('mg:rel'); }).catch(fail); return true;
       case 'mgblock': if (!confirm(M('block_q').replace('{n}', mname(v)))) return true; LV.block(v, true).then(() => { toast(M('blocked_ok')); dropData('mg:'); if (cur().v === 'mgchat') NK.back(); else render(); }).catch(fail); return true;
       case 'mgunblock': LV.block(v, false).then(() => { toast(M('unblocked_ok')); reload('mg:'); }).catch(fail); return true;
-      case 'mgureport': { const tx = prompt(M('rep_why')); if (tx === null) return true; LV.report('user', v, tx.slice(0, 500), { target_author: v, place: 'Magaam' }).then(() => toast(t('reported'))).catch(fail); return true; }
+      case 'mgureport': repUser(v); return true;
       case 'mgwrite': { const draft = (el && el.dataset && el.dataset.draft) || ''; if (v === meId()) return true;
         if (!(LV.profile && LV.profile.mg_on)) { NK.S.mgPending = { u: v, draft, ref: (el && el.dataset && el.dataset.ref) || '' }; save(); go('mgchats'); return true; }
         LV.mgChat(v).then(c => { if (draft && !DRAFT[c.id]) DRAFT[c.id] = draft; dropData('mg:inbox'); go('mgchat', { id: c.id, u: v }); }).catch(fail); return true; }
@@ -838,7 +841,7 @@ if (LV) {
         w.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; w.remove(); const x = b.dataset.x; const run = (act) => window.MGACT(act, v, el);
           if (x === 'add') run('mgfriend'); if (x === 'unc') run('mguncontact'); if (x === 'bl') run('mgblock'); if (x === 'unbl') run('mgunblock'); if (x === 'rep') run('mgureport'); }); return true; }
       case 'mgcmenu': { const P = pins(); const on = P.includes(v); const w = sheet(`<div class="mgmsheet"><button data-x="pin">${small('pin')}${M(on ? 'unpin' : 'pin')}</button><button data-x="prof">${ic('user')}${t('profile_l')}</button><button data-x="bl">${ic('lock')}${M('block')}</button><button data-x="rep" class="bad">${ic('flag')}${t('report')}</button></div>`);
-        w.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; w.remove(); const x = b.dataset.x; if (x === 'bl') { window.MGACT('mgblock', el.dataset.u, el); return; } if (x === 'pin') { if (on) P.splice(P.indexOf(v), 1); else P.unshift(v); save(); toast(M(on ? 'unpin' : 'pin') + ' ✓'); } if (x === 'prof') go('mgp', { id: el.dataset.u }); if (x === 'rep') LV.report('user', el.dataset.u).then(() => toast(t('reported'))).catch(fail); }); return true; }
+        w.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; w.remove(); const x = b.dataset.x; if (x === 'bl') { window.MGACT('mgblock', el.dataset.u, el); return; } if (x === 'pin') { if (on) P.splice(P.indexOf(v), 1); else P.unshift(v); save(); toast(M(on ? 'unpin' : 'pin') + ' ✓'); } if (x === 'prof') go('mgp', { id: el.dataset.u }); if (x === 'rep') repUser(el.dataset.u); }); return true; }
       case 'mgrec': recStart(); return true;
       case 'mgrecx': recStop(false); return true;
       case 'mgrecsend': recStop(true); return true;
@@ -1024,7 +1027,7 @@ if (LV) {
     const list = photosOf(uid).filter(p => !p.hidden && p.media_url);
     const yr = (pr.created_at || '').slice(0, 4);
     const num = (n, l) => '<div class="p10n"><b class="num">' + n + '</b><small>' + l + '</small></div>'; const numB = (n, l, act, v) => '<button class="p10n p18n" data-act="' + act + '" data-v="' + v + '"><b class="num">' + n + '</b><small>' + l + '</small></button>'; const nAds = ads14(uid).length;
-    const lng = pr.ui_lang ? '<span class="p10lang">' + small('globe') + esc(langName(pr.ui_lang)) + (!me && pr.ui_lang !== NK.lang ? ' · ' + M('tr_for_you') : '') + '</span>' : '';
+    const lng = pr.ui_lang ? '<span class="p10lang">' + small('globe') + esc(langName(pr.ui_lang)) + (!me && pr.ui_lang !== NK.lang && !(window.__trDown && Date.now() - window.__trDown < 6e5) ? ' · ' + M('tr_for_you') : '') + '</span>' : '';
     const bio = pr.mg_bio ? '<p class="p10bio">' + esc(me ? pr.mg_bio : trText('a' + uid, pr.mg_bio, pr.ui_lang)) + '</p>' : me ? '<button class="p15bio" data-act="mgedit">' + ic('plus') + L(P15.add_bio) + '</button>' : '';
     const admActs = isAdmin() && !me ? '<button class="p10b ' + (pr.verified ? '' : 'pri') + '" data-act="mgaflag" data-v="' + uid + '" data-f="verified" data-x="' + (pr.verified ? 0 : 1) + '">' + FXM(pr.verified ? 'act_unverify' : 'act_verify') + '</button><button class="p10b" data-act="mgawarn" data-v="' + uid + '">' + FXM('act_warn') + '</button><button class="p10b" style="color:#C2352B" data-act="mgaflag" data-v="' + uid + '" data-f="banned" data-x="' + (pr.banned ? 0 : 1) + '">' + FXM(pr.banned ? 'act_unban' : 'act_ban') + '</button><button class="p10b sq" data-act="admuser" data-v="' + uid + '" aria-label="' + FXM('adm') + '">' + ic('dots') + '</button>' : '';
     const acts = admActs || (me ? '<button class="p10b" data-act="mgedit">' + MP('edit') + '</button><button class="p10b" data-act="mginvite">' + MP('share') + '</button><button class="p10b sq" data-act="mgcreate" aria-label="' + M10('create') + '">' + ic('plus') + '</button>'
@@ -1232,7 +1235,7 @@ if (LV) {
   /* short person card: photo, name, verified, job, description, language */
   const card21 = (uid) => { const me = uid === meId(); const pr = me ? LV.profile || {} : (LV.cached(uid) || want('mg:pf:' + uid, () => LV.fetchProfile(uid)) || {}); const rel = R(); const blk = rel.blocked && rel.blocked.has(uid);
     const bio = pr.mg_bio ? '<p class="p10bio">' + esc(me ? pr.mg_bio : trText('a' + uid, pr.mg_bio, pr.ui_lang)) + '</p>' : '';
-    const lng = pr.ui_lang ? '<span class="p10lang">' + small('globe') + esc(langName(pr.ui_lang)) + (!me && pr.ui_lang !== NK.lang ? ' · ' + M('tr_for_you') : '') + '</span>' : '';
+    const lng = pr.ui_lang ? '<span class="p10lang">' + small('globe') + esc(langName(pr.ui_lang)) + (!me && pr.ui_lang !== NK.lang && !(window.__trDown && Date.now() - window.__trDown < 6e5) ? ' · ' + M('tr_for_you') : '') + '</span>' : '';
     const acts = me ? '<button class="p10b" data-act="mgedit">' + L(P21.edit) + '</button>'
       : blk ? '<button class="p10b" data-act="mgunblock" data-v="' + uid + '">' + M('unblock') + '</button>'
       : '<button class="p10b pri" data-act="mgdm" data-v="' + uid + '">' + L(P21.write) + '</button><button class="p10b sq" data-act="mgumenu" data-v="' + uid + '" aria-label="' + M('more_l') + '">' + ic('dots') + '</button>' + (isAdmin() ? '<button class="p10b sq" data-act="admuser" data-v="' + uid + '" aria-label="' + FXM('adm') + '">' + ic('shield') + '</button>' : '');

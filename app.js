@@ -25,8 +25,10 @@ const browserLang = (() => { const n = (navigator.language || 'en').slice(0, 2);
 const urlLang = (() => { const m = /[?&]lang=([a-z]{2})\b/.exec(location.search); return m && LANGS.some(l => l.code === m[1]) ? m[1] : null; })();
 let lang = urlLang || S.lang || browserLang; /* v107: a link with ?lang= wins for this visit */
 const TRL = () => (window.TR && window.TR[lang]) || { u: {}, c: {} };
-const t = (k) => (I18N[lang] && I18N[lang][k]) || TRL().u[k] || I18N.en[k] || k;
-const L = (o) => (o == null ? '' : typeof o === 'string' ? o : o.__live ? liveTx(o) : (o[lang] || (o.en && TRL().c[o.en]) || o.en || o.ru || ''));
+/* v125: French typography — a non-breaking space before ? ! : ; so the sign never sits alone on a new line */
+const FRN = (s) => lang === 'fr' && typeof s === 'string' && s.indexOf(' ') >= 0 ? s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : s;
+const t = (k) => FRN((I18N[lang] && I18N[lang][k]) || TRL().u[k] || I18N.en[k] || k);
+const L = (o) => (o == null ? '' : typeof o === 'string' ? o : o.__live ? liveTx(o) : FRN(o[lang] || (o.en && TRL().c[o.en]) || o.en || o.ru || ''));
 const dir = () => (LANGS.find(l => l.code === lang) || {}).dir || 'ltr';
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // a picture link for CSS inside style="…": only https / data:image / blob / own files, and nothing that can close the quotes
@@ -177,7 +179,7 @@ function back() { if (stack.length > 1) { stack.pop(); render(true); } }
 addEventListener('popstate', () => { if (stack.length > 1) { stack.pop(); render(true); } });
 function tab(v) { if (window.MG_APP && !String(v).startsWith('mg')) v = 'mg'; stack = [{ v }]; render(true); }
 
-function toast(msg) { if (window.__guardT && Date.now() - window.__guardT < 1500) return; /* v100: the text-guard message stays alone */ const b = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
+function toast(msg) { if (window.__guardT && Date.now() - window.__guardT < 1500) return; const LP = window.LIVE && window.LIVE.profile; if (LP && LP.banned && window.FX && window.FX.banned_note && msg === L(window.FX.send_fail)) msg = L(window.FX.banned_note); /* v125: a banned person is told why, not «check the internet» */ /* v100: the text-guard message stays alone */ const b = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; b.appendChild(el); setTimeout(() => el.remove(), 2600); }
 
 /* ---------- gates ---------- */
 /* v102: title and description of the page in the site's language (search results show them) */
@@ -974,7 +976,7 @@ function commentsBlock(key, list, opts) {
     return `<div class="cmt ${c.to ? 'sub' : ''}">${pBtn(c.who, avatar(c.who))}<div class="cb">
       <div class="cw">${pBtn(c.who, `<b>${esc(who(c.who))}</b>${vmark(c.who)}`)}${c.to ? `<span class="to">${small('chev')}${esc(who(c.to))}</span>` : ''}${c.date ? `<small class="num">${c.date}</small>` : ''}</div>
       <p>${esc(txt(c.text))}</p>
-      ${mine ? '' : `<div class="ca"><button data-act="reply" data-k="${key}" data-v="${esc(c.who)}">${small('chat')}${t('reply')}</button>${opts.nodm ? '' : `<button data-act="dm" data-v="${esc(c.who)}">${small('send')}${t('dm')}</button>`}${c.cid && LV && c.helped != null ? `<button class="${c.mineH ? 'on' : ''}" data-act="lhelp" data-v="cm:${c.cid}" data-on="${c.mineH ? 1 : 0}">${small('check')}${t('helped')} · <span class="num">${nf(c.helped)}</span></button>` : c.helped != null ? `<span class="num">${small('check')}${nf(c.helped)}</span>` : ''}</div>`}
+      ${mine ? '' : `<div class="ca"><button data-act="reply" data-k="${key}" data-v="${esc(c.who)}">${small('chat')}${t('reply')}</button>${opts.nodm ? '' : `<button data-act="dm" data-v="${esc(c.who)}">${small('send')}${t('dm')}</button>`}${c.cid && LV && c.helped != null ? `<button class="${c.mineH ? 'on' : ''}" data-act="lhelp" data-v="cm:${c.cid}" data-on="${c.mineH ? 1 : 0}">${small('check')}${t('helped')} · <span class="num">${nf(c.helped)}</span></button>` : c.helped != null ? `<span class="num">${small('check')}${nf(c.helped)}</span>` : ''}${c.cid && LV ? `<button data-act="lrep" data-v="cm:${c.cid}" data-a="${c.uid || ''}" aria-label="${t('report')}">${small('flag')}${t('report')}</button>` : ''}</div>`}
     </div></div>`;
   }).join('');
   const box = opts.collapsed && !openC[key] ? '' : `<div class="cbox"><div class="rchip" ${replyTo[key] ? '' : 'hidden'}>${t('reply_to')} <b>${esc(who(replyTo[key] || ''))}</b><button data-act="unreply" data-k="${key}" aria-label="${t('close')}">${small('x')}</button></div>
@@ -1405,6 +1407,7 @@ V.women = () => {
 V.event = (p) => {
   const e = allEvents().find(x => x.id === p.id); if (!e) return { tabs: true, html: topbar('') + '<p class="note" style="text-align:center;padding:40px">…</p>' };
   return { tabs: true, html: topbar(L(e.title)) + `<div class="wrap narrow">${eventCard(e, true)}
+    ${LV && e.live && e.uid && e.uid !== meU() ? `<button class="btn soft full" style="margin-top:10px" data-act="lrep" data-v="event:${e.id}" data-a="${e.uid}">${small('flag')}${t('report')}</button>` : ''}
     <div class="block"><h4>${t('comments_t')}</h4>${commentsBlock('e:' + e.id, e.comments)}</div></div>` };
 };
 V.room = (p) => {
@@ -1675,15 +1678,18 @@ async function geoGate(then) {
 }
 /* v124: a deep link (?go=…, ?chat=…) opens a screen with a stack under it; the phone's own Back button now walks that stack
    instead of leaving the site, and a guest opening a chat or shop link is told to sign in (was: silently the home page) */
-function openDeep(url) { const r = openDeep0(url); for (let i = 1; i < stack.length; i++) { try { history.pushState({ n: i + 1 }, ''); } catch (e) {} } return r; }
+const deepHist = () => { for (let i = 1; i < stack.length; i++) { try { history.pushState({ n: i + 1 }, ''); } catch (e) {} } };
+function openDeep(url) { const r = openDeep0(url); deepHist(); return r; }
 function openDeep0(url) {
   let u; try { u = new URL(url, location.href); } catch (e) { return; }
   const g = u.searchParams.get('go'), ch = u.searchParams.get('chat'), uu = u.searchParams.get('u');
   if ((ch || u.searchParams.get('shop')) && LV && !LV.ready && !(openDeep.w > 40)) { openDeep.w = (openDeep.w || 0) + 1; return setTimeout(() => openDeep(url), 300); }
   if ((ch || u.searchParams.get('shop')) && !(LV && LV.user)) { stack = [{ v: 'home' }]; render(true); setTimeout(() => { toast(FXL('link_login')); authSheet(); }, 400); return; }
   if (u.searchParams.get('adm') && canAdmin() && !isAdmin()) { S.adminMode = true; save(); dropData('mg:'); window.__admWait = 0; }
-  if (ch && uu) { stack = [{ v: 'mgchats' }, { v: 'mgchat', id: ch, u: uu }]; return render(true); }
-  const sh = u.searchParams.get('shop'); if (sh && /^[0-9a-f-]{36}$/i.test(sh)) { stack = [{ v: 'mg' }, { v: 'mgshop', id: sh }]; return render(true); }
+  /* v125: a link to a chat or shop that does not exist says so (was: an empty card with an active «Write» button) */
+  const badLink = () => { stack = [{ v: 'home' }]; render(true); setTimeout(() => toast(FXL('link_bad')), 300); };
+  if (ch && uu) { if (!/^[0-9a-f-]{36}$/i.test(ch)) return badLink(); LV.mgChatById(ch).then(c => { if (!c || (c.user1 !== uu && c.user2 !== uu)) return badLink(); stack = [{ v: 'mgchats' }, { v: 'mgchat', id: ch, u: uu }]; render(true); deepHist(); }).catch(badLink); return; }
+  const sh = u.searchParams.get('shop'); if (sh) { if (!/^[0-9a-f-]{36}$/i.test(sh)) return badLink(); LV.fetchProfile(sh).then(p => { if (!p) return badLink(); stack = [{ v: 'mg' }, { v: 'mgshop', id: sh }]; render(true); deepHist(); }).catch(badLink); return; }
   if (uu && !ch && window.LIVE && LIVE.byHandle) { LIVE.byHandle(uu).then(p => { if (p) { stack = [{ v: 'mg' }, { v: p.shop_on ? 'mgshop' : 'mgp', id: p.id }]; render(true); } }).catch(() => {}); return; }
   if (g === 'friends') { stack = [{ v: 'mgfriends' }]; return render(true); }
   if ((g === 'operator' || g === 'reports' || g === 'verify') && canAdmin()) { S.adminMode = true; save(); stack = [{ v: 'profile' }, { v: 'operator', k: g === 'operator' ? 'chats' : g }]; return render(true); }
@@ -1785,6 +1791,8 @@ function gateRegLive() {
   }
   const f = scope.querySelector('#lemail, #lcode, #rname, #pwn'); if (f) setTimeout(() => f.focus(), 50);
   const busy = (b, on) => { b.disabled = on; b.style.opacity = on ? .6 : 1; };
+  /* v125: Enter / «Go» on the phone keyboard submits the form (was: only the button worked) */
+  if (!scope._enter) { scope._enter = 1; scope.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return; const b = scope.querySelector('.btn.primary[data-lr]'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }); }
   scope.querySelectorAll('[data-lr]').forEach(b => b.addEventListener('click', async () => {
     const a = b.dataset.lr; lreg.errs = {};
     if (a === 'cancel') { lreg = { step: 1, email: '', errs: {} }; return render(true); }
@@ -1858,10 +1866,10 @@ function gateRegLive() {
 const trPaint = () => { clearTimeout(trPaint.t); trPaint.t = setTimeout(() => { if (!document.querySelector('.sheet-wrap') && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) render(); }, 250); };
 function liveTx(o) { const c = liveTx.c || (liveTx.c = {}); if (!o.lang || o.lang === lang || !window.LIVE || !window.LIVE.user) return o.t; const k = o.lang + '|' + lang + '|' + o.t; if (c[k]) return c[k]; /* v124: guests are not translated (the server needs a sign-in) — no failing calls */
   if (c[k + '!'] && Date.now() - c[k + '!'] > 60000) { delete c[k + '!']; delete c[k + '#']; }
-  if (!c[k + '#']) { c[k + '#'] = 1; window.LIVE.translate(o.t, o.lang, lang, true).then(r => { if (r) c[k] = r; else c[k + '!'] = Date.now(); trPaint(); }); } return o.t; }
+  if (!c[k + '#']) { c[k + '#'] = 1; window.LIVE.translate(o.t, o.lang, lang, true).then(r => { if (r) { c[k] = r; window.__trDown = 0; } else { c[k + '!'] = Date.now(); window.__trDown = Date.now(); } trPaint(); }); } return o.t; }
 const trState = (o) => { if (!window.LIVE || !window.LIVE.user) return 'guest'; const c = liveTx.c || {}; const k = o.lang + '|' + lang + '|' + o.t; return c[k] ? 'ok' : c[k + '!'] ? 'fail' : 'wait'; };
 const lt = (body, lg) => ({ __live: 1, t: body || '', lang: lg || '' });
-const ym = (d) => (d || '').slice(0, 7);
+const ym = (d) => postedTxt(d); /* v125: «сегодня» / «14 дек.» in the reader's language, not raw «2026-12» */
 const meU = () => LV && LV.user && LV.user.id;
 const nm = (uid) => (uid === meU() ? '@me' : uid); /* v107: people are keyed by id, shown via who() */
 function cmMap(rows, hc, mine) { const byT = {}; rows.forEach(c => (byT[c.target] = byT[c.target] || []).push({ who: c.as_admin ? '@nk' : nm(c.author), uid: c.author, cid: c.id, helped: hc ? hc['cm:' + c.id] || 0 : undefined, mineH: !!(mine && mine['cm:' + c.id]), date: ym(c.created_at), text: lt(c.body, c.lang), to: c.to_name || undefined })); return byT; }
@@ -1892,7 +1900,7 @@ function liveSpace(space) {
     const [msgs, evs, cms] = await Promise.all([LV.roomMsgs(space), LV.events(), LV.comments('event:')]); const byT = cmMap(cms);
     (space === 'men' ? MEN_ROOMS : WOMEN_ROOMS).forEach(r => { r.msgs = msgs.filter(m => m.room === space + ':' + r.id).map(m => ({ who: m.as_admin ? '@nk' : nm(m.author), uid: m.author, mid: m.id, text: lt(m.body, m.lang), to: m.to_name || undefined })); r.n = new Set(r.msgs.map(m => m.uid)).size; });
     const arr = space === 'men' ? MEN_EVENTS : WOMEN_EVENTS; arr.length = 0;
-    evs.filter(e => e.space === space).forEach(e => arr.push({ id: e.id, live: 1, title: lt(e.title, e.lang), when: e.when_text, where: e.place, org: nm(e.author), need: e.need || 10, going: (e.event_going || []).filter(g => g.user_id !== meU()).length, mineG: (e.event_going || []).some(g => g.user_id === meU()), comments: byT['event:' + e.id] || [] }));
+    evs.filter(e => e.space === space).forEach(e => arr.push({ id: e.id, live: 1, title: lt(e.title, e.lang), when: e.when_text, where: e.place, org: nm(e.author), uid: e.author, need: e.need || 10, going: (e.event_going || []).filter(g => g.user_id !== meU()).length, mineG: (e.event_going || []).some(g => g.user_id === meU()), comments: byT['event:' + e.id] || [] }));
     return true; });
 }
 function eventSheet(space) {
@@ -1961,6 +1969,10 @@ function person(n) {
   return { name: n, display: n, job: ab.job, about: ab.about, dist: s.dist, langs: s.langs, since: s.since || '2025', rating: s.rating, items, reviews: (window.PREVIEWS || {})[n] || [] };
 }
 const FXL = (k) => L(FX[k]);
+/* v125: a ready-made system text in the RECIPIENT's language (e.g. the verification decision), not the admin's */
+const trLoad = (l) => window.TR && window.TR[l] ? Promise.resolve() : new Promise(r => { const sc = document.createElement('script'); sc.src = 'tr/' + l + '.js?v=' + (window.NAKHLIO_V || 1); sc.onload = sc.onerror = () => r(); document.head.appendChild(sc); });
+const fxFor = async (k, uid) => { let l = 'en'; try { const p = (LV.cached && LV.cached(uid)) || await LV.fetchProfile(uid); l = (p && p.ui_lang) || 'en'; } catch (e) {}
+  const o = FX[k]; if (o[l]) return [o[l], l]; if (TR_LANGS.includes(l)) { await trLoad(l); const tx = window.TR && window.TR[l] && window.TR[l].c[o.en]; if (tx) return [tx, l]; } return [o.en, 'en']; };
 const VER = new Set(window.VERIFIED || []);
 const vmark = (n) => n === '@nk' || (window.LIVE && LV.byName(n) && LV.byName(n).id === LV.SYS) ? `<span class="vmk">${small('shield')}</span>` : (window.LIVE && LV.byName(n) ? LV.byName(n).verified : VER.has(n)) ? `<span class="vmk" title="${t('v_nakhlio')}">${small('check')}</span>` : '';
 let HELPS = null;
@@ -2114,7 +2126,7 @@ V.chat = (p) => {
   return { composer: id.startsWith('O:') ? null : 'chat', html: `<div class="topbar"><button class="ibtn" data-act="back" aria-label="${t('back')}">${ic('back', 'flip')}</button>${head}${homeBtn()}</div>
   <div class="wrap chat-wrap">
     ${id === 'support' ? `<div class="banner" style="font-size:13px">${ic('headset')}<div><b>${XL('support_t')}</b><br>${XL('support_d')}</div></div>` : dmChat ? '' : `<button class="listing-pin" data-act="openlisting" data-v="${id}">${li.svc ? svcThumb(li.svc, 'width:48px;height:48px;border-radius:10px') : `<img loading="lazy" decoding="async" src="${img(li.photo)}" alt="">`}<span style="text-align:start;min-width:0"><b>${esc(li.title)}</b><small class="num">${esc(li.price)}${li.price ? ' · ' : ''}${id}</small></span></button>`}
-    ${id.startsWith('O:') ? `<div class="banner" style="font-size:12.5px">${ic('shield')}<div>${FXL('watch_dm')}</div></div>` : `<div class="banner green" style="font-size:12.5px">${ic('lock')}<div>${t('privacy_note')}</div></div>`}
+    ${id.startsWith('O:') ? `<div class="banner" style="font-size:12.5px">${ic('shield')}<div>${FXL('watch_dm')}</div></div>` : isAdmin() ? '' : `<div class="banner green" style="font-size:12.5px">${ic('lock')}<div>${t('privacy_note')}</div></div>`}
     ${bubbles}<div id="typing"></div>
   </div>` };
 };
@@ -2201,14 +2213,14 @@ function admUserSheet(uid) {
   const btn = (act, label, cls) => `<button class="btn ${cls || 'soft'} full" style="margin-top:8px" data-x="${act}">${label}</button>`;
   const w = sheet(`<div style="display:flex;gap:12px;align-items:center">${liveAv(uid, 'lg')}<div><h3 style="margin:0">${esc(u.name || '…')}</h3><small class="note">${u.is_owner ? FXL('owner_l') : u.is_admin ? FXL('adm') : ''}${u.banned ? ' · ' + FXL('banned_l') : ''}</small></div></div>
     ${btn('open', t('open'))}${uid !== meId ? btn('verify', FXL(u.verified ? 'act_unverify' : 'act_verify')) + btn('warn', FXL('act_warn')) : ''}${canBan ? btn('ban', FXL(u.banned ? 'act_unban' : 'act_ban'), u.banned ? 'soft' : 'soft') : ''}${isOwner() && uid !== meId ? btn('udms', FXL('tab_dms')) + btn('umgdms', FXL('tab_dms') + ' · Magaam') : ''}${isOwner() && uid !== meId && !u.is_owner ? btn('admin', FXL(u.is_admin ? 'unmake_admin' : 'make_admin'), u.is_admin ? 'soft' : 'green') : ''}`);
-  const done = () => { w.remove(); dropData('adm:u:'); dropData('adm:stats'); toast(t('saved_ok')); render(); };
+  const done = (q) => { w.remove(); dropData('adm:u:'); dropData('adm:stats'); if (q !== 0) toast(t('saved_ok')); render(); };
   const fail = (e) => toast(/admin_limit/.test(String(e && e.message)) ? FXL('admin_limit') : FXL('send_fail'));
   w.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x;
     if (x === 'open') { w.remove(); go('person', { id: u.name }); }
     else if (x === 'udms') { w.remove(); go('operator', { k: 'udms', uid }); }
     else if (x === 'umgdms') { w.remove(); go('operator', { k: 'umg', uid }); }
     else if (x === 'verify') LV.setFlag(uid, { verified: !u.verified }).then(done).catch(fail);
-    else if (x === 'ban') { if (u.banned || confirm(FXL('act_ban') + ': ' + u.name + '?')) LV.setFlag(uid, { banned: !u.banned }).then(done).catch(fail); }
+    else if (x === 'ban') { if (u.banned || confirm(FXL('act_ban') + ': ' + u.name + '?')) LV.setFlag(uid, { banned: !u.banned }).then(() => { done(0); toast(FXL(u.banned ? 'unbanned_ok' : 'banned_ok')); }).catch(fail); }
     else if (x === 'admin') { if (confirm(FXL(u.is_admin ? 'unmake_admin' : 'make_admin') + ': ' + u.name + '?')) LV.setFlag(uid, { is_admin: !u.is_admin }).then(r => { if (!!r.is_admin === !!u.is_admin) return fail(); done(); }).catch(fail); }
     else if (x === 'warn') { w.remove(); const w2 = sheet(`<h3>${FXL('act_warn')}: ${esc(u.name)}</h3><div class="field"><textarea id="wtx" rows="4" placeholder="${FXL('warn_ph')}"></textarea></div><button class="btn primary full" id="wgo">${FXL('act_warn')}</button>`);
       w2.querySelector('#wgo').onclick = () => { const tx = w2.querySelector('#wtx').value.trim(); if (!tx) return; LV.warn(uid, tx, lang).then(() => { w2.remove(); toast(FXL('warn_sent')); liveSyncChats(true); }).catch(fail); }; }
@@ -2317,7 +2329,7 @@ root.addEventListener('click', (e) => {
       LV.verifyDecide(rq, yes, note || '').then(() => {
         const box = DATA['adm:vf']; if (box && box.v) box.v = box.v.filter(x => x.id !== rq.id); VF_BUSY.delete(rq.id);
         if (box && box.v && !box.v.length) { dropData('adm:vf'); dropData('adm:stats'); render(); }
-        return LV.warn(rq.user_id, yes ? FXL('vf_ok_msg') : FXL('vf_no_msg') + (note ? ' ' + note : ''), lang).then(() => toast(FXL(yes ? 'vf_done_ok' : 'vf_done_no')), e => { console.warn(e); toast(FXL('vf_msg_fail')); }); })
+        return fxFor(yes ? 'vf_ok_msg' : 'vf_no_msg', rq.user_id).then(([tx, tl]) => LV.warn(rq.user_id, tx + (!yes && note ? ' ' + note : ''), tl)).then(() => toast(FXL(yes ? 'vf_done_ok' : 'vf_done_no')), e => { console.warn(e); toast(FXL('vf_msg_fail')); }); })
         .catch(e => { console.warn(e); VF_BUSY.delete(rq.id); if (stt) stt.verify = (stt.verify || 0) + 1; render(); toast(/under_18/.test(String(e && (e.message || e))) ? FXL('vf_age_chk') : FXL('send_fail')); }); break; }
     case 'admmgw': LV.mgChatById(v).then(c => { if (!c) return toast(FXL('send_fail')); return LV.prof([c.user1, c.user2]).then(() => go('mgchat', { id: c.id, u: c.user1, w: c.user2 })); }).catch(() => toast(FXL('send_fail'))); break;
     case 'ldelmsg': if (confirm(FXL('act_delete') + '?')) { /* v124: from a report the server removes exactly the reported message (admins cannot read others' chats) and closes the report; ✓ only when a row really changed */

@@ -1745,3 +1745,7 @@ c1466|D’autres ont marqué « Utile » 30 fois ou plus. Attribué automatiquem
 c1467|3 avis ou plus de personnes qui lui ont écrit, moyenne de 4,5 ou plus. Attribué automatiquement.
 c1468|Connectez-vous pour voir la traduction
 c1469|Connectez-vous pour ouvrir ce lien
+c1470|Ce lien ne fonctionne pas : la page n’existe pas
+c1471|Votre compte est restreint : vous ne pouvez pas publier pour le moment. Contactez l’assistance.
+c1472|Bloqué
+c1473|Débloqué
