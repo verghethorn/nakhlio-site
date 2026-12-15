@@ -1500,7 +1500,7 @@ c1220|Sonrasında her ülkeden
 c1221|Yüz fotoğrafı ve pasaport ya da ikame, 48 saat içinde kontrol
 c1222|Göz atmak, sohbet ve “Aranıyor” ilanları doğrulama gerektirmez, her ülkeden çalışır.
 c1223|Satmak veya kiraya vermek için pasaport doğrulaması gerekir: ilk kez Suudi Arabistan’dayken, sonra her ülkeden.
-c1224|İlk ilanınızı yalnızca Suudi Arabistan’dayken verebilirsiniz. Sonrasında her ülkeden. Göz atmak, sohbet ve “Aranıyor” her yerden çalışır.
+c1224|İlk ilanınızı yalnızca Suudi Arabistan’dayken verebilirsiniz. Sonrasında her ülkeden. Göz atmak ve sohbet her yerden çalışır.
 c1225|Bu isim sitede zaten kullanılıyor — lütfen değiştirin, örneğin soyadınızı ekleyin.
 c1226|Hesap silindi
 c1227|Bu kişi hesabını sildi. Sohbet duruyor, ancak artık buraya yanıt veremezsiniz.
@@ -1749,3 +1749,11 @@ c1470|Bu bağlantı çalışmıyor: sayfa mevcut değil
 c1471|Hesabınız kısıtlandı: şu anda yazamazsınız. Lütfen destekle iletişime geçin.
 c1472|Engellendi
 c1473|Engel kaldırıldı
+c1474|Fotoğraf bulanık
+c1475|Özçekimde yüz görünmüyor veya belgeyle uyuşmuyor
+c1476|Pasaport veya ikamet tam görünmüyor
+c1477|İsim belgeyle uyuşmuyor
+c1478|Ya da nedeni kendi sözlerinizle yazın
+c1479|Bir neden seçin veya yazın
+c1480|Bunu yalnızca site sahibi yapabilir
+c1481|Bu ilan kaldırıldı

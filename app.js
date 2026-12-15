@@ -110,6 +110,7 @@ const phoneIllus = () => `<svg viewBox="0 0 250 230" aria-hidden="true">
 </svg>`;
 const emptyIllus = (kind) => `<svg viewBox="0 0 160 110" aria-hidden="true"><ellipse cx="80" cy="100" rx="60" ry="7" fill="#E7E1D6"/>
   ${kind === 'chat' ? '<rect x="30" y="22" width="70" height="44" rx="14" fill="#E2EFEA"/><path d="M44 66l-6 12 16-12z" fill="#E2EFEA"/><rect x="66" y="44" width="64" height="38" rx="13" fill="#FBF0DC"/><path d="M116 82l6 10-15-10z" fill="#FBF0DC"/><circle cx="52" cy="44" r="4" fill="#0F5C4C"/><circle cx="65" cy="44" r="4" fill="#0F5C4C"/><circle cx="78" cy="44" r="4" fill="#0F5C4C"/>'
+  : kind === 'lockm' ? '<rect x="50" y="44" width="60" height="50" rx="12" fill="#E3EEF8"/><path d="M62 44V34a18 18 0 0 1 36 0v10" stroke="#2F6DB5" stroke-width="7" fill="none"/><circle cx="80" cy="66" r="6" fill="#2F6DB5"/><rect x="77" y="66" width="6" height="14" rx="3" fill="#2F6DB5"/>'
   : kind === 'lock' ? '<rect x="50" y="44" width="60" height="50" rx="12" fill="#F8E6EC"/><path d="M62 44V34a18 18 0 0 1 36 0v10" stroke="#C2577A" stroke-width="7" fill="none"/><circle cx="80" cy="66" r="6" fill="#C2577A"/><rect x="77" y="66" width="6" height="14" rx="3" fill="#C2577A"/>'
   : '<path d="M80 96V48" stroke="#8a6b45" stroke-width="6" stroke-linecap="round"/><path d="M80 48c-14-12-34-10-44 2 14-5 30-4 44-2zM80 48c14-12 34-10 44 2-14-5-30-4-44-2zM80 48c-8-16-22-22-36-18 12 2 26 9 36 18zM80 48c8-16 22-22 36-18-12 2-26 9-36 18z" fill="#0F5C4C"/><circle cx="74" cy="56" r="4" fill="#E3A23B"/><circle cx="84" cy="57" r="4" fill="#E3A23B"/>'}
 </svg>`;
@@ -343,6 +344,7 @@ V.home = () => {
       <h1 class="hero4-loc">${esc(XL('h4_loc'))}</h1>
       <p class="hero5-tag">${esc(XL('h5_tag'))}</p></div>
   </div>
+  ${LV && LV.profile && LV.profile.banned ? `<button class="banner" data-act="support" style="margin:12px auto 0;width:calc(100% - 32px);max-width:1180px;text-align:start">${ic('shield')}<div>${FXL('banned_note')}</div></button>` : ''}<!-- v126: a banned person sees it on the home page -->
   <div class="prayer" id="prayerCard">
     <div class="prayer-head"><span class="prayer-ico">${ic('moon')}</span><div><small>${t('next_prayer')}</small><b>${t(np.nx)} · <span class="num">${hm(np.pt[np.nx])}</span></b></div>
     <div class="cd"><small>${t('in_time')}</small><b class="num" id="cd">${cdTxt(np.left)}</b></div></div>
@@ -396,7 +398,7 @@ const LX = {
   vf2_free: X3('Смотреть объявления, писать в чатах и отдавать вещи даром можно без проверки, из любой страны.', 'Browsing, chatting and giving things away for free need no check and work from any country.', 'التصفح والدردشة وإهداء الأغراض مجاناً لا تحتاج تحققاً ومتاحة من أي بلد.'),
   vf2_inline: X3('Чтобы продавать, сдавать или предлагать услуги, нужна проверка паспорта: первый раз — находясь в Саудовской Аравии, потом из любой страны.', 'To sell, rent out or offer services, you need a passport check: the first time while in Saudi Arabia, then from any country.', 'للبيع أو التأجير أو تقديم الخدمات يلزم التحقق من الجواز: أول مرة وأنت داخل السعودية، ثم من أي بلد.'),
   vf2_why: X3('Продавать, сдавать жильё и транспорт, предлагать услуги и брать посылки могут только проверенные люди. Так мы защищаем всех от обмана: каждый знает, что за объявлением стоит реальный человек.', 'Only verified people can sell, rent out homes or vehicles, offer services or carry parcels. This protects everyone from fraud: you always know a real person stands behind a listing.', 'البيع وتأجير السكن والمركبات وتقديم الخدمات ونقل الطرود متاحة فقط للأشخاص الموثَّقين. هكذا نحمي الجميع من الاحتيال: تعرف دائماً أن وراء كل إعلان شخصاً حقيقياً.'),
-  geo2_no: X3('Первое объявление можно выставить, только находясь в Саудовской Аравии. Потом — из любой страны. Смотреть, писать в чатах и «Куплю» можно отовсюду.', 'You can post your first listing only while you are in Saudi Arabia. After that, from any country. Browsing, chatting and “Wanted” posts work from anywhere.', 'يمكنك نشر أول إعلان فقط وأنت داخل السعودية، وبعدها من أي بلد. التصفح والدردشة وإعلانات «مطلوب» متاحة من أي مكان.'),
+  geo2_no: X3('Первое объявление можно выставить, только находясь в Саудовской Аравии. Потом — из любой страны. Смотреть объявления и писать в чатах можно отовсюду.', 'You can post your first listing only while you are in Saudi Arabia. After that, from any country. Browsing and chatting work from anywhere.', 'يمكنك نشر أول إعلان فقط وأنت داخل السعودية، وبعدها من أي بلد. التصفح والدردشة متاحان من أي مكان.'),
   // v105: sale and purchase in housing and transport
   tab_rent: X3('Аренда', 'Rent', 'إيجار'), tab_sale: X3('Продажа', 'For sale', 'للبيع'), tab_buy: X3('Покупка', 'Wanted to buy', 'مطلوب للشراء'),
   deal_l: X3('Я хочу', 'I want to', 'أريد أن'), dl_rent: X3('Сдать', 'Rent out', 'أؤجّر'), dl_sale: X3('Продать', 'Sell', 'أبيع'), dl_buy: X3('Купить', 'Buy', 'أشتري'),
@@ -545,8 +547,8 @@ const postedTxt = (at) => { if (!at) return ''; const d = new Date(at), now = ne
   if (n >= 0 && n < 7) { const r = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-n, 'day'); return r.charAt(0).toLocaleUpperCase(locale()) + r.slice(1); }
   return d.toLocaleDateString(locale(), d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
 const lstAll = () => LST.housing.concat(LST.transport, LST.services, LST.ads);
-const htKey = (x) => { const h = (x.d && x.d.htype) || 'apt'; if (h === 'studio') return 'studio'; if (h === 'room' || h === 'bed') return 'room'; if (h === 'villa') return 'villa'; const r = +(x.d && x.d.rooms) || 1; return r >= 3 ? '3' : r === 2 ? '2' : '1'; };
-const htLabel = (k) => (k === 'studio' ? XL('h_studio') : k === 'room' ? XL('h_room') : k === 'villa' ? XL('h_villa') : XL('ht_' + k));
+const htKey = (x) => { const h = (x.d && x.d.htype) || 'apt'; if (h === 'studio') return 'studio'; if (h === 'room' || h === 'bed') return 'room'; if (h === 'villa') return 'villa'; const r = +(x.d && x.d.rooms) || 0; return r >= 3 ? '3' : r === 2 ? '2' : r === 1 ? '1' : 'apt'; }; /* v126: no bedrooms given = «Apartment», not «1 bedroom» */
+const htLabel = (k) => (k === 'studio' ? XL('h_studio') : k === 'room' ? XL('h_room') : k === 'villa' ? XL('h_villa') : k === 'apt' ? XL('h_apt') : XL('ht_' + k));
 const HTF = ['all', 'studio', '1', '2', '3', 'room', 'villa'];
 const DEALS = ['rent', 'sale']; // v109: «Хочу купить» removed by the owner
 const dealOf = (x) => (x.term === 'sale' || x.term === 'buy' ? x.term : 'rent');
@@ -703,8 +705,8 @@ V.lst = (p) => {
   const incl = (s === 'housing' || s === 'transport') && dealOf(x) === 'rent' ? inclBlock(x) : '';
   const rvb = LV && mode === 'item' ? reviewsBlock(x) : '';
   const price = `<div class="p"><b class="num">${esc(lstPrice(x))}</b><small>${esc(unitTxt(x.unit))}</small></div>`;
-  const side = x.mine && !d.sample ? '' : `<aside class="lside"><div class="lcardx">${price}${ist && ist.n && mode === 'item' ? rateLine(ist.n, ist.avg, { jump: true }) : ''}<button class="btn primary full" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>${LV && uid ? hostCard(x, 'side') : ''}</div></aside>`;
-  return { raw: true, cta: x.mine && !d.sample ? null : `${price}<button class="btn primary" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>`, html: head + `
+  const side = x.mine && !d.sample ? `<aside class="lside"><div class="lcardx">${price}<button class="btn primary full" data-act="lstedit" data-v="${x.id}">${small('pen')}${FXL('edit_b')}</button></div></aside>` /* v126: the owner sees the price too */ : `<aside class="lside"><div class="lcardx">${price}${ist && ist.n && mode === 'item' ? rateLine(ist.n, ist.avg, { jump: true }) : ''}<button class="btn primary full" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>${LV && uid ? hostCard(x, 'side') : ''}</div></aside>`;
+  return { raw: true, cta: x.mine && !d.sample ? `${price}<button class="btn primary" data-act="lstedit" data-v="${x.id}">${small('pen')}${FXL('edit_b')}</button>` : `${price}<button class="btn primary" data-act="${x.mine ? 'smpldm' : 'dm'}" data-v="${esc(who(x.seller.name))}">${mgBtnIc()}${writeTxt()}</button>`, html: head + `
   <div class="sheetbody wrap"><div class="lgrid"><div class="lmain">
     <span class="tag green">${s === 'services' ? esc(L(svcK(x.cat)[2])) : s === 'ads' ? esc(L(adK(x.cat)[2])) : s === 'transport' ? t('s_transport') : t('s_housing')}</span>${sb ? ` <span class="tag ${dealOf(x) === 'buy' ? 'gold' : 'green'}">${XL('tag_' + dealOf(x))}</span>` : ''}${x.mine ? ` <span class="tag gold">${XL('my_l')}</span>` : ''}${d.urgent ? ` <span class="tag rose">${XL('urgent_tag')}</span>` : ''}${d.sample ? ` <span class="tag gold">${XL('sample_tag')}</span>` : ''}
     <h2 class="d-title" dir="auto" style="margin-top:8px">${esc(otx(x, x.title))}</h2>${rl}${trNote(x)}
@@ -741,7 +743,7 @@ function lstSheet(sec, pre, ed) { /* v122: ed = own listing to edit (same form, 
   const dealF = sbSec ? `<div class="field"><label>${XL('deal_l')}</label>${segH('lsdeal', DEALS.map(k => [k, XL('dl_' + k)]), st.deal)}</div><div class="banner" id="lsbuyn" style="font-size:12.5px;margin:0 0 12px">${ic('info')}<div>${XL('buy_note')}</div></div><div class="banner" id="lsvfn" style="font-size:12.5px;margin:0 0 12px" hidden>${ic('shield')}<div>${XL('vf2_inline')}</div></div>` : '';
   const extra = (sec === 'housing' ? `<div class="field rentonly"><label>${XL('term_l')}</label>${segH('lsterm', [['daily', XL('daily')], ['monthly', XL('monthly')], ['yearly', XL('yearly')]], st.term)}</div>
       <div class="field"><label for="lsht">${XL('htype')}</label><select id="lsht">${HT.map(k => `<option value="${k}">${esc(XL('h_' + k))}</option>`).join('')}</select></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${num('lsr', t('rooms'), '2')}${num('lsb', t('baths'), '1')}<div class="rentonly">${num('lsg', t('guests'), '4')}</div><div class="sbonly">${num('lsar', XL('area_l'), '120')}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${num('lsr', t('rooms'))}${num('lsb', t('baths'))}<div class="rentonly">${num('lsg', t('guests'))}</div><div class="sbonly">${num('lsar', XL('area_l'), '120')}</div></div>
       <div class="field rentonly"><label for="lsa">${XL('aud_l')}</label><select id="lsa"><option value="any">${XL('any')}</option><option value="families">${t('families')}</option><option value="singles">${t('singles')}</option></select></div>
       ${num('lsw', XL('walk_l'), '10')}<label class="check nobuy"><input type="checkbox" id="lsf" checked><span>${XL('furn_yes')}</span></label>
       <div class="field rentonly"><label>${RX('incl_pick')}</label><div class="chips amenpick">${AMEN_SEC.housing.map(k => `<button type="button" class="chip" data-am="${k}">${small(amenIc(k))}${esc(amenTx(k))}</button>`).join('')}</div></div>`
@@ -1391,9 +1393,9 @@ function pledgeView(which) {
     <button class="btn soft full" style="margin-top:10px" data-act="back">${esc(L(PLEDGE.leave))}</button>
   </div></div>` };
 }
-const blocked = (which, key) => ({ tabs: true, html: topbar(t('s_' + which)) + `<div class="wrap"><div class="empty">${emptyIllus('lock')}<b>${t(key)}</b></div></div>` });
+const blocked = (which, key) => ({ tabs: true, html: topbar(t('s_' + which)) + `<div class="wrap"><div class="empty">${emptyIllus(which === 'men' ? 'lockm' : 'lock')}<b>${t(key)}</b></div></div>` });
 V.men = () => {
-  if (!S.me) return guestLock(t('s_men'), t('spaces_guest'));
+  if (!S.me) return guestLock(t('s_men'), t('spaces_guest'), 'lockm');
   if (S.me.gender !== 'm' && !isOwner()) return blocked('men', 'men_only');
   if (!S.pledge.men && !isOwner()) return pledgeView('men');
   return spaceView('men');
@@ -1594,7 +1596,7 @@ function notifSheet() {
 /* passport photo: live camera only, inside the page (no gallery, no file picker) */
 function qrShot(front) {
   return new Promise((done) => {
-    const url = location.origin + location.pathname + '?go=passport';
+    const url = location.origin + location.pathname + '?go=passport&lang=' + lang; /* v126: the phone opens in the same language, without the language screen */
     const w = sheet(`<h3>${small('camera')} ${FXL('vf_qr_t')}</h3><div id="vfqr" style="display:flex;justify-content:center;margin:6px 0 14px"></div><p style="line-height:1.6;font-size:14px">${FXL('vf_qr_d2')}</p><button class="btn green full" data-close>${t('understood')}</button><button class="link" id="vfcam" style="display:block;margin:12px auto 0">${FXL('vf_qr_cam')}</button>`);
     try { new QRCode(w.querySelector('#vfqr'), { text: url, width: 200, height: 200, colorDark: '#0F5C4C', colorLight: '#ffffff' }); } catch (e) { w.querySelector('#vfqr').innerHTML = `<a href="${esc(url)}" dir="ltr">${esc(url)}</a>`; }
     w.querySelector('#vfcam').onclick = () => { w.remove(); cameraShot(front).then(done); };
@@ -2265,7 +2267,7 @@ const operatorView = (p) => {
       const delBtn = (r) => r.target_type === 'user' ? '' : r.target_type === 'message' ? `<button class="btn sm soft" data-act="ldelmsg" data-v="${r.target_id}" data-mg="${(r.place || '').startsWith('mg:') ? 1 : ''}" data-r="${r.id}">${FXL('act_delete')}</button>` : r.target_id.includes(':') ? `<button class="btn sm soft" data-act="ldel" data-v="${r.target_id}" data-r="${r.id}">${FXL('act_delete')}</button>` : `<button class="btn sm soft" data-act="admdelpost" data-v="${r.target_id}">${FXL('act_delete')}</button>`;
       body = reps === undefined ? `<p class="note">…</p>` : !reps || !reps.length ? `<p class="note">${FXL('no_reports')}</p>` : `<div class="list one">${reps.map(r => { const au = r.target_type === 'user' ? r.target_id : r.target_author;
         return `<div class="card rep ${r.status}"><div class="sub" style="margin:0 0 6px">${new Date(r.created_at).toLocaleString(locale())} · ${FXL('reported_by')}: ${esc(pname(r.reporter))}</div>
-        ${au ? `<b>${FXL('violator')}: ${esc(pname(au))}</b>` : ''}${r.place ? `<div class="sub">${esc(r.place.startsWith('dm:') || r.place.startsWith('mg:') ? FXL('in_dm') + (r.place.startsWith('mg:') ? ' · Magaam' : '') : r.place)}</div>` : ''}
+        ${au ? `<b>${FXL('violator')}: ${esc(pname(au))}</b>` : ''}${r.place ? `<div class="sub">${esc(r.place.startsWith('dm:') || r.place.startsWith('mg:') ? FXL('in_dm') + (r.place.startsWith('mg:') ? ' · Magaam' : '') : placeLbl(r.place))}</div>` : ''}
         ${r.snapshot ? `<p style="margin:8px 0 0;padding:8px 10px;background:var(--sand);border-radius:10px;white-space:pre-wrap">${admTx(r.snapshot)}</p>` : ''}${r.reason ? `<p style="margin:6px 0 0">${admTx(r.reason)}</p>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${openBtn(r)}${r.status === 'open' ? delBtn(r) : ''}${au && r.status === 'open' ? `<button class="btn sm soft" data-act="admuser" data-v="${au}">${FXL('act_ban')} / ${FXL('act_warn')}</button>` : ''}${r.status === 'open' ? `<button class="btn sm green" data-act="admdone" data-v="${r.id}">${FXL('act_done')}</button>` : `<span class="tag green">${FXL('act_done')}</span>`}</div></div>`; }).join('')}</div>`; }
     return { tabs: true, html: topbar(t('operator_panel')) + `<div class="wrap">${strip}${seg}${body}</div>` };
@@ -2278,6 +2280,35 @@ const operatorView = (p) => {
 };
 
 /* ---------- sheets ---------- */
+/* v126: declining a verification asks the reason in the site's own sheet (not the browser prompt); a reason is required.
+   A ready reason is sent in the person's language; free text is added as written. */
+const VF_REASONS = ['vfr_blur', 'vfr_face', 'vfr_doc', 'vfr_name'];
+function vfNoSheet(rq) {
+  const w = sheet(`<h3>${FXL('vf_reason')}</h3><div class="chips" role="radiogroup" style="flex-wrap:wrap;overflow:visible;margin:0;padding:8px 0 0">${VF_REASONS.map(k => `<button class="chip" role="radio" aria-checked="false" data-k="${k}">${FXL(k)}</button>`).join('')}</div>
+    <div class="field" style="margin-top:12px"><label for="vfwhy">${FXL('vfr_more')}</label><textarea id="vfwhy" rows="3" maxlength="300"></textarea></div>
+    <p id="vferr" hidden style="color:var(--rose);font-size:13.5px;margin:0 0 10px">${FXL('vfr_need')}</p><button class="btn primary full" id="vfgo">${FXL('vf_reject')}</button>`);
+  let key = '';
+  w.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { key = key === b.dataset.k ? '' : b.dataset.k; w.querySelectorAll('[data-k]').forEach(x => { const on = x.dataset.k === key; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); });
+  w.querySelector('#vfgo').onclick = () => { const tx = w.querySelector('#vfwhy').value.trim();
+    if (!key && tx.length < 3) { w.querySelector('#vferr').hidden = false; return; }
+    w.remove(); vfDecide(rq, false, key, tx); };
+}
+function vfDecide(rq, yes, key, tx) {
+  const note = yes ? '' : [key ? FXL(key) : '', tx].filter(Boolean).join('. ');
+  // v119: the card goes at once and the next one is ready; the decision and the message run in the background (was: a full reload, 3–8 s per person)
+  const stt = (DATA['adm:stats'] || {}).v; VF_BUSY.add(rq.id); if (stt && stt.verify) stt.verify--; render();
+  LV.verifyDecide(rq, yes, note).then(() => {
+    const box = DATA['adm:vf']; if (box && box.v) box.v = box.v.filter(x => x.id !== rq.id); VF_BUSY.delete(rq.id);
+    if (box && box.v && !box.v.length) { dropData('adm:vf'); dropData('adm:stats'); render(); }
+    return Promise.all([fxFor(yes ? 'vf_ok_msg' : 'vf_no_msg', rq.user_id), key ? fxFor(key, rq.user_id) : Promise.resolve(['', ''])])
+      .then(([[t1, tl], [t2]]) => LV.warn(rq.user_id, [t1, t2 && t2 + '.', tx].filter(Boolean).join(' '), tl))
+      .then(() => toast(FXL(yes ? 'vf_done_ok' : 'vf_done_no')), e => { console.warn(e); toast(FXL('vf_msg_fail')); }); })
+    .catch(e => { console.warn(e); VF_BUSY.delete(rq.id); if (stt) stt.verify = (stt.verify || 0) + 1; render(); toast(/under_18/.test(String(e && (e.message || e))) ? FXL('vf_age_chk') : FXL('send_fail')); });
+}
+
+/* v126: a report's place in the admin's language (topic:/room: keys), older reports keep their text */
+const placeLbl = (p) => { let m = /^topic:([a-z]+)$/.exec(p); if (m) return t('t_' + m[1]); m = /^room:(men|women):([a-z]+)$/.exec(p);
+  if (m) { const r = (m[1] === 'men' ? MEN_ROOMS : WOMEN_ROOMS).find(x => x.id === m[2]); if (r) return L(r.name); } return p; };
 function sheet(html) {
   const host = document.querySelector('.app') || document.body;
   const w = document.createElement('div'); w.className = 'sheet-wrap'; w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
@@ -2295,7 +2326,7 @@ function authSheet() {
   w.querySelector('[data-startreg]').addEventListener('click', () => { w.remove(); gateReg(); });
 }
 const AUTH = ['support', 'lstnew', 'sorder', 'write', 'dm', 'reply', 'comment', 'csend', 'postad', 'postparcel', 'compose', 'going', 'helped', 'rreply', 'verify', 'report', 'reportuser', 'toastdemo'];
-const guestLock = (title, txt0) => ({ tabs: true, html: topbar(title, { noBack: stack.length < 2 }) + `<div class="wrap"><div class="empty">${emptyIllus('lock')}<b>${title}</b><p style="margin:6px auto 18px;max-width:34ch">${txt0}</p><button class="btn primary" data-act="startreg">${ic('user')}${t('create_profile')}</button></div></div>` });
+const guestLock = (title, txt0, ill) => ({ tabs: true, html: topbar(title, { noBack: stack.length < 2 }) + `<div class="wrap"><div class="empty">${emptyIllus(ill || 'lock')}<b>${title}</b><p style="margin:6px auto 18px;max-width:34ch">${txt0}</p><button class="btn primary" data-act="startreg">${ic('user')}${t('create_profile')}</button></div></div>` });
 /* ---------- events ---------- */
 let usqT = 0;
 root.addEventListener('input', (e) => { if (e.target.id !== 'usq') return; clearTimeout(usqT); const v = e.target.value; usqT = setTimeout(() => { const c = cur(); if (c.v !== 'operator') return; c.q = v.trim(); c.n = 50; render(); const el = document.getElementById('usq'); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (x) {} } }, 350); });
@@ -2322,15 +2353,8 @@ root.addEventListener('click', (e) => {
     case 'filtsheet': filtSheet(v); break;
     case 'trorig': ORIG[v] = !ORIG[v]; render(); break;
     case 'vfopen': verifySheet(v === 'mg'); break;
-    case 'vfyes': case 'vfno': { const reqs = (DATA['adm:vf'] || {}).v || []; const rq = reqs.find(x => String(x.id) === v); if (!rq) break; const yes = a === 'vfyes';
-      const note = yes ? '' : prompt(FXL('vf_reason')); if (!yes && note === null) break;
-      // v119: the card goes at once and the next one is ready; the decision and the message run in the background (was: a full reload, 3–8 s per person)
-      const stt = (DATA['adm:stats'] || {}).v; VF_BUSY.add(rq.id); if (stt && stt.verify) stt.verify--; render();
-      LV.verifyDecide(rq, yes, note || '').then(() => {
-        const box = DATA['adm:vf']; if (box && box.v) box.v = box.v.filter(x => x.id !== rq.id); VF_BUSY.delete(rq.id);
-        if (box && box.v && !box.v.length) { dropData('adm:vf'); dropData('adm:stats'); render(); }
-        return fxFor(yes ? 'vf_ok_msg' : 'vf_no_msg', rq.user_id).then(([tx, tl]) => LV.warn(rq.user_id, tx + (!yes && note ? ' ' + note : ''), tl)).then(() => toast(FXL(yes ? 'vf_done_ok' : 'vf_done_no')), e => { console.warn(e); toast(FXL('vf_msg_fail')); }); })
-        .catch(e => { console.warn(e); VF_BUSY.delete(rq.id); if (stt) stt.verify = (stt.verify || 0) + 1; render(); toast(/under_18/.test(String(e && (e.message || e))) ? FXL('vf_age_chk') : FXL('send_fail')); }); break; }
+    case 'vfyes': case 'vfno': { const reqs = (DATA['adm:vf'] || {}).v || []; const rq = reqs.find(x => String(x.id) === v); if (!rq) break;
+      if (a === 'vfyes') vfDecide(rq, true, '', ''); else vfNoSheet(rq); break; }
     case 'admmgw': LV.mgChatById(v).then(c => { if (!c) return toast(FXL('send_fail')); return LV.prof([c.user1, c.user2]).then(() => go('mgchat', { id: c.id, u: c.user1, w: c.user2 })); }).catch(() => toast(FXL('send_fail'))); break;
     case 'ldelmsg': if (confirm(FXL('act_delete') + '?')) { /* v124: from a report the server removes exactly the reported message (admins cannot read others' chats) and closes the report; ✓ only when a row really changed */
       const rid = el.dataset.r; (rid ? LV.delReported(rid) : el.dataset.mg ? LV.mgDelete(+v) : LV.deleteMessage(v)).then(() => { toast(FXL('act_delete') + ' ✓'); dropData('reports'); dropData('adm:stats'); render(); }).catch(() => toast(FXL('send_fail'))); } break;
@@ -2389,7 +2413,7 @@ root.addEventListener('click', (e) => {
     case 'compose': composeSheet(v, id); break;
     case 'going': if (LV) { const e = allEvents().find(x => x.id === v); if (!e) break; e.mineG = !e.mineG; render(); LV.going(v, e.mineG).then(() => dropData('c:sp:')).catch(er => toast(FXL('send_fail'))); break; } S.going[v] = !S.going[v]; save(); render(); break;
     case 'lhelp': { const on = el.dataset.on !== '1'; LV.setHelpful(v, on).then(() => { dropData('c:forum'); dropData('bdg:'); render(); }).catch(er => toast(FXL('send_fail'))); break; }
-    case 'lrep': { const box = el.closest('.bubble,.card,.post,.cmt'); const snap = box ? box.innerText.replace(/\s+/g, ' ').trim().slice(0, 500) : ''; const place = (document.querySelector('.topbar h1') || {}).innerText || ''; LV.report('post', v, '', { snapshot: snap, target_author: el.dataset.a || null, place: place.slice(0, 120) }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); break; }
+    case 'lrep': { const box = el.closest('.bubble,.card,.post,.cmt'); const snap = box ? box.innerText.replace(/\s+/g, ' ').trim().slice(0, 500) : ''; const cv = cur(); const place = cv.v === 'topic' && cv.id ? 'topic:' + cv.id : cv.v === 'room' && cv.id ? 'room:' + cv.id : (document.querySelector('.topbar h1') || {}).innerText || ''; /* v126: a key, shown to the admin in the admin's language */ LV.report('post', v, '', { snapshot: snap, target_author: el.dataset.a || null, place: place.slice(0, 120) }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); break; }
     case 'lrepm': { const c = S.chats[cur().id] || {}; const m = c.msgs && c.msgs.find(x => String(x.mid) === v); LV.report('message', v, '', { snapshot: m ? String(m.text).slice(0, 500) : '', target_author: m ? m.who : null, place: 'dm:' + (c.cid || '') }).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); break; }
     case 'admmode': S.adminMode = !S.adminMode; save(); dropData('mg:'); window.__admWait = 0; if (!S.adminMode) setTimeout(admWaitPoll, 500); toast(S.adminMode ? FXL('adm_badge') : t('saved_ok')); if (window.MG_APP || String(cur().v).startsWith('mg')) render(); else tab('profile'); break;
     case 'udms': go('operator', { k: 'udms', uid: v }); break;
@@ -2401,7 +2425,7 @@ root.addEventListener('click', (e) => {
     case 'lrep_old': LV.report('post', v).then(() => toast(t('reported'))).catch(er => toast(FXL('send_fail'))); break;
     case 'ldel': { if (!confirm(FXL('act_delete') + '?')) break; const [ty, id2] = [v.slice(0, v.indexOf(':')), v.slice(v.indexOf(':') + 1)];
       const fn = { item: LV.delItem, forum: LV.delForum, room: LV.delRoomMsg, event: LV.delEvent, cm: LV.delComment2 }[ty]; if (!fn) break;
-      const rid = el.dataset.r; fn(ty === 'room' || ty === 'cm' ? +id2 : id2).then(() => rid ? LV.closeReport(rid).then(() => { dropData('reports'); dropData('adm:stats'); }) : null).then(() => { toast(FXL('act_delete') + ' ✓'); dropData('c:'); if (ty === 'item' && cur().v === 'item') back(); else render(); }).catch(er => toast(FXL('send_fail'))); break; }
+      const rid = el.dataset.r; fn(ty === 'room' || ty === 'cm' ? +id2 : id2).then(() => rid ? LV.closeReport(rid).then(() => { dropData('reports'); dropData('adm:stats'); }) : null).then(() => { toast(FXL('act_delete') + ' ✓'); dropData('c:'); if (ty === 'item' && cur().v === 'item') back(); else render(); }).catch(er => toast(FXL(/not_deleted|not_allowed|42501/.test(String(er && (er.message || er))) ? 'no_rights' : 'send_fail'))); break; } /* v126: say «not allowed» instead of «check the internet» */
     case 'levent': eventSheet(v); break;
     case 'oath': S.pledge[v] = true; save(); render(true); break;
     case 'postad': if (LV) adsNew(); else adSheet(); break;
@@ -2622,6 +2646,7 @@ function boot() {
   }
   // v102: a search robot, or a person who came by a language link (/?lang=xx), goes straight to the home page
   if (!S.lang) { if (window.MG_APP || (urlLang && !window.NK_BOT)) { S.lang = lang; save(); } else if (!window.NK_BOT) return gateLang(false); }
+  else if (urlLang && !window.NK_BOT && urlLang !== S.lang) { S.lang = urlLang; save(); } /* v126: a language link is remembered every time, not only on the first visit */
   if (stack.length && stack[stack.length - 1].v === 'lang' && !document.querySelector('.app')) stack = [{ v: 'home' }];
   render(true);
   instBar();

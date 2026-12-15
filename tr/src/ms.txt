@@ -1500,7 +1500,7 @@ c1220|Selepas itu, dari mana-mana negara
 c1221|Gambar wajah dan pasport atau iqama, disemak dalam 48 jam
 c1222|Melihat, bersembang dan iklan “Dicari” tanpa pengesahan, dari mana-mana negara.
 c1223|Untuk menjual atau menyewakan perlu pengesahan pasport: kali pertama semasa di Arab Saudi, kemudian dari mana-mana negara.
-c1224|Iklan pertama hanya boleh disiarkan semasa berada di Arab Saudi. Selepas itu, dari mana-mana negara. Melihat, bersembang dan “Dicari” boleh dari mana-mana.
+c1224|Iklan pertama hanya boleh disiarkan semasa berada di Arab Saudi. Selepas itu, dari mana-mana negara. Melihat dan bersembang boleh dari mana-mana.
 c1225|Nama ini sudah digunakan di laman — sila tukar, contohnya tambah nama keluarga.
 c1226|Akaun dipadam
 c1227|Orang ini telah memadam akaunnya. Sembang disimpan, tetapi anda tidak boleh membalas di sini lagi.
@@ -1749,3 +1749,11 @@ c1470|Pautan ini tidak berfungsi: halaman tidak wujud
 c1471|Akaun anda dihadkan: anda tidak boleh menulis sekarang. Sila hubungi sokongan.
 c1472|Disekat
 c1473|Sekatan dibuka
+c1474|Foto kabur
+c1475|Wajah dalam swafoto tidak kelihatan atau tidak sepadan dengan dokumen
+c1476|Pasport atau iqama tidak kelihatan sepenuhnya
+c1477|Nama tidak sepadan dengan dokumen
+c1478|Atau tulis sebabnya dengan perkataan sendiri
+c1479|Pilih sebab atau tuliskannya
+c1480|Hanya pemilik laman boleh melakukan ini
+c1481|Iklan ini telah dipadam
