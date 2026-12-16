@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<rect width="1200" height="460" rx="28" fill="#E2EFEA"/>
+<text x="600" y="62" text-anchor="middle" font-size="27" font-weight="700" fill="#0A4538">День Рамадана в Медине (начало месяца, февраль 2027)</text>
+<rect x="150" y="170" width="900" height="26" rx="13" fill="#CFE2DA"/>
+<rect x="180" y="170" width="660" height="26" rx="13" fill="#0F5C4C"/>
+<text x="510" y="154" text-anchor="middle" font-size="21" font-weight="600" fill="#0F5C4C">пост: около 12,5 часа</text>
+<g text-anchor="middle">
+<circle cx="180" cy="183" r="20" fill="#13251F"/>
+<text x="180" y="250" font-size="25" font-weight="800" fill="#13251F">Сухур</text>
+<text x="180" y="282" font-size="20" fill="#5B6C66">до фаджра</text>
+<text x="180" y="310" font-size="20" fill="#5B6C66">~05:40</text>
+<circle cx="840" cy="183" r="22" fill="#E3A23B"/>
+<text x="840" y="250" font-size="25" font-weight="800" fill="#13251F">Ифтар</text>
+<text x="840" y="282" font-size="20" fill="#5B6C66">магриб</text>
+<text x="840" y="310" font-size="20" fill="#5B6C66">~18:10</text>
+<circle cx="1000" cy="183" r="20" fill="#13251F"/>
+<text x="1000" y="250" font-size="25" font-weight="800" fill="#13251F">Таравих</text>
+<text x="1000" y="282" font-size="20" fill="#5B6C66">после иша</text>
+<text x="1000" y="310" font-size="20" fill="#5B6C66">10 ракаатов + витр</text>
+</g>
+<text x="600" y="392" text-anchor="middle" font-size="19" fill="#5B6C66">Время расчётное и к концу месяца сдвигается. Точное — в приложении мечети или по азану.</text>
+</svg>
