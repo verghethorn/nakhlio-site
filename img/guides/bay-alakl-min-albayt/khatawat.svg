@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" font-family="-apple-system,'Segoe UI',Tahoma,Arial,sans-serif" direction="rtl">
+<rect width="1200" height="440" rx="28" fill="#E2EFEA"/>
+<text x="600" y="64" text-anchor="middle" font-size="27" font-weight="700" fill="#0A4538">بيع الأكل من البيت: ثلاث خطوات قبل أول طلب</text>
+<g text-anchor="middle">
+<rect x="830" y="105" width="300" height="250" rx="24" fill="#fff"/>
+<circle cx="980" cy="152" r="26" fill="#0F5C4C"/><text x="980" y="162" font-size="26" font-weight="800" fill="#fff">1</text>
+<text x="980" y="222" font-size="25" font-weight="800" fill="#13251F">شهادة أسرة منتجة</text>
+<text x="980" y="260" font-size="20" fill="#5B6C66">المنصة الوطنية للأسر المنتجة</text>
+<text x="980" y="292" font-size="20" fill="#5B6C66">للمواطنين · مجانًا</text>
+<rect x="450" y="105" width="300" height="250" rx="24" fill="#fff"/>
+<circle cx="600" cy="152" r="26" fill="#0F5C4C"/><text x="600" y="162" font-size="26" font-weight="800" fill="#fff">2</text>
+<text x="600" y="222" font-size="25" font-weight="800" fill="#13251F">النظافة والصحة</text>
+<text x="600" y="260" font-size="20" fill="#5B6C66">شهادة صحية · مطبخ نظيف</text>
+<text x="600" y="292" font-size="20" fill="#5B6C66">تغليف وبطاقة واضحة</text>
+<rect x="70" y="105" width="300" height="250" rx="24" fill="#fff"/>
+<circle cx="220" cy="152" r="26" fill="#E3A23B"/><text x="220" y="162" font-size="26" font-weight="800" fill="#fff">3</text>
+<text x="220" y="222" font-size="25" font-weight="800" fill="#13251F">قنوات البيع</text>
+<text x="220" y="260" font-size="20" fill="#5B6C66">إعلان في نخليو · متجر إلكتروني</text>
+<text x="220" y="292" font-size="20" fill="#5B6C66">تطبيقات التوصيل بشروطها</text>
+<path d="M815 230 l-40 0" stroke="#0F5C4C" stroke-width="5" stroke-linecap="round"/><path d="M790 218 l-15 12 l15 12" fill="none" stroke="#0F5C4C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M435 230 l-40 0" stroke="#0F5C4C" stroke-width="5" stroke-linecap="round"/><path d="M410 218 l-15 12 l15 12" fill="none" stroke="#0F5C4C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600" y="400" font-size="20" fill="#5B6C66">الاشتراطات قد تختلف بين البلديات والتطبيقات: تحقّق من الجهة الرسمية قبل البدء</text>
+</g>
+</svg>
