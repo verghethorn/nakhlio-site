@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<rect width="1200" height="480" rx="28" fill="#E2EFEA"/>
+<text x="600" y="62" text-anchor="middle" font-size="27" font-weight="700" fill="#0A4538">Когда бронировать жильё на Рамадан 2027 в Медине</text>
+<rect x="120" y="176" width="960" height="18" rx="9" fill="#CFE2DA"/>
+<rect x="120" y="176" width="360" height="18" rx="9" fill="#0F5C4C"/>
+<rect x="780" y="176" width="300" height="18" rx="9" fill="#E3A23B"/>
+<g text-anchor="middle">
+<circle cx="150" cy="185" r="20" fill="#0F5C4C"/>
+<text x="150" y="132" font-size="21" font-weight="700" fill="#0F5C4C">лучшее время</text>
+<text x="150" y="252" font-size="24" font-weight="800" fill="#13251F">Декабрь</text>
+<text x="150" y="284" font-size="19" fill="#5B6C66">выбор и цены</text>
+<text x="150" y="310" font-size="19" fill="#5B6C66">ещё нормальные</text>
+<circle cx="450" cy="185" r="20" fill="#0F5C4C"/>
+<text x="450" y="252" font-size="24" font-weight="800" fill="#13251F">До 15 января</text>
+<text x="450" y="284" font-size="19" fill="#5B6C66">крайний разумный</text>
+<text x="450" y="310" font-size="19" fill="#5B6C66">срок для брони</text>
+<circle cx="700" cy="185" r="20" fill="#13251F"/>
+<text x="700" y="252" font-size="24" font-weight="800" fill="#13251F">~8 февраля</text>
+<text x="700" y="284" font-size="19" fill="#5B6C66">начало Рамадана</text>
+<text x="700" y="310" font-size="19" fill="#5B6C66">(прогноз)</text>
+<circle cx="930" cy="185" r="22" fill="#E3A23B"/>
+<text x="930" y="132" font-size="21" font-weight="700" fill="#B5761C">пик спроса и цен</text>
+<text x="930" y="252" font-size="24" font-weight="800" fill="#13251F">Последние 10 ночей</text>
+<text x="930" y="284" font-size="19" fill="#5B6C66">примерно с 27–28 февраля</text>
+<text x="930" y="310" font-size="19" fill="#5B6C66">до Ураза-байрама</text>
+<text x="600" y="380" font-size="21" fill="#13251F">По оценке Khaleej Times (Мекка, 2026): в Рамадан отели дорожают до 2 раз,</text>
+<text x="600" y="412" font-size="21" fill="#13251F">в последние 10 ночей — до 3 раз. В Медине картина похожая, но цифр по ней нет.</text>
+<text x="600" y="450" font-size="17" fill="#5B6C66">Даты — прогноз; начало и конец месяца объявляют после наблюдения луны.</text>
+</g>
+</svg>
