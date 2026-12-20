@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<rect width="1200" height="560" rx="28" fill="#E2EFEA"/>
+<text x="600" y="56" text-anchor="middle" font-size="27" font-weight="700" fill="#0A4538">Погода в Медине по месяцам: средний максимум и минимум, °C</text>
+<g font-size="15" fill="#5B6C66"><rect x="380" y="76" width="18" height="18" rx="4" fill="#E3A23B"/><text x="406" y="91">днём (средний максимум)</text><rect x="640" y="76" width="18" height="18" rx="4" fill="#0F5C4C"/><text x="666" y="91">ночью (средний минимум)</text></g>
+<line x1="90" y1="470" x2="1150" y2="470" stroke="#CFE2DA" stroke-width="1.5"/><text x="78" y="475" text-anchor="end" font-size="15" fill="#5B6C66">0°</text>
+<line x1="90" y1="398" x2="1150" y2="398" stroke="#CFE2DA" stroke-width="1.5"/><text x="78" y="403" text-anchor="end" font-size="15" fill="#5B6C66">10°</text>
+<line x1="90" y1="326" x2="1150" y2="326" stroke="#CFE2DA" stroke-width="1.5"/><text x="78" y="331" text-anchor="end" font-size="15" fill="#5B6C66">20°</text>
+<line x1="90" y1="254" x2="1150" y2="254" stroke="#CFE2DA" stroke-width="1.5"/><text x="78" y="259" text-anchor="end" font-size="15" fill="#5B6C66">30°</text>
+<line x1="90" y1="182" x2="1150" y2="182" stroke="#CFE2DA" stroke-width="1.5"/><text x="78" y="187" text-anchor="end" font-size="15" fill="#5B6C66">40°</text>
+<line x1="90" y1="110" x2="1150" y2="110" stroke="#CFE2DA" stroke-width="1.5"/><text x="78" y="115" text-anchor="end" font-size="15" fill="#5B6C66">50°</text>
+<rect x="104" y="294" width="28" height="176" rx="6" fill="#E3A23B"/>
+<rect x="136" y="384" width="28" height="86" rx="6" fill="#0F5C4C"/>
+<text x="118" y="286" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">24</text>
+<text x="150" y="376" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">12</text>
+<text x="134" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Янв</text>
+<rect x="192" y="276" width="28" height="194" rx="6" fill="#E3A23B"/>
+<rect x="224" y="369" width="28" height="101" rx="6" fill="#0F5C4C"/>
+<text x="206" y="268" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">27</text>
+<text x="238" y="361" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">14</text>
+<text x="222" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Фев</text>
+<rect x="281" y="248" width="28" height="222" rx="6" fill="#E3A23B"/>
+<rect x="313" y="345" width="28" height="125" rx="6" fill="#0F5C4C"/>
+<text x="295" y="240" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">31</text>
+<text x="327" y="337" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">17</text>
+<text x="311" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Мар</text>
+<rect x="369" y="214" width="28" height="256" rx="6" fill="#E3A23B"/>
+<rect x="401" y="314" width="28" height="156" rx="6" fill="#0F5C4C"/>
+<text x="383" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">36</text>
+<text x="415" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">22</text>
+<text x="399" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Апр</text>
+<rect x="458" y="184" width="28" height="286" rx="6" fill="#E3A23B"/>
+<rect x="490" y="284" width="28" height="186" rx="6" fill="#0F5C4C"/>
+<text x="472" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">40</text>
+<text x="504" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">26</text>
+<text x="488" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Май</text>
+<rect x="546" y="160" width="28" height="310" rx="6" fill="#E3A23B"/>
+<rect x="578" y="262" width="28" height="208" rx="6" fill="#0F5C4C"/>
+<text x="560" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">43</text>
+<text x="592" y="254" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">29</text>
+<text x="576" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Июн</text>
+<rect x="634" y="160" width="28" height="310" rx="6" fill="#E3A23B"/>
+<rect x="666" y="255" width="28" height="215" rx="6" fill="#0F5C4C"/>
+<text x="648" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">43</text>
+<text x="680" y="247" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">30</text>
+<text x="664" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Июл</text>
+<rect x="722" y="155" width="28" height="315" rx="6" fill="#E3A23B"/>
+<rect x="754" y="250" width="28" height="220" rx="6" fill="#0F5C4C"/>
+<text x="736" y="147" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">44</text>
+<text x="768" y="242" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">30</text>
+<text x="752" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Авг</text>
+<rect x="811" y="165" width="28" height="305" rx="6" fill="#E3A23B"/>
+<rect x="843" y="264" width="28" height="206" rx="6" fill="#0F5C4C"/>
+<text x="825" y="157" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">42</text>
+<text x="857" y="256" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">29</text>
+<text x="841" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Сен</text>
+<rect x="899" y="201" width="28" height="269" rx="6" fill="#E3A23B"/>
+<rect x="931" y="302" width="28" height="168" rx="6" fill="#0F5C4C"/>
+<text x="913" y="193" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">37</text>
+<text x="945" y="294" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">23</text>
+<text x="929" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Окт</text>
+<rect x="987" y="250" width="28" height="220" rx="6" fill="#E3A23B"/>
+<rect x="1019" y="340" width="28" height="130" rx="6" fill="#0F5C4C"/>
+<text x="1001" y="242" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">30</text>
+<text x="1034" y="332" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">18</text>
+<text x="1017" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Ноя</text>
+<rect x="1076" y="283" width="28" height="187" rx="6" fill="#E3A23B"/>
+<rect x="1108" y="370" width="28" height="100" rx="6" fill="#0F5C4C"/>
+<text x="1090" y="275" text-anchor="middle" font-size="14" font-weight="700" fill="#13251F">26</text>
+<text x="1122" y="362" text-anchor="middle" font-size="14" font-weight="700" fill="#0A4538">14</text>
+<text x="1106" y="498" text-anchor="middle" font-size="17" font-weight="700" fill="#13251F">Дек</text>
+<text x="600" y="536" text-anchor="middle" font-size="14" fill="#5B6C66">Средние за 1991–2020 годы по данным Climates to Travel. В отдельные дни бывает заметно жарче или холоднее.</text>
+</svg>
