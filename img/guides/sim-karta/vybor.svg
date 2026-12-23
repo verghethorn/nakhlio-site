@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<rect width="1200" height="460" rx="28" fill="#E2EFEA"/>
+<text x="600" y="64" text-anchor="middle" font-size="28" font-weight="700" fill="#0A4538">Какая связь подойдёт вам</text>
+<g text-anchor="middle">
+<rect x="60" y="105" width="340" height="270" rx="24" fill="#fff"/>
+<circle cx="230" cy="150" r="25" fill="#0F5C4C"/><text x="230" y="160" font-size="26" font-weight="800" fill="#fff">1</text>
+<text x="230" y="216" font-size="25" font-weight="800" fill="#13251F">Туристическая SIM</text>
+<text x="230" y="256" font-size="20" fill="#5B6C66">поездка на 2–4 недели</text><text x="230" y="286" font-size="20" fill="#5B6C66">есть саудовский номер</text><text x="230" y="316" font-size="20" fill="#5B6C66">нужен паспорт</text>
+<text x="230" y="350" font-size="20" font-weight="700" fill="#0F5C4C">примерно от 31–40 SAR</text>
+<rect x="430" y="105" width="340" height="270" rx="24" fill="#fff"/>
+<circle cx="600" cy="150" r="25" fill="#E3A23B"/><text x="600" y="160" font-size="26" font-weight="800" fill="#fff">2</text>
+<text x="600" y="216" font-size="25" font-weight="800" fill="#13251F">Туристическая eSIM</text>
+<text x="600" y="256" font-size="20" fill="#5B6C66">интернет сразу с самолёта</text><text x="600" y="286" font-size="20" fill="#5B6C66">обычно без номера и SMS</text><text x="600" y="316" font-size="20" fill="#5B6C66">покупают до поездки</text>
+<text x="600" y="350" font-size="20" font-weight="700" fill="#0F5C4C">чаще дороже за гигабайт</text>
+<rect x="800" y="105" width="340" height="270" rx="24" fill="#fff"/>
+<circle cx="970" cy="150" r="25" fill="#0F5C4C"/><text x="970" y="160" font-size="26" font-weight="800" fill="#fff">3</text>
+<text x="970" y="216" font-size="25" font-weight="800" fill="#13251F">SIM на икаму</text>
+<text x="970" y="256" font-size="20" fill="#5B6C66">живёте в стране</text><text x="970" y="286" font-size="20" fill="#5B6C66">нужна для банка и Абшера</text><text x="970" y="316" font-size="20" fill="#5B6C66">икама и отпечаток</text>
+<text x="970" y="350" font-size="20" font-weight="700" fill="#0F5C4C">обычные тарифы</text>
+</g>
+<text x="600" y="422" text-anchor="middle" font-size="19" fill="#5B6C66">Цены и условия меняются: уточняйте в салоне или приложении оператора</text>
+</svg>
