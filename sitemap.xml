@@ -188,24 +188,28 @@
   <!-- guides:start -->
   <url>
     <loc>https://nakhlio.com/ru/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
   </url>
   <url>
     <loc>https://nakhlio.com/ar/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
   </url>
   <url>
     <loc>https://nakhlio.com/en/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://nakhlio.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://nakhlio.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://nakhlio.com/en/"/>
+  </url>
+  <url>
+    <loc>https://nakhlio.com/ru/bankovskij-schet-v-saudovskoj-aravii/</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://nakhlio.com/ar/hafilat-almadinah-almunawwarah/</loc>
