@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<rect width="1200" height="460" rx="28" fill="#E2EFEA"/>
+<text x="600" y="66" text-anchor="middle" font-size="28" font-weight="700" fill="#0A4538">Что будет со счётом, если икама закончилась</text>
+<path d="M170 190H1030" stroke="#0F5C4C" stroke-width="6" stroke-linecap="round"/>
+<g fill="#0F5C4C"><circle cx="170" cy="190" r="22"/><circle cx="600" cy="190" r="22"/></g><circle cx="1030" cy="190" r="22" fill="#E3A23B"/>
+<g text-anchor="middle" font-size="26" font-weight="800" fill="#13251F"><text x="170" y="145">День 0</text><text x="600" y="145">90 дней</text><text x="1030" y="145">180 дней</text></g>
+<g fill="#fff"><rect x="40" y="240" width="350" height="130" rx="22"/><rect x="425" y="240" width="350" height="130" rx="22"/><rect x="810" y="240" width="350" height="130" rx="22"/></g>
+<g text-anchor="middle" font-size="22" font-weight="700" fill="#13251F"><text x="215" y="292">Икама истекла</text><text x="600" y="292">Счёт заморожен</text><text x="985" y="292">Деньги на общем счёте</text></g>
+<g text-anchor="middle" font-size="19" fill="#5B6C66"><text x="215" y="328">снимать и переводить нельзя</text><text x="600" y="328">зарплата приходит, снять нельзя</text><text x="985" y="328">банк хранит остаток отдельно</text></g>
+<text x="600" y="420" text-anchor="middle" font-size="19" fill="#5B6C66">По правилам Центрального банка Саудовской Аравии (SAMA)</text>
+</svg>
